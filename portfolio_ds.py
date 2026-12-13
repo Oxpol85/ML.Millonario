@@ -431,6 +431,7 @@ def calcular_metricas_por_balota(df_hist: pd.DataFrame, juego: str, dia_obj: str
 def estilizar_figura_glass(fig, height: int = 380):
     fig.update_layout(
         template="plotly_dark",
+        autosize=True,
         height=height,
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(15, 23, 42, 0.32)",
@@ -679,15 +680,15 @@ def construir_visuales_plotly_express(
     estilizar_figura_glass(fig_trend, height=310)
 
     frags = {
-        "quad": pio.to_html(fig_quad, full_html=False, include_plotlyjs="cdn", div_id="chart-quad"),
-        "heat": pio.to_html(fig_heat, full_html=False, include_plotlyjs=False, div_id="chart-heat"),
-        "dist": pio.to_html(fig_dist, full_html=False, include_plotlyjs=False, div_id="chart-dist"),
-        "wf": pio.to_html(fig_wf, full_html=False, include_plotlyjs=False, div_id="chart-wf"),
+        "quad": pio.to_html(fig_quad, full_html=False, include_plotlyjs="cdn", div_id="chart-quad", config={"responsive": True}),
+        "heat": pio.to_html(fig_heat, full_html=False, include_plotlyjs=False, div_id="chart-heat", config={"responsive": True}),
+        "dist": pio.to_html(fig_dist, full_html=False, include_plotlyjs=False, div_id="chart-dist", config={"responsive": True}),
+        "wf": pio.to_html(fig_wf, full_html=False, include_plotlyjs=False, div_id="chart-wf", config={"responsive": True}),
         "polar": pio.to_html(
-            fig_polar, full_html=False, include_plotlyjs=False, div_id="chart-polar"
+            fig_polar, full_html=False, include_plotlyjs=False, div_id="chart-polar", config={"responsive": True}
         ),
         "trend": pio.to_html(
-            fig_trend, full_html=False, include_plotlyjs=False, div_id="chart-trend"
+            fig_trend, full_html=False, include_plotlyjs=False, div_id="chart-trend", config={"responsive": True}
         ),
     }
     return frags, df_all
@@ -791,7 +792,10 @@ def generar_portal_html(engine: Engine, reporte: dict, df_hist: pd.DataFrame):
       box-shadow: 0 10px 34px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
       padding: 20px;
       margin-bottom: 20px;
+      min-width: 0;
+      overflow: hidden;
     }}
+    .js-plotly-plot, .plot-container {{ width: 100% !important; }}
     header {{
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
       gap: 14px;
@@ -849,7 +853,7 @@ def generar_portal_html(engine: Engine, reporte: dict, df_hist: pd.DataFrame):
     .kpi-sub {{ font-size: 0.8rem; color: var(--emerald); }}
     .grid-2 {{
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(560px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 480px), 1fr));
       gap: 20px;
     }}
     .glass-panel h2 {{ margin-top: 0; font-size: 1.08rem; color: var(--cyan); }}
@@ -1090,6 +1094,7 @@ def generar_portal_html(engine: Engine, reporte: dict, df_hist: pd.DataFrame):
 
     Plotly.react("chart-quad", traces, {{
       template: "plotly_dark",
+      autosize: true,
       height: 440,
       paper_bgcolor: "rgba(0,0,0,0)",
       plot_bgcolor: "rgba(15, 23, 42, 0.32)",
@@ -1143,7 +1148,7 @@ def generar_portal_html(engine: Engine, reporte: dict, df_hist: pd.DataFrame):
     a.click();
   }}
 
-  window.addEventListener("DOMContentLoaded", actualizarTableroBI);
+  window.addEventListener("DOMContentLoaded", () => {{ actualizarTableroBI(); setTimeout(() => window.dispatchEvent(new Event("resize")), 120); }});
 </script>
 </body>
 </html>
