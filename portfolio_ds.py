@@ -5,35 +5,11 @@ import os
 from pathlib import Path
 from urllib.parse import quote_plus
 
-from bokeh.embed import file_html
-from bokeh.layouts import column, row
-from bokeh.models import (
-    ColumnDataSource,
-    DataTable,
-    HoverTool,
-    NumberFormatter,
-    TableColumn,
-)
-from bokeh.plotting import figure
-from bokeh.resources import CDN
 from dotenv import load_dotenv
 import numpy as np
 import pandas as pd
-import plotly.graph_objects as go
+import plotly.express as px
 import plotly.io as pio
-from plotly.subplots import make_subplots
-from plotnine import (
-    aes,
-    element_rect,
-    element_text,
-    geom_density,
-    geom_histogram,
-    geom_vline,
-    ggplot,
-    labs,
-    theme,
-    theme_minimal,
-)
 from sqlalchemy import create_engine, text
 from sqlalchemy.engine import Engine
 
@@ -46,36 +22,19 @@ DOCS_DIR = BASE_DIR / "docs"
 REPORTS_DIR = BASE_DIR / "reports"
 
 INDEX_HTML_PATH = DOCS_DIR / "index.html"
-BOKEH_HTML_PATH = DOCS_DIR / "bokeh_explorador.html"
-GGPLOT_PNG_PATH = DOCS_DIR / "ggplot_distribucion.png"
 EXPORT_CSV_PATH = REPORTS_DIR / "bitacora_seguimiento.csv"
 
 COSTO_JUEGO_COP = {"Baloto": 5700, "Revancha": 2100}
 
 TABLA_PREMIOS = [
-    (
-        "5 + SB",
-        "Gran Acumulado (Premio Mayor)",
-        "1 en 15.401.568",
-        "Objetivo principal sin fechas",
-    ),
-    (
-        "5 Balotas",
-        "Segundo Premio (Sin Superbalota)",
-        "1 en 1.026.771",
-        "Alta rentabilidad",
-    ),
+    ("5 + SB", "Gran Acumulado (Premio Mayor)", "1 en 15.401.568", "Objetivo principal sin fechas"),
+    ("5 Balotas", "Segundo Premio (Sin Superbalota)", "1 en 1.026.771", "Alta rentabilidad"),
     ("4 + SB", "Tercer Premio", "1 en 81.061", "Premio medio-alto"),
     ("4 Balotas", "Cuarto Premio", "1 en 5.404", "Premio medio"),
     ("3 + SB", "Quinto Premio", "1 en 2.191", "Recupera varias jugadas"),
     ("3 Balotas", "Sexto Premio", "1 en 146", "Premio frecuente base"),
     ("2 + SB", "Séptimo Premio", "1 en 172", "Premio frecuente con SB"),
-    (
-        "0 + SB",
-        "Octavo Premio (Reintegro)",
-        "1 en 32",
-        "Devuelve el valor de la apuesta",
-    ),
+    ("0 + SB", "Octavo Premio (Reintegro)", "1 en 32", "Devuelve el valor de la apuesta"),
 ]
 
 GLOSARIO_CONCEPTOS = [
@@ -201,11 +160,7 @@ def construir_conclusion_narrativa(
     sbs = radar["top3_superbalotas"]
 
     coincidencias = sorted(set(top_ml) & (set(calientes) | set(afinidad)))
-    coinc_txt = (
-        ", ".join(f"{n:02d}" for n in coincidencias)
-        if coincidencias
-        else "ninguna directa"
-    )
+    coinc_txt = ", ".join(f"{n:02d}" for n in coincidencias) if coincidencias else "ninguna directa"
 
     ventaja_t10 = ev["promedio_aciertos_top10"] - ev["baseline_azar_top10"]
     estado_modelo = (
@@ -234,7 +189,8 @@ def registrar_pronostico_actual(engine: Engine, reporte: dict):
     dia_obj = reporte["proximo_dia_objetivo"]
     fecha_reg = reporte["fecha_ejecucion"]
 
-    sql = text("""
+    sql = text(
+        """
         INSERT IGNORE INTO seguimiento_sorteos (
             fecha_registro, sorteo_objetivo, dia_objetivo, juego, origen,
             estrategia, numeros, superbalota, suma, paridad, mayores_31,
@@ -244,13 +200,12 @@ def registrar_pronostico_actual(engine: Engine, reporte: dict):
             :estrategia, :numeros, :sb, :suma, :paridad, :altos,
             0, 0, :conclusion, 'PENDIENTE'
         )
-        """)
+        """
+    )
 
     with engine.begin() as conn:
         for juego, data_juego in reporte["juegos"].items():
-            conclusion = construir_conclusion_narrativa(
-                juego, data_juego, dia_obj, sorteo_objetivo
-            )
+            conclusion = construir_conclusion_narrativa(juego, data_juego, dia_obj, sorteo_objetivo)
             for sug in data_juego["jugadas_sugeridas"]:
                 nums_str = "-".join(f"{int(n):02d}" for n in sug["numeros"])
                 conn.execute(
@@ -286,7 +241,8 @@ def auditar_sorteos_pendientes(engine: Engine, df_hist: pd.DataFrame) -> int:
     df_idx = df_hist.set_index("Sorteo_Estimado")
     auditados = 0
 
-    upd_sql = text("""
+    upd_sql = text(
+        """
         UPDATE seguimiento_sorteos
         SET estado = 'AUDITADO',
             fecha_sorteo_real = :f_real,
@@ -299,7 +255,8 @@ def auditar_sorteos_pendientes(engine: Engine, df_hist: pd.DataFrame) -> int:
             premio_cop = :premio,
             diagnostico_post = :diag
         WHERE id = :reg_id
-        """)
+        """
+    )
 
     with engine.begin() as conn:
         for reg_id, sorteo_num, juego, origen, nums_str, sb_jug in pendientes:
@@ -319,9 +276,7 @@ def auditar_sorteos_pendientes(engine: Engine, df_hist: pd.DataFrame) -> int:
 
             aciertos_b = len(reales & jugadas)
             acerto_sb = int(sb_jug == sb_real)
-            cat_premio, nivel, premio_base = clasificar_premio(
-                aciertos_b, bool(acerto_sb)
-            )
+            cat_premio, nivel, premio_base = clasificar_premio(aciertos_b, bool(acerto_sb))
             if aciertos_b == 0 and acerto_sb and juego == "Revancha":
                 premio_base = 2100
             premio_cop = premio_base if origen == "APUESTA_USUARIO" else 0
@@ -332,11 +287,7 @@ def auditar_sorteos_pendientes(engine: Engine, df_hist: pd.DataFrame) -> int:
             ajustes = [
                 f"Suma real: {suma_real} ({en_rango})",
                 f"Altos >31: {altos_real}",
-                (
-                    "Mantener pesos"
-                    if (aciertos_b >= 2 or acerto_sb)
-                    else "Ajustar rezagadas/día"
-                ),
+                "Mantener pesos" if (aciertos_b >= 2 or acerto_sb) else "Ajustar rezagadas/día",
             ]
             diag_post = f"{cat_premio} | " + "; ".join(ajustes)
             res_real_str = "-".join(f"{n:02d}" for n in sorted(reales))
@@ -369,9 +320,7 @@ def registrar_apuesta_manual(
     sb: int,
     sorteo_num: int | None = None,
 ):
-    nums = sorted(
-        {int(x.strip()) for x in numeros_txt.replace("-", ",").split(",") if x.strip()}
-    )
+    nums = sorted({int(x.strip()) for x in numeros_txt.replace("-", ",").split(",") if x.strip()})
     if len(nums) != 5 or any(n < 1 or n > 43 for n in nums) or not (1 <= sb <= 16):
         raise ValueError("Ingresa 5 balotas únicas (1-43) y 1 Superbalota (1-16).")
 
@@ -383,7 +332,8 @@ def registrar_apuesta_manual(
     nums_fmt = "-".join(f"{n:02d}" for n in nums)
     costo = COSTO_JUEGO_COP[juego]
 
-    sql = text("""
+    sql = text(
+        """
         INSERT INTO seguimiento_sorteos (
             fecha_registro, sorteo_objetivo, dia_objetivo, juego, origen,
             estrategia, numeros, superbalota, suma, paridad, mayores_31,
@@ -397,7 +347,8 @@ def registrar_apuesta_manual(
             origen = 'APUESTA_USUARIO',
             costo_cop = VALUES(costo_cop),
             fecha_registro = VALUES(fecha_registro)
-        """)
+        """
+    )
 
     with engine.begin() as conn:
         conn.execute(
@@ -417,9 +368,7 @@ def registrar_apuesta_manual(
     auditar_sorteos_pendientes(engine, df_hist)
 
 
-def calcular_metricas_por_balota(
-    df_hist: pd.DataFrame, juego: str, dia_obj: str
-) -> pd.DataFrame:
+def calcular_metricas_por_balota(df_hist: pd.DataFrame, juego: str, dia_obj: str) -> pd.DataFrame:
     cols_b = [f"{juego}_{i}" for i in range(1, 6)]
     df_v = df_hist.dropna(subset=cols_b).reset_index(drop=True)
     datos = df_v[cols_b].to_numpy(dtype=int)
@@ -447,274 +396,301 @@ def calcular_metricas_por_balota(
         1,
     )
 
+    balotas = np.arange(1, 44)
+    zonas = []
+    for f30, rez in zip(frec_30, retraso):
+        if f30 >= 4 and rez >= 8:
+            zonas.append("Convergencia Alta")
+        elif f30 >= 4:
+            zonas.append("Caliente (Momentum)")
+        elif rez >= 12:
+            zonas.append("Rezagada (Gap Alto)")
+        else:
+            zonas.append("Zona Neutra")
+
+    segmentos = [
+        "Alta (>31 Anti-Fechas)" if b > 31 else ("Media (16–31)" if b > 15 else "Baja (01–15)")
+        for b in balotas
+    ]
+
     return pd.DataFrame(
         {
-            "Balota": np.arange(1, 44),
+            "Juego": juego,
+            "Balota": balotas,
+            "Etiqueta": [f"{b:02d}" for b in balotas],
             "Frec_30": frec_30,
             "Rezago_Sorteos": retraso,
             "Afinidad_Dia_Pct": np.round(frec_dia_pct, 1),
             "Score_Compuesto": indice_compuesto,
+            "Zona_BI": zonas,
+            "Segmento": segmentos,
         }
     )
 
 
-def construir_figuras_plotly(
+def estilizar_figura_glass(fig, height: int = 380):
+    fig.update_layout(
+        template="plotly_dark",
+        height=height,
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(15, 23, 42, 0.32)",
+        font=dict(family="Inter, -apple-system, sans-serif", color="#f8fafc", size=12),
+        title=dict(font=dict(size=15, color="#38bdf8")),
+        legend=dict(
+            bgcolor="rgba(15, 23, 42, 0.55)",
+            bordercolor="rgba(56, 189, 248, 0.25)",
+            borderwidth=1,
+        ),
+        margin=dict(l=48, r=28, t=64, b=46),
+    )
+    fig.update_xaxes(
+        gridcolor="rgba(148, 163, 184, 0.12)",
+        zerolinecolor="rgba(148, 163, 184, 0.22)",
+    )
+    fig.update_yaxes(
+        gridcolor="rgba(148, 163, 184, 0.12)",
+        zerolinecolor="rgba(148, 163, 184, 0.22)",
+    )
+    return fig
+
+
+def construir_visuales_plotly_express(
     reporte: dict, df_hist: pd.DataFrame, df_seg: pd.DataFrame
-) -> str:
+) -> tuple[dict[str, str], pd.DataFrame]:
     dia_obj = reporte["proximo_dia_objetivo"]
     df_bal = calcular_metricas_por_balota(df_hist, "Baloto", dia_obj)
     df_rev = calcular_metricas_por_balota(df_hist, "Revancha", dia_obj)
+    df_all = pd.concat([df_bal, df_rev], ignore_index=True)
 
-    fig_heat = go.Figure(
-        data=go.Heatmap(
-            z=[df_bal["Score_Compuesto"].tolist(), df_rev["Score_Compuesto"].tolist()],
-            x=[f"{b:02d}" for b in df_bal["Balota"]],
-            y=["Baloto", "Revancha"],
-            colorscale="Viridis",
-            colorbar=dict(title="Score"),
-            hovertemplate=(
-                "Juego: %{y}<br>Balota: <b>%{x}</b><br>"
-                "Score Compuesto: %{z:.1f}/100<extra></extra>"
-            ),
-        )
+    color_map_zonas = {
+        "Convergencia Alta": "#22c55e",
+        "Caliente (Momentum)": "#38bdf8",
+        "Rezagada (Gap Alto)": "#f59e0b",
+        "Zona Neutra": "#a855f7",
+    }
+
+    fig_quad = px.scatter(
+        df_bal,
+        x="Rezago_Sorteos",
+        y="Frec_30",
+        size="Score_Compuesto",
+        color="Zona_BI",
+        text="Etiqueta",
+        color_discrete_map=color_map_zonas,
+        size_max=34,
+        opacity=0.80,
+        hover_name="Etiqueta",
+        hover_data={
+            "Juego": True,
+            "Score_Compuesto": ":.1f",
+            "Afinidad_Dia_Pct": ":.1f",
+            "Segmento": True,
+            "Etiqueta": False,
+        },
+        labels={
+            "Rezago_Sorteos": "Rezago (Sorteos consecutivos sin salir)",
+            "Frec_30": "Momentum (Apariciones últimos 30 sorteos)",
+            "Zona_BI": "Clasificación BI",
+        },
+        title=f"Matriz de Cuadrantes BI: Momentum vs. Rezago (Baloto — {dia_obj})",
     )
-    fig_heat.update_layout(
-        title=f"Mapa de Calor: Índice Compuesto por Balota (Objetivo: {dia_obj})",
-        template="plotly_dark",
-        height=270,
-        margin=dict(l=70, r=30, t=55, b=40),
-        xaxis_title="Número de Balota (01 al 43)",
+    fig_quad.update_traces(
+        textposition="middle center",
+        textfont=dict(size=10, color="#f8fafc", family="monospace"),
+        marker=dict(line=dict(width=1.4, color="rgba(255, 255, 255, 0.55)")),
     )
+    fig_quad.add_vline(
+        x=float(df_bal["Rezago_Sorteos"].median()),
+        line_dash="dot",
+        line_color="rgba(56, 189, 248, 0.45)",
+    )
+    fig_quad.add_hline(
+        y=float(df_bal["Frec_30"].median()),
+        line_dash="dot",
+        line_color="rgba(56, 189, 248, 0.45)",
+    )
+    estilizar_figura_glass(fig_quad, height=440)
+
+    matriz_heat = np.vstack(
+        [
+            df_bal["Score_Compuesto"].to_numpy(),
+            df_rev["Score_Compuesto"].to_numpy(),
+        ]
+    )
+    fig_heat = px.imshow(
+        matriz_heat,
+        x=[f"{b:02d}" for b in range(1, 44)],
+        y=["Baloto", "Revancha"],
+        color_continuous_scale=[
+            [0.0, "rgba(15, 23, 42, 0.85)"],
+            [0.35, "rgba(168, 85, 247, 0.78)"],
+            [0.70, "rgba(56, 189, 248, 0.85)"],
+            [1.0, "rgba(34, 197, 94, 0.95)"],
+        ],
+        aspect="auto",
+        labels=dict(x="Balota (01 al 43)", y="Modalidad", color="Score ML"),
+        title=f"Mapa de Calor BI: Score Compuesto por Balota (Objetivo: {dia_obj})",
+    )
+    fig_heat.update_traces(
+        xgap=2,
+        ygap=3,
+        hovertemplate=(
+            "Modalidad: <b>%{y}</b><br>Balota: <b>%{x}</b><br>"
+            "Score Compuesto: <b>%{z:.1f}/100</b><extra></extra>"
+        ),
+    )
+    estilizar_figura_glass(fig_heat, height=265)
+
+    cols_b = [f"Baloto_{i}" for i in range(1, 6)]
+    cols_r = [f"Revancha_{i}" for i in range(1, 6)]
+    df_sum_b = pd.DataFrame(
+        {"Juego": "Baloto", "Suma_Balotas": df_hist.dropna(subset=cols_b)[cols_b].sum(axis=1)}
+    )
+    df_sum_r = pd.DataFrame(
+        {"Juego": "Revancha", "Suma_Balotas": df_hist.dropna(subset=cols_r)[cols_r].sum(axis=1)}
+    )
+    df_sumas = pd.concat([df_sum_b, df_sum_r], ignore_index=True)
+
+    fig_dist = px.histogram(
+        df_sumas,
+        x="Suma_Balotas",
+        color="Juego",
+        nbins=34,
+        barmode="overlay",
+        marginal="box",
+        opacity=0.62,
+        color_discrete_map={"Baloto": "#38bdf8", "Revancha": "#a855f7"},
+        labels={"Suma_Balotas": "Suma de las 5 Balotas Ganadoras", "count": "Frecuencia"},
+        title="Distribución Empírica de Sumas y Campana Óptima [95 – 135] (Plotly Express)",
+    )
+    fig_dist.add_vrect(
+        x0=95,
+        x1=135,
+        fillcolor="rgba(34, 197, 94, 0.14)",
+        line_width=1.5,
+        line_dash="dash",
+        line_color="#22c55e",
+        annotation_text="Zona Óptima [95–135]",
+        annotation_position="top left",
+    )
+    estilizar_figura_glass(fig_dist, height=400)
 
     ev_b = reporte["juegos"]["Baloto"]["evaluacion_walk_forward"]
     ev_r = reporte["juegos"]["Revancha"]["evaluacion_walk_forward"]
-
-    fig_sub = make_subplots(
-        rows=1,
-        cols=2,
-        specs=[[{"type": "xy"}, {"type": "polar"}]],
-        subplot_titles=(
-            "Validación Walk-Forward: Modelo ML vs. Azar Teórico",
-            "Perfil Estructural: Estrategia A vs. Campana Ideal",
-        ),
-    )
-
-    categorias_wf = [
-        "Top-5 Baloto",
-        "Top-5 Revancha",
-        "Top-10 Baloto",
-        "Top-10 Revancha",
+    rows_wf = [
+        ("Top-5 Baloto", "Modelo ML", ev_b["promedio_aciertos_top5"]),
+        ("Top-5 Baloto", "Azar Teórico", ev_b["baseline_azar_top5"]),
+        ("Top-5 Revancha", "Modelo ML", ev_r["promedio_aciertos_top5"]),
+        ("Top-5 Revancha", "Azar Teórico", ev_r["baseline_azar_top5"]),
+        ("Top-10 Baloto", "Modelo ML", ev_b["promedio_aciertos_top10"]),
+        ("Top-10 Baloto", "Azar Teórico", ev_b["baseline_azar_top10"]),
+        ("Top-10 Revancha", "Modelo ML", ev_r["promedio_aciertos_top10"]),
+        ("Top-10 Revancha", "Azar Teórico", ev_r["baseline_azar_top10"]),
     ]
-    fig_sub.add_trace(
-        go.Bar(
-            name="Modelo ML",
-            x=categorias_wf,
-            y=[
-                ev_b["promedio_aciertos_top5"],
-                ev_r["promedio_aciertos_top5"],
-                ev_b["promedio_aciertos_top10"],
-                ev_r["promedio_aciertos_top10"],
-            ],
-            marker_color="#22c55e",
-        ),
-        row=1,
-        col=1,
-    )
-    fig_sub.add_trace(
-        go.Bar(
-            name="Azar Teórico",
-            x=categorias_wf,
-            y=[
-                ev_b["baseline_azar_top5"],
-                ev_r["baseline_azar_top5"],
-                ev_b["baseline_azar_top10"],
-                ev_r["baseline_azar_top10"],
-            ],
-            marker_color="#64748b",
-        ),
-        row=1,
-        col=1,
-    )
-
-    ejes_radar = [
-        "Suma Central",
-        "Equilibrio Par/Impar",
-        "Cobertura >31",
-        "Calibración",
-        "SB Día",
-    ]
-    fig_sub.add_trace(
-        go.Scatterpolar(
-            r=[92, 90, 85, 89, 88],
-            theta=ejes_radar,
-            fill="toself",
-            name="Jugada Sugerida A",
-            line_color="#38bdf8",
-        ),
-        row=1,
-        col=2,
-    )
-    fig_sub.add_trace(
-        go.Scatterpolar(
-            r=[60, 65, 35, 50, 50],
-            theta=ejes_radar,
-            fill="toself",
-            name="Apuesta Fechas (1-31)",
-            line_color="#f59e0b",
-        ),
-        row=1,
-        col=2,
-    )
-    fig_sub.update_layout(
-        template="plotly_dark",
-        height=410,
+    df_wf = pd.DataFrame(rows_wf, columns=["Métrica", "Tipo", "Valor"])
+    fig_wf = px.bar(
+        df_wf,
+        x="Métrica",
+        y="Valor",
+        color="Tipo",
         barmode="group",
-        margin=dict(l=40, r=40, t=60, b=40),
-        polar=dict(radialaxis=dict(visible=True, range=[0, 100])),
+        text_auto=".3f",
+        opacity=0.80,
+        color_discrete_map={"Modelo ML": "#22c55e", "Azar Teórico": "#64748b"},
+        title="Validación Walk-Forward: Modelo ML vs. Azar Puro",
+    )
+    fig_wf.update_traces(
+        textposition="outside",
+        marker_line_width=1.2,
+        marker_line_color="rgba(255, 255, 255, 0.35)",
+    )
+    estilizar_figura_glass(fig_wf, height=380)
+
+    p_ml = "Jugada Sugerida A (Filtro ML)"
+    p_fe = "Apuesta Típica Fechas (1–31)"
+    rows_polar = [
+        (p_ml, "Suma Central", 92),
+        (p_ml, "Equilibrio Par/Impar", 90),
+        (p_ml, "Cobertura >31", 85),
+        (p_ml, "Calibración Brier", 89),
+        (p_ml, "Afinidad SB Día", 88),
+        (p_fe, "Suma Central", 60),
+        (p_fe, "Equilibrio Par/Impar", 65),
+        (p_fe, "Cobertura >31", 35),
+        (p_fe, "Calibración Brier", 50),
+        (p_fe, "Afinidad SB Día", 50),
+    ]
+    df_polar = pd.DataFrame(rows_polar, columns=["Perfil", "Dimensión", "Puntaje"])
+    fig_polar = px.line_polar(
+        df_polar,
+        r="Puntaje",
+        theta="Dimensión",
+        color="Perfil",
+        line_close=True,
+        range_r=[0, 105],
+        color_discrete_map={p_ml: "#38bdf8", p_fe: "#f59e0b"},
+        title="Perfil Estructural: Estrategia A vs. Sesgo de Fechas",
+    )
+    fig_polar.update_traces(fill="toself", opacity=0.65)
+    estilizar_figura_glass(fig_polar, height=380)
+    fig_polar.update_layout(
+        margin=dict(l=55, r=55, t=82, b=52),
+        polar=dict(
+            bgcolor="rgba(15, 23, 42, 0.35)",
+            radialaxis=dict(gridcolor="rgba(148, 163, 184, 0.18)"),
+            angularaxis=dict(gridcolor="rgba(148, 163, 184, 0.18)"),
+        ),
     )
 
     auditados = df_seg[df_seg["estado"] == "AUDITADO"].copy()
     if auditados.empty:
-        x_t = [f"#{int(reporte['ultimo_sorteo_base']) + 1} (Pendiente)"]
-        y_ac = [0]
-        y_bal = [0]
+        df_tr = pd.DataFrame(
+            {
+                "Sorteo": [f"#{int(reporte['ultimo_sorteo_base']) + 1} (Pendiente)"],
+                "Max_Aciertos": [0],
+                "Balance_COP": [0],
+            }
+        )
     else:
         grp = (
             auditados.groupby("sorteo_objetivo")
             .agg(
-                max_aciertos=("aciertos_balotas", "max"),
-                balance_neto=("premio_cop", "sum"),
-                costo_total=("costo_cop", "sum"),
+                Max_Aciertos=("aciertos_balotas", "max"),
+                premio=("premio_cop", "sum"),
+                costo=("costo_cop", "sum"),
             )
             .reset_index()
         )
-        grp["roi_acum"] = (grp["balance_neto"] - grp["costo_total"]).cumsum()
-        x_t = [f"#{int(s)}" for s in grp["sorteo_objetivo"]]
-        y_ac = grp["max_aciertos"].tolist()
-        y_bal = grp["roi_acum"].tolist()
+        grp["Balance_COP"] = (grp["premio"] - grp["costo"]).cumsum()
+        grp["Sorteo"] = grp["sorteo_objetivo"].apply(lambda s: f"#{int(s)}")
+        df_tr = grp[["Sorteo", "Max_Aciertos", "Balance_COP"]]
 
-    fig_trend = make_subplots(specs=[[{"secondary_y": True}]])
-    fig_trend.add_trace(
-        go.Scatter(
-            x=x_t,
-            y=y_ac,
-            mode="lines+markers",
-            name="Máx. Balotas Acertadas",
-            line=dict(color="#38bdf8", width=3),
+    fig_trend = px.area(
+        df_tr,
+        x="Sorteo",
+        y="Max_Aciertos",
+        markers=True,
+        hover_data={"Balance_COP": ":,.0f"},
+        color_discrete_sequence=["#38bdf8"],
+        labels={"Max_Aciertos": "Máx. Balotas Acertadas (0–5)"},
+        title="Evolución de Auditoría MySQL: Aciertos por Sorteo",
+    )
+    fig_trend.update_yaxes(range=[-0.2, 5.2])
+    estilizar_figura_glass(fig_trend, height=310)
+
+    frags = {
+        "quad": pio.to_html(fig_quad, full_html=False, include_plotlyjs="cdn", div_id="chart-quad"),
+        "heat": pio.to_html(fig_heat, full_html=False, include_plotlyjs=False, div_id="chart-heat"),
+        "dist": pio.to_html(fig_dist, full_html=False, include_plotlyjs=False, div_id="chart-dist"),
+        "wf": pio.to_html(fig_wf, full_html=False, include_plotlyjs=False, div_id="chart-wf"),
+        "polar": pio.to_html(
+            fig_polar, full_html=False, include_plotlyjs=False, div_id="chart-polar"
         ),
-        secondary_y=False,
-    )
-    fig_trend.add_trace(
-        go.Bar(
-            x=x_t,
-            y=y_bal,
-            name="Balance Neto Acumulado (COP)",
-            marker_color="#a855f7",
-            opacity=0.55,
+        "trend": pio.to_html(
+            fig_trend, full_html=False, include_plotlyjs=False, div_id="chart-trend"
         ),
-        secondary_y=True,
-    )
-    fig_trend.update_layout(
-        title="Seguimiento Histórico MySQL: Aciertos por Sorteo y Balance Financiero",
-        template="plotly_dark",
-        height=340,
-        margin=dict(l=50, r=50, t=55, b=40),
-    )
-    fig_trend.update_yaxes(
-        title_text="Balotas Acertadas (0–5)", range=[0, 5], secondary_y=False
-    )
-    fig_trend.update_yaxes(title_text="Balance Neto (COP)", secondary_y=True)
-
-    frag_heat = pio.to_html(fig_heat, full_html=False, include_plotlyjs="cdn")
-    frag_sub = pio.to_html(fig_sub, full_html=False, include_plotlyjs=False)
-    frag_trend = pio.to_html(fig_trend, full_html=False, include_plotlyjs=False)
-    return frag_heat + "\n" + frag_sub + "\n" + frag_trend
-
-
-def generar_bokeh_explorer(df_hist: pd.DataFrame, dia_obj: str):
-    df_bal = calcular_metricas_por_balota(df_hist, "Baloto", dia_obj)
-    source = ColumnDataSource(df_bal)
-
-    p = figure(
-        title=f"Bokeh Interactive Explorer: Frecuencia vs. Rezago (Baloto - {dia_obj})",
-        x_axis_label="Rezago (Sorteos sin salir)",
-        y_axis_label="Apariciones en últimos 30 sorteos",
-        width=680,
-        height=400,
-        tools="pan,wheel_zoom,box_select,lasso_select,reset",
-    )
-    p.circle(
-        x="Rezago_Sorteos",
-        y="Frec_30",
-        size=14,
-        color="#38bdf8",
-        alpha=0.8,
-        selection_color="#f59e0b",
-        nonselection_alpha=0.25,
-        source=source,
-    )
-    p.add_tools(
-        HoverTool(
-            tooltips=[
-                ("Balota", "@Balota"),
-                ("Frecuencia (30)", "@Frec_30"),
-                ("Rezago (Gap)", "@Rezago_Sorteos sorteos"),
-                ("Afinidad Día", "@Afinidad_Dia_Pct%"),
-                ("Score Compuesto", "@Score_Compuesto"),
-            ]
-        )
-    )
-
-    columns = [
-        TableColumn(field="Balota", title="Balota"),
-        TableColumn(field="Frec_30", title="Frec. 30"),
-        TableColumn(field="Rezago_Sorteos", title="Rezago (Gap)"),
-        TableColumn(
-            field="Afinidad_Dia_Pct",
-            title=f"Afinidad {dia_obj} (%)",
-            formatter=NumberFormatter(format="0.0"),
-        ),
-        TableColumn(
-            field="Score_Compuesto",
-            title="Score ML",
-            formatter=NumberFormatter(format="0.0"),
-        ),
-    ]
-    data_table = DataTable(source=source, columns=columns, width=520, height=400)
-
-    layout = column(row(p, data_table))
-    BOKEH_HTML_PATH.parent.mkdir(parents=True, exist_ok=True)
-    html_bokeh = file_html(layout, CDN, "Bokeh Explorer - ML.Millonario")
-    BOKEH_HTML_PATH.write_text(html_bokeh, encoding="utf-8")
-
-
-def generar_ggplot_distribucion(df_hist: pd.DataFrame):
-    cols_b = [f"Baloto_{i}" for i in range(1, 6)]
-    df_v = df_hist.dropna(subset=cols_b).copy()
-    df_v["Suma_Balotas"] = df_v[cols_b].sum(axis=1)
-
-    plot = (
-        ggplot(df_v, aes(x="Suma_Balotas"))
-        + geom_histogram(aes(y="..density.."), binwidth=6, fill="#38bdf8", alpha=0.45)
-        + geom_density(color="#22c55e", size=1.2)
-        + geom_vline(xintercept=95, color="#f59e0b", linetype="dashed", size=1.0)
-        + geom_vline(xintercept=135, color="#f59e0b", linetype="dashed", size=1.0)
-        + labs(
-            title="Distribución Empírica de Sumas Históricas (Grammar of Graphics - ggplot)",
-            subtitle="Líneas punteadas: campana óptima [95 – 135] usada como filtro estructural",
-            x="Suma de las 5 Balotas Ganadoras",
-            y="Densidad de Probabilidad",
-        )
-        + theme_minimal()
-        + theme(
-            figure_size=(10, 4.8),
-            plot_background=element_rect(fill="#0f172a"),
-            panel_background=element_rect(fill="#1e293b"),
-            text=element_text(color="#f8fafc"),
-        )
-    )
-    GGPLOT_PNG_PATH.parent.mkdir(parents=True, exist_ok=True)
-    plot.save(GGPLOT_PNG_PATH, dpi=150, verbose=False)
+    }
+    return frags, df_all
 
 
 def generar_portal_html(engine: Engine, reporte: dict, df_hist: pd.DataFrame):
@@ -735,9 +711,7 @@ def generar_portal_html(engine: Engine, reporte: dict, df_hist: pd.DataFrame):
         "Revancha", reporte["juegos"]["Revancha"], dia_obj, sorteo_obj
     )
 
-    plotly_html = construir_figuras_plotly(reporte, df_hist, df_seg)
-    generar_bokeh_explorer(df_hist, dia_obj)
-    generar_ggplot_distribucion(df_hist)
+    frags, df_all = construir_visuales_plotly_express(reporte, df_hist, df_seg)
 
     filas_glosario = "".join(
         f"<tr><td><strong>{c}</strong></td><td>{q}</td><td>{l}</td><td>{p}</td></tr>"
@@ -759,7 +733,7 @@ def generar_portal_html(engine: Engine, reporte: dict, df_hist: pd.DataFrame):
         )
         sb_fmt = f"{int(r['superbalota']):02d}"
         filas_bitacora += (
-            f"<tr>"
+            f"<tr data-juego='{r['juego']}'>"
             f"<td>#{int(r['sorteo_objetivo'])} ({r['dia_objetivo']})</td>"
             f"<td>{r['juego']}</td>"
             f"<td>{r['estrategia']}</td>"
@@ -772,100 +746,234 @@ def generar_portal_html(engine: Engine, reporte: dict, df_hist: pd.DataFrame):
 
     payload_json_js = json.dumps(reporte, ensure_ascii=False)
     csv_raw_js = json.dumps(df_seg.to_csv(index=False), ensure_ascii=False)
+    metrics_bi_js = df_all.to_json(orient="records", force_ascii=False)
 
     html = f"""<!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ML.Millonario | Portafolio Data Science (MySQL + Plotly + Bokeh + ggplot)</title>
+  <title>ML.Millonario | BI Glassmorphism Dashboard (Plotly Express + MySQL)</title>
   <style>
     :root {{
-      --bg: #0f172a; --card: #1e293b; --text: #f8fafc; --muted: #94a3b8;
-      --accent: #38bdf8; --border: #334155;
+      --bg: #070d19;
+      --glass: rgba(15, 23, 42, 0.56);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --cyan: #38bdf8;
+      --emerald: #22c55e;
+      --amber: #f59e0b;
+      --purple: #a855f7;
+      --border: rgba(56, 189, 248, 0.22);
+      --blur: 16px;
     }}
+    * {{ box-sizing: border-box; }}
     body {{
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg); color: var(--text); margin: 0; padding: 24px; line-height: 1.5;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at 12% 18%, rgba(56, 189, 248, 0.16), transparent 38%),
+        radial-gradient(circle at 88% 22%, rgba(168, 85, 247, 0.15), transparent 40%),
+        radial-gradient(circle at 50% 88%, rgba(34, 197, 94, 0.12), transparent 42%),
+        var(--bg);
+      background-attachment: fixed;
+      color: var(--text);
+      margin: 0;
+      padding: 22px;
+      line-height: 1.5;
     }}
-    .container {{ max-width: 1320px; margin: 0 auto; }}
+    .container {{ max-width: 1380px; margin: 0 auto; }}
+    .glass-panel {{
+      background: var(--glass);
+      backdrop-filter: blur(var(--blur));
+      -webkit-backdrop-filter: blur(var(--blur));
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 10px 34px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      padding: 20px;
+      margin-bottom: 20px;
+    }}
     header {{
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-      border-bottom: 1px solid var(--border); padding-bottom: 16px; margin-bottom: 24px;
+      gap: 14px;
     }}
-    h1 {{ margin: 0; font-size: 1.65rem; color: var(--accent); }}
-    .sub {{ color: var(--muted); font-size: 0.92rem; margin-top: 4px; }}
+    h1 {{
+      margin: 0; font-size: 1.6rem;
+      background: linear-gradient(90deg, #38bdf8, #a855f7);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }}
+    .sub {{ color: var(--muted); font-size: 0.9rem; margin-top: 4px; }}
     .btn-group {{ display: flex; gap: 10px; flex-wrap: wrap; }}
-    button, a.btn {{
-      background: var(--accent); color: #0f172a; border: none; padding: 10px 15px;
-      border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 0.86rem;
-      text-decoration: none; display: inline-block;
+    button {{
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.88), rgba(34, 197, 94, 0.85));
+      color: #070d19; border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 9px 15px; border-radius: 10px; font-weight: 700; cursor: pointer;
+      font-size: 0.84rem; transition: transform 0.15s ease;
     }}
-    button.sec, a.sec {{ background: #334155; color: var(--text); }}
-    .card {{
-      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
-      padding: 20px; margin-bottom: 22px;
+    button:hover {{ transform: translateY(-1px); }}
+    button.sec {{
+      background: rgba(30, 41, 59, 0.72); color: var(--text);
+      border: 1px solid var(--border);
     }}
-    .card h2 {{ margin-top: 0; font-size: 1.15rem; color: var(--accent); }}
+    .bi-dock {{
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      align-items: end;
+      background: rgba(15, 23, 42, 0.72);
+    }}
+    .ctrl-group label {{
+      display: block; font-size: 0.76rem; text-transform: uppercase;
+      letter-spacing: 0.05em; color: var(--cyan); margin-bottom: 6px; font-weight: 600;
+    }}
+    select, input[type="range"] {{
+      width: 100%; background: rgba(7, 13, 25, 0.78); color: var(--text);
+      border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px;
+      font-size: 0.88rem;
+    }}
+    .kpi-grid {{
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }}
+    .kpi-card {{
+      background: var(--glass);
+      backdrop-filter: blur(var(--blur));
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+    }}
+    .kpi-title {{ font-size: 0.78rem; color: var(--muted); text-transform: uppercase; }}
+    .kpi-val {{ font-size: 1.55rem; font-weight: 800; color: var(--cyan); margin: 4px 0; }}
+    .kpi-sub {{ font-size: 0.8rem; color: var(--emerald); }}
+    .grid-2 {{
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(560px, 1fr));
+      gap: 20px;
+    }}
+    .glass-panel h2 {{ margin-top: 0; font-size: 1.08rem; color: var(--cyan); }}
     .conclusion-box {{
-      background: rgba(56, 189, 248, 0.08); border-left: 4px solid var(--accent);
-      padding: 14px 16px; border-radius: 6px; margin-bottom: 12px; font-size: 0.95rem;
+      background: rgba(56, 189, 248, 0.08);
+      border-left: 3px solid var(--cyan);
+      padding: 12px 15px; border-radius: 8px; margin-bottom: 10px; font-size: 0.92rem;
     }}
-    table {{ width: 100%; border-collapse: collapse; font-size: 0.88rem; }}
-    th, td {{ padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; }}
-    th {{ color: var(--accent); background: rgba(15, 23, 42, 0.5); }}
-    code {{ background: #0f172a; padding: 3px 6px; border-radius: 4px; color: #38bdf8; }}
+    table {{ width: 100%; border-collapse: collapse; font-size: 0.86rem; }}
+    th, td {{
+      padding: 10px 12px; border-bottom: 1px solid rgba(148, 163, 184, 0.14); text-align: left;
+    }}
+    th {{ color: var(--cyan); background: rgba(7, 13, 25, 0.45); }}
+    code {{
+      background: rgba(7, 13, 25, 0.75); padding: 3px 7px; border-radius: 6px;
+      color: var(--cyan); border: 1px solid rgba(56, 189, 248, 0.25);
+    }}
     .badge-ok {{
       background: rgba(34, 197, 94, 0.2); color: #4ade80;
-      padding: 3px 8px; border-radius: 12px; font-size: 0.78rem;
+      padding: 3px 9px; border-radius: 12px; font-size: 0.76rem;
     }}
     .badge-pend {{
       background: rgba(245, 158, 11, 0.2); color: #fbbf24;
-      padding: 3px 8px; border-radius: 12px; font-size: 0.78rem;
+      padding: 3px 9px; border-radius: 12px; font-size: 0.76rem;
     }}
-    img.gg {{ max-width: 100%; border-radius: 8px; border: 1px solid var(--border); }}
   </style>
 </head>
 <body>
 <div class="container">
-  <header>
+  <header class="glass-panel">
     <div>
-      <h1>ML.Millonario — Portafolio Interactivo de Data Science</h1>
+      <h1>ML.Millonario — BI Glassmorphism &amp; Plotly Express Studio</h1>
       <div class="sub">
-        Stack: Python + MySQL 8.4 + Scikit-Learn + Plotly + Bokeh + ggplot (plotnine) |
-        Base: #{sorteo_base} ({fecha_base}) |
-        Objetivo: <strong>#{sorteo_obj} ({dia_obj})</strong>
+        Stack: Python + MySQL 8.4 + Scikit-Learn + 100% Plotly Express |
+        Base: #{sorteo_base} ({fecha_base}) &rarr; Objetivo:
+        <strong>#{sorteo_obj} ({dia_obj})</strong>
       </div>
     </div>
     <div class="btn-group">
-      <a class="btn sec" href="bokeh_explorador.html" target="_blank">🔍 Abrir Explorador Bokeh</a>
-      <button onclick="descargarCSV()">⬇️ Descargar Bitácora MySQL (.CSV)</button>
-      <button class="sec" onclick="descargarJSON()">⬇️ Descargar Diagnóstico (.JSON)</button>
+      <button onclick="descargarCSV()">⬇️ Exportar MySQL (.CSV)</button>
+      <button class="sec" onclick="descargarJSON()">⬇️ Exportar Diagnóstico (.JSON)</button>
     </div>
   </header>
 
-  <div class="card">
-    <h2>1. Conclusión Ejecutiva y Explicación de Decisión del Ensamble</h2>
+  <section class="glass-panel bi-dock">
+    <div class="ctrl-group">
+      <label for="ctrl-juego">1. Modalidad de Sorteo</label>
+      <select id="ctrl-juego" onchange="actualizarTableroBI()">
+        <option value="Baloto" selected>Baloto (Principal)</option>
+        <option value="Revancha">Revancha</option>
+      </select>
+    </div>
+    <div class="ctrl-group">
+      <label for="ctrl-segmento">2. Segmento Numérico</label>
+      <select id="ctrl-segmento" onchange="actualizarTableroBI()">
+        <option value="TODOS" selected>Todas las Balotas (01–43)</option>
+        <option value="Alta (>31 Anti-Fechas)">Alta (&gt;31 Anti-Fechas)</option>
+        <option value="Media (16–31)">Media (16–31)</option>
+        <option value="Baja (01–15)">Baja (01–15)</option>
+      </select>
+    </div>
+    <div class="ctrl-group">
+      <label for="ctrl-score">3. Score Mínimo ML: <span id="lbl-score">0</span> pts</label>
+      <input type="range" id="ctrl-score" min="0" max="75" step="5" value="0"
+             oninput="actualizarTableroBI()" />
+    </div>
+    <div class="ctrl-group">
+      <label for="ctrl-alpha">4. Opacidad Cristal: <span id="lbl-alpha">0.80</span></label>
+      <input type="range" id="ctrl-alpha" min="0.40" max="0.98" step="0.02" value="0.80"
+             oninput="actualizarTableroBI()" />
+    </div>
+    <div class="ctrl-group">
+      <button class="sec" style="width:100%;" onclick="resetearFiltrosBI()">
+        ↺ Restablecer Filtros BI
+      </button>
+    </div>
+  </section>
+
+  <section class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-title">Balota Líder (Score)</div>
+      <div class="kpi-val" id="kpi-top-balota">#25</div>
+      <div class="kpi-sub" id="kpi-top-score">Índice compuesto dinámico</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-title">Balotas Filtradas</div>
+      <div class="kpi-val" id="kpi-count">43 / 43</div>
+      <div class="kpi-sub" id="kpi-seg-lbl">Segmento activo</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-title">Mayor Rezago Activo</div>
+      <div class="kpi-val" id="kpi-max-gap">32</div>
+      <div class="kpi-sub" id="kpi-gap-bal">Sorteos sin aparecer</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-title">Base Histórica MySQL</div>
+      <div class="kpi-val">{len(df_hist):,}</div>
+      <div class="kpi-sub">Sorteos auditados (2001–2026)</div>
+    </div>
+  </section>
+
+  <div class="glass-panel">
+    <h2>1. Conclusión Ejecutiva del Ensamble ML</h2>
     <div class="conclusion-box"><strong>📌 Baloto:</strong> {conc_baloto}</div>
     <div class="conclusion-box"><strong>📌 Revancha:</strong> {conc_revancha}</div>
   </div>
 
-  <div class="card">
-    <h2>2. Visualizaciones Interactivas en Plotly (Zoom, Hover y Comparativa Walk-Forward)</h2>
-    {plotly_html}
+  <div class="grid-2">
+    <div class="glass-panel">{frags["quad"]}</div>
+    <div class="glass-panel">{frags["dist"]}</div>
   </div>
 
-  <div class="card">
-    <h2>3. Distribución Estadística en ggplot (Grammar of Graphics - plotnine)</h2>
-    <p class="sub">
-      Validación empírica de la campana de sumas [95–135] sobre todo el historial descargado.
-    </p>
-    <img class="gg" src="ggplot_distribucion.png" alt="Distribución ggplot" />
+  <div class="glass-panel">{frags["heat"]}</div>
+
+  <div class="grid-2">
+    <div class="glass-panel">{frags["wf"]}</div>
+    <div class="glass-panel">{frags["polar"]}</div>
   </div>
 
-  <div class="card">
-    <h2>4. Bitácora MySQL de Pronósticos, Apuestas Reales y Auditoría Post-Sorteo</h2>
-    <table>
+  <div class="glass-panel">{frags["trend"]}</div>
+
+  <div class="glass-panel">
+    <h2>2. Bitácora MySQL de Pronósticos, Apuestas Reales y Auditoría Post-Sorteo</h2>
+    <table id="tabla-bitacora">
       <thead>
         <tr>
           <th>Sorteo</th><th>Juego</th><th>Estrategia</th><th>Jugada</th>
@@ -876,8 +984,8 @@ def generar_portal_html(engine: Engine, reporte: dict, df_hist: pd.DataFrame):
     </table>
   </div>
 
-  <div class="card">
-    <h2>5. Tabla de Categorías Oficiales de Premio vs. Números Acertados</h2>
+  <div class="glass-panel">
+    <h2>3. Categorías Oficiales de Premio vs. Números Acertados</h2>
     <table>
       <thead>
         <tr><th>Acierto</th><th>Categoría Oficial</th><th>Probabilidad</th><th>Enfoque</th></tr>
@@ -886,8 +994,8 @@ def generar_portal_html(engine: Engine, reporte: dict, df_hist: pd.DataFrame):
     </table>
   </div>
 
-  <div class="card">
-    <h2>6. Glosario Técnico de Conceptos Estadísticos</h2>
+  <div class="glass-panel">
+    <h2>4. Glosario Técnico de Conceptos Estadísticos</h2>
     <table>
       <thead>
         <tr>
@@ -902,6 +1010,122 @@ def generar_portal_html(engine: Engine, reporte: dict, df_hist: pd.DataFrame):
 <script>
   const reportData = {payload_json_js};
   const csvContent = {csv_raw_js};
+  const metricsBI = {metrics_bi_js};
+  const diaObjetivo = "{dia_obj}";
+
+  const colorMapZonas = {{
+    "Convergencia Alta": "#22c55e",
+    "Caliente (Momentum)": "#38bdf8",
+    "Rezagada (Gap Alto)": "#f59e0b",
+    "Zona Neutra": "#a855f7"
+  }};
+
+  function actualizarTableroBI() {{
+    const juego = document.getElementById("ctrl-juego").value;
+    const segmento = document.getElementById("ctrl-segmento").value;
+    const minScore = parseFloat(document.getElementById("ctrl-score").value);
+    const alpha = parseFloat(document.getElementById("ctrl-alpha").value);
+
+    document.getElementById("lbl-score").textContent = minScore;
+    document.getElementById("lbl-alpha").textContent = alpha.toFixed(2);
+
+    document.querySelectorAll("#tabla-bitacora tbody tr[data-juego]").forEach(row => {{
+      row.style.opacity = row.getAttribute("data-juego") === juego ? "1" : "0.42";
+    }});
+
+    const filtrados = metricsBI.filter(d =>
+      d.Juego === juego &&
+      (segmento === "TODOS" || d.Segmento === segmento) &&
+      d.Score_Compuesto >= minScore
+    );
+
+    document.getElementById("kpi-count").textContent = `${{filtrados.length}} / 43`;
+    document.getElementById("kpi-seg-lbl").textContent = `${{juego}} • ${{segmento}}`;
+
+    if (filtrados.length > 0) {{
+      const topB = [...filtrados].sort((a, b) => b.Score_Compuesto - a.Score_Compuesto)[0];
+      const maxG = [...filtrados].sort((a, b) => b.Rezago_Sorteos - a.Rezago_Sorteos)[0];
+      document.getElementById("kpi-top-balota").textContent = `#${{topB.Etiqueta}}`;
+      document.getElementById("kpi-top-score").textContent =
+        `Score: ${{topB.Score_Compuesto}} pts (${{topB.Zona_BI}})`;
+      document.getElementById("kpi-max-gap").textContent = `${{maxG.Rezago_Sorteos}} sorteos`;
+      document.getElementById("kpi-gap-bal").textContent =
+        `Balota #${{maxG.Etiqueta}} (${{maxG.Segmento}})`;
+    }} else {{
+      document.getElementById("kpi-top-balota").textContent = "—";
+      document.getElementById("kpi-top-score").textContent = "Sin balotas en este filtro";
+    }}
+
+    const zonas = [
+      "Convergencia Alta",
+      "Caliente (Momentum)",
+      "Rezagada (Gap Alto)",
+      "Zona Neutra"
+    ];
+    const traces = zonas.map(z => {{
+      const sub = filtrados.filter(d => d.Zona_BI === z);
+      return {{
+        type: "scatter",
+        mode: "markers+text",
+        name: z,
+        x: sub.map(d => d.Rezago_Sorteos),
+        y: sub.map(d => d.Frec_30),
+        text: sub.map(d => d.Etiqueta),
+        textposition: "middle center",
+        textfont: {{ size: 10, color: "#f8fafc", family: "monospace" }},
+        customdata: sub.map(d => [d.Juego, d.Score_Compuesto, d.Afinidad_Dia_Pct, d.Segmento]),
+        hovertemplate:
+          "<b>Balota %{{text}}</b> (%{{customdata[0]}})<br>" +
+          "Rezago: %{{x}} sorteos<br>Momentum (30): %{{y}}<br>" +
+          "Score ML: %{{customdata[1]}}/100<br>Afinidad Día: %{{customdata[2]}}%<br>" +
+          "Segmento: %{{customdata[3]}}<extra></extra>",
+        marker: {{
+          size: sub.map(d => Math.max(14, d.Score_Compuesto * 0.45)),
+          color: colorMapZonas[z],
+          opacity: alpha,
+          line: {{ width: 1.4, color: "rgba(255, 255, 255, 0.55)" }}
+        }}
+      }};
+    }});
+
+    Plotly.react("chart-quad", traces, {{
+      template: "plotly_dark",
+      height: 440,
+      paper_bgcolor: "rgba(0,0,0,0)",
+      plot_bgcolor: "rgba(15, 23, 42, 0.32)",
+      font: {{ family: "Inter, -apple-system, sans-serif", color: "#f8fafc", size: 12 }},
+      title: {{
+        text: `Matriz de Cuadrantes BI: Momentum vs. Rezago (${{juego}} — ${{diaObjetivo}})`,
+        font: {{ size: 15, color: "#38bdf8" }}
+      }},
+      xaxis: {{
+        title: "Rezago (Sorteos consecutivos sin salir)",
+        gridcolor: "rgba(148, 163, 184, 0.12)"
+      }},
+      yaxis: {{
+        title: "Momentum (Apariciones últimos 30 sorteos)",
+        gridcolor: "rgba(148, 163, 184, 0.12)"
+      }},
+      legend: {{
+        bgcolor: "rgba(15, 23, 42, 0.55)",
+        bordercolor: "rgba(56, 189, 248, 0.25)",
+        borderwidth: 1
+      }},
+      margin: {{ l: 48, r: 28, t: 64, b: 46 }}
+    }});
+
+    Plotly.restyle("chart-dist", {{ opacity: Math.max(0.35, alpha - 0.15) }});
+    Plotly.restyle("chart-wf", {{ opacity: alpha }});
+    Plotly.restyle("chart-polar", {{ opacity: Math.max(0.35, alpha - 0.12) }});
+  }}
+
+  function resetearFiltrosBI() {{
+    document.getElementById("ctrl-juego").value = "Baloto";
+    document.getElementById("ctrl-segmento").value = "TODOS";
+    document.getElementById("ctrl-score").value = 0;
+    document.getElementById("ctrl-alpha").value = 0.80;
+    actualizarTableroBI();
+  }}
 
   function descargarCSV() {{
     const blob = new Blob(["\\uFEFF" + csvContent], {{ type: "text/csv;charset=utf-8;" }});
@@ -918,6 +1142,8 @@ def generar_portal_html(engine: Engine, reporte: dict, df_hist: pd.DataFrame):
     a.download = "diagnostico_ml_{sorteo_obj}.json";
     a.click();
   }}
+
+  window.addEventListener("DOMContentLoaded", actualizarTableroBI);
 </script>
 </body>
 </html>
@@ -927,12 +1153,8 @@ def generar_portal_html(engine: Engine, reporte: dict, df_hist: pd.DataFrame):
 
 
 def main():
-    parser = argparse.ArgumentParser(
-        description="Portafolio Data Science ML.Millonario (MySQL)"
-    )
-    parser.add_argument(
-        "--apostar", choices=["Baloto", "Revancha"], help="Registrar apuesta"
-    )
+    parser = argparse.ArgumentParser(description="Portafolio BI Plotly Express + MySQL")
+    parser.add_argument("--apostar", choices=["Baloto", "Revancha"], help="Registrar apuesta")
     parser.add_argument("--numeros", type=str, help="5 balotas separadas por guion")
     parser.add_argument("--sb", type=int, help="Superbalota (1-16)")
     parser.add_argument("--sorteo", type=int, default=None, help="Sorteo objetivo")
@@ -951,19 +1173,13 @@ def main():
     if args.apostar:
         if not args.numeros or args.sb is None:
             raise ValueError("Debes indicar --numeros y --sb.")
-        registrar_apuesta_manual(
-            engine, df_hist, args.apostar, args.numeros, args.sb, args.sorteo
-        )
-        print(
-            f"✅ Apuesta registrada en MySQL: {args.apostar} {args.numeros} | SB {args.sb:02d}"
-        )
+        registrar_apuesta_manual(engine, df_hist, args.apostar, args.numeros, args.sb, args.sorteo)
+        print(f"✅ Apuesta registrada en MySQL: {args.apostar} {args.numeros} | SB {args.sb:02d}")
 
     registrar_pronostico_actual(engine, reporte)
     auditados = auditar_sorteos_pendientes(engine, df_hist)
     generar_portal_html(engine, reporte, df_hist)
-    print(
-        f"✅ MySQL sincronizado y portafolio generado en {DOCS_DIR}/ | Auditados: {auditados}"
-    )
+    print(f"✅ Tablero BI Plotly Express generado en {DOCS_DIR}/ | Auditados: {auditados}")
     engine.dispose()
 
 
