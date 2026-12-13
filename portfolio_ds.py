@@ -53,14 +53,29 @@ EXPORT_CSV_PATH = REPORTS_DIR / "bitacora_seguimiento.csv"
 COSTO_JUEGO_COP = {"Baloto": 5700, "Revancha": 2100}
 
 TABLA_PREMIOS = [
-    ("5 + SB", "Gran Acumulado (Premio Mayor)", "1 en 15.401.568", "Objetivo principal sin fechas"),
-    ("5 Balotas", "Segundo Premio (Sin Superbalota)", "1 en 1.026.771", "Alta rentabilidad"),
+    (
+        "5 + SB",
+        "Gran Acumulado (Premio Mayor)",
+        "1 en 15.401.568",
+        "Objetivo principal sin fechas",
+    ),
+    (
+        "5 Balotas",
+        "Segundo Premio (Sin Superbalota)",
+        "1 en 1.026.771",
+        "Alta rentabilidad",
+    ),
     ("4 + SB", "Tercer Premio", "1 en 81.061", "Premio medio-alto"),
     ("4 Balotas", "Cuarto Premio", "1 en 5.404", "Premio medio"),
     ("3 + SB", "Quinto Premio", "1 en 2.191", "Recupera varias jugadas"),
     ("3 Balotas", "Sexto Premio", "1 en 146", "Premio frecuente base"),
     ("2 + SB", "Séptimo Premio", "1 en 172", "Premio frecuente con SB"),
-    ("0 + SB", "Octavo Premio (Reintegro)", "1 en 32", "Devuelve el valor de la apuesta"),
+    (
+        "0 + SB",
+        "Octavo Premio (Reintegro)",
+        "1 en 32",
+        "Devuelve el valor de la apuesta",
+    ),
 ]
 
 GLOSARIO_CONCEPTOS = [
@@ -186,7 +201,11 @@ def construir_conclusion_narrativa(
     sbs = radar["top3_superbalotas"]
 
     coincidencias = sorted(set(top_ml) & (set(calientes) | set(afinidad)))
-    coinc_txt = ", ".join(f"{n:02d}" for n in coincidencias) if coincidencias else "ninguna directa"
+    coinc_txt = (
+        ", ".join(f"{n:02d}" for n in coincidencias)
+        if coincidencias
+        else "ninguna directa"
+    )
 
     ventaja_t10 = ev["promedio_aciertos_top10"] - ev["baseline_azar_top10"]
     estado_modelo = (
@@ -215,8 +234,7 @@ def registrar_pronostico_actual(engine: Engine, reporte: dict):
     dia_obj = reporte["proximo_dia_objetivo"]
     fecha_reg = reporte["fecha_ejecucion"]
 
-    sql = text(
-        """
+    sql = text("""
         INSERT IGNORE INTO seguimiento_sorteos (
             fecha_registro, sorteo_objetivo, dia_objetivo, juego, origen,
             estrategia, numeros, superbalota, suma, paridad, mayores_31,
@@ -226,12 +244,13 @@ def registrar_pronostico_actual(engine: Engine, reporte: dict):
             :estrategia, :numeros, :sb, :suma, :paridad, :altos,
             0, 0, :conclusion, 'PENDIENTE'
         )
-        """
-    )
+        """)
 
     with engine.begin() as conn:
         for juego, data_juego in reporte["juegos"].items():
-            conclusion = construir_conclusion_narrativa(juego, data_juego, dia_obj, sorteo_objetivo)
+            conclusion = construir_conclusion_narrativa(
+                juego, data_juego, dia_obj, sorteo_objetivo
+            )
             for sug in data_juego["jugadas_sugeridas"]:
                 nums_str = "-".join(f"{int(n):02d}" for n in sug["numeros"])
                 conn.execute(
@@ -267,8 +286,7 @@ def auditar_sorteos_pendientes(engine: Engine, df_hist: pd.DataFrame) -> int:
     df_idx = df_hist.set_index("Sorteo_Estimado")
     auditados = 0
 
-    upd_sql = text(
-        """
+    upd_sql = text("""
         UPDATE seguimiento_sorteos
         SET estado = 'AUDITADO',
             fecha_sorteo_real = :f_real,
@@ -281,8 +299,7 @@ def auditar_sorteos_pendientes(engine: Engine, df_hist: pd.DataFrame) -> int:
             premio_cop = :premio,
             diagnostico_post = :diag
         WHERE id = :reg_id
-        """
-    )
+        """)
 
     with engine.begin() as conn:
         for reg_id, sorteo_num, juego, origen, nums_str, sb_jug in pendientes:
@@ -302,7 +319,9 @@ def auditar_sorteos_pendientes(engine: Engine, df_hist: pd.DataFrame) -> int:
 
             aciertos_b = len(reales & jugadas)
             acerto_sb = int(sb_jug == sb_real)
-            cat_premio, nivel, premio_base = clasificar_premio(aciertos_b, bool(acerto_sb))
+            cat_premio, nivel, premio_base = clasificar_premio(
+                aciertos_b, bool(acerto_sb)
+            )
             if aciertos_b == 0 and acerto_sb and juego == "Revancha":
                 premio_base = 2100
             premio_cop = premio_base if origen == "APUESTA_USUARIO" else 0
@@ -313,7 +332,11 @@ def auditar_sorteos_pendientes(engine: Engine, df_hist: pd.DataFrame) -> int:
             ajustes = [
                 f"Suma real: {suma_real} ({en_rango})",
                 f"Altos >31: {altos_real}",
-                "Mantener pesos" if (aciertos_b >= 2 or acerto_sb) else "Ajustar rezagadas/día",
+                (
+                    "Mantener pesos"
+                    if (aciertos_b >= 2 or acerto_sb)
+                    else "Ajustar rezagadas/día"
+                ),
             ]
             diag_post = f"{cat_premio} | " + "; ".join(ajustes)
             res_real_str = "-".join(f"{n:02d}" for n in sorted(reales))
@@ -346,7 +369,9 @@ def registrar_apuesta_manual(
     sb: int,
     sorteo_num: int | None = None,
 ):
-    nums = sorted({int(x.strip()) for x in numeros_txt.replace("-", ",").split(",") if x.strip()})
+    nums = sorted(
+        {int(x.strip()) for x in numeros_txt.replace("-", ",").split(",") if x.strip()}
+    )
     if len(nums) != 5 or any(n < 1 or n > 43 for n in nums) or not (1 <= sb <= 16):
         raise ValueError("Ingresa 5 balotas únicas (1-43) y 1 Superbalota (1-16).")
 
@@ -358,8 +383,7 @@ def registrar_apuesta_manual(
     nums_fmt = "-".join(f"{n:02d}" for n in nums)
     costo = COSTO_JUEGO_COP[juego]
 
-    sql = text(
-        """
+    sql = text("""
         INSERT INTO seguimiento_sorteos (
             fecha_registro, sorteo_objetivo, dia_objetivo, juego, origen,
             estrategia, numeros, superbalota, suma, paridad, mayores_31,
@@ -373,8 +397,7 @@ def registrar_apuesta_manual(
             origen = 'APUESTA_USUARIO',
             costo_cop = VALUES(costo_cop),
             fecha_registro = VALUES(fecha_registro)
-        """
-    )
+        """)
 
     with engine.begin() as conn:
         conn.execute(
@@ -394,7 +417,9 @@ def registrar_apuesta_manual(
     auditar_sorteos_pendientes(engine, df_hist)
 
 
-def calcular_metricas_por_balota(df_hist: pd.DataFrame, juego: str, dia_obj: str) -> pd.DataFrame:
+def calcular_metricas_por_balota(
+    df_hist: pd.DataFrame, juego: str, dia_obj: str
+) -> pd.DataFrame:
     cols_b = [f"{juego}_{i}" for i in range(1, 6)]
     df_v = df_hist.dropna(subset=cols_b).reset_index(drop=True)
     datos = df_v[cols_b].to_numpy(dtype=int)
@@ -433,7 +458,9 @@ def calcular_metricas_por_balota(df_hist: pd.DataFrame, juego: str, dia_obj: str
     )
 
 
-def construir_figuras_plotly(reporte: dict, df_hist: pd.DataFrame, df_seg: pd.DataFrame) -> str:
+def construir_figuras_plotly(
+    reporte: dict, df_hist: pd.DataFrame, df_seg: pd.DataFrame
+) -> str:
     dia_obj = reporte["proximo_dia_objetivo"]
     df_bal = calcular_metricas_por_balota(df_hist, "Baloto", dia_obj)
     df_rev = calcular_metricas_por_balota(df_hist, "Revancha", dia_obj)
@@ -472,7 +499,12 @@ def construir_figuras_plotly(reporte: dict, df_hist: pd.DataFrame, df_seg: pd.Da
         ),
     )
 
-    categorias_wf = ["Top-5 Baloto", "Top-5 Revancha", "Top-10 Baloto", "Top-10 Revancha"]
+    categorias_wf = [
+        "Top-5 Baloto",
+        "Top-5 Revancha",
+        "Top-10 Baloto",
+        "Top-10 Revancha",
+    ]
     fig_sub.add_trace(
         go.Bar(
             name="Modelo ML",
@@ -504,7 +536,13 @@ def construir_figuras_plotly(reporte: dict, df_hist: pd.DataFrame, df_seg: pd.Da
         col=1,
     )
 
-    ejes_radar = ["Suma Central", "Equilibrio Par/Impar", "Cobertura >31", "Calibración", "SB Día"]
+    ejes_radar = [
+        "Suma Central",
+        "Equilibrio Par/Impar",
+        "Cobertura >31",
+        "Calibración",
+        "SB Día",
+    ]
     fig_sub.add_trace(
         go.Scatterpolar(
             r=[92, 90, 85, 89, 88],
@@ -582,7 +620,9 @@ def construir_figuras_plotly(reporte: dict, df_hist: pd.DataFrame, df_seg: pd.Da
         height=340,
         margin=dict(l=50, r=50, t=55, b=40),
     )
-    fig_trend.update_yaxes(title_text="Balotas Acertadas (0–5)", range=[0, 5], secondary_y=False)
+    fig_trend.update_yaxes(
+        title_text="Balotas Acertadas (0–5)", range=[0, 5], secondary_y=False
+    )
     fig_trend.update_yaxes(title_text="Balance Neto (COP)", secondary_y=True)
 
     frag_heat = pio.to_html(fig_heat, full_html=False, include_plotlyjs="cdn")
@@ -887,8 +927,12 @@ def generar_portal_html(engine: Engine, reporte: dict, df_hist: pd.DataFrame):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Portafolio Data Science ML.Millonario (MySQL)")
-    parser.add_argument("--apostar", choices=["Baloto", "Revancha"], help="Registrar apuesta")
+    parser = argparse.ArgumentParser(
+        description="Portafolio Data Science ML.Millonario (MySQL)"
+    )
+    parser.add_argument(
+        "--apostar", choices=["Baloto", "Revancha"], help="Registrar apuesta"
+    )
     parser.add_argument("--numeros", type=str, help="5 balotas separadas por guion")
     parser.add_argument("--sb", type=int, help="Superbalota (1-16)")
     parser.add_argument("--sorteo", type=int, default=None, help="Sorteo objetivo")
@@ -907,13 +951,19 @@ def main():
     if args.apostar:
         if not args.numeros or args.sb is None:
             raise ValueError("Debes indicar --numeros y --sb.")
-        registrar_apuesta_manual(engine, df_hist, args.apostar, args.numeros, args.sb, args.sorteo)
-        print(f"✅ Apuesta registrada en MySQL: {args.apostar} {args.numeros} | SB {args.sb:02d}")
+        registrar_apuesta_manual(
+            engine, df_hist, args.apostar, args.numeros, args.sb, args.sorteo
+        )
+        print(
+            f"✅ Apuesta registrada en MySQL: {args.apostar} {args.numeros} | SB {args.sb:02d}"
+        )
 
     registrar_pronostico_actual(engine, reporte)
     auditados = auditar_sorteos_pendientes(engine, df_hist)
     generar_portal_html(engine, reporte, df_hist)
-    print(f"✅ MySQL sincronizado y portafolio generado en {DOCS_DIR}/ | Auditados: {auditados}")
+    print(
+        f"✅ MySQL sincronizado y portafolio generado en {DOCS_DIR}/ | Auditados: {auditados}"
+    )
     engine.dispose()
 
 
