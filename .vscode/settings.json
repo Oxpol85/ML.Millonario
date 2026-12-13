@@ -1,0 +1,8 @@
+{
+  "python.defaultInterpreterPath": "/Users/oxpol/DevLab.nosync/GitHub/Git.WorkFolio/ML.Millonario/.venv/bin/python",
+  "python.terminal.activateEnvironment": true,
+  "python.analysis.extraPaths": ["${workspaceFolder}"],
+  "ruff.enable": false,
+  "black-formatter.importStrategy": "fromEnvironment",
+  "isort.importStrategy": "fromEnvironment"
+}

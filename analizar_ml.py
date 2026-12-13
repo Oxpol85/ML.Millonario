@@ -29,9 +29,9 @@ def extraer_matrices(
 ):
     cols_bolas = [f"{prefijo}_{i}" for i in range(1, 6)]
     df_valido = df.dropna(subset=cols_bolas).reset_index(drop=True)
-    datos = df_valido[cols_bolas].astype(int).values
-    dias = df_valido["Posicion_Semana"].astype(int).values
-    esquemas = (df_valido["Esquema_Semanal"] == "3_Dias (Lun-Mie-Sab)").astype(float).values
+    datos = df_valido[cols_bolas].to_numpy(dtype=int)
+    dias = df_valido["Posicion_Semana"].to_numpy(dtype=int)
+    esquemas = (df_valido["Esquema_Semanal"] == "3_Dias (Lun-Mie-Sab)").to_numpy(dtype=float)
 
     X, Y = [], []
     retraso = np.zeros(43, dtype=float)
@@ -153,7 +153,7 @@ def evaluar_walk_forward(
         brier_scores.append(float(np.mean((probs - y_t) ** 2)))
 
     sb_col = f"{prefijo}_SB"
-    sbs = df[sb_col].dropna().astype(int).values
+    sbs = df[sb_col].dropna().to_numpy(dtype=int)
     aciertos_sb_top3 = 0
     eval_sb = min(n_eval, len(sbs) - 30)
     for k in range(len(sbs) - eval_sb, len(sbs)):
@@ -207,12 +207,12 @@ def generar_portafolio_sugerencias(
     p_rezagada /= p_rezagada.sum()
 
     sb_col = f"{prefijo}_SB"
-    sbs_dia = df.loc[df["Dia_Semana"] == dia_nombre, sb_col].dropna().astype(int)
-    sbs_all = df[sb_col].dropna().astype(int)
+    sbs_dia = df.loc[df["Dia_Semana"] == dia_nombre, sb_col].dropna().to_numpy(dtype=int)
+    sbs_all = df[sb_col].dropna().to_numpy(dtype=int)
     prob_sb_all = np.bincount(sbs_all, minlength=17)[1:].astype(float) / len(sbs_all)
     prob_sb_dia = (
         np.bincount(sbs_dia, minlength=17)[1:].astype(float) / len(sbs_dia)
-        if not sbs_dia.empty
+        if len(sbs_dia) > 0
         else prob_sb_all
     )
     sb_blend = 0.6 * prob_sb_dia + 0.4 * prob_sb_all
@@ -278,9 +278,8 @@ def ejecutar_diagnostico_completo():
 
     df = pd.read_csv(CSV_PATH)
     pos_objetivo, dia_nombre = obtener_proximo_dia_sorteo()
-    ultimo = df.iloc[-1]
-    sorteo_base = ultimo["Sorteo_Estimado"]
-    fecha_base = ultimo["Fecha"]
+    sorteo_base = int(df["Sorteo_Estimado"].to_numpy(dtype=int)[-1])
+    fecha_base = str(df["Fecha"].to_numpy(dtype=str)[-1])
 
     print("\n" + "=" * 68)
     print(f"DIAGNÓSTICO ML BALOTO & REVANCHA | BASE: #{sorteo_base} ({fecha_base})")
@@ -289,7 +288,7 @@ def ejecutar_diagnostico_completo():
 
     reporte_json = {
         "fecha_ejecucion": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-        "ultimo_sorteo_base": int(sorteo_base),
+        "ultimo_sorteo_base": sorteo_base,
         "fecha_ultimo_sorteo": str(fecha_base),
         "proximo_dia_objetivo": dia_nombre,
         "juegos": {},
