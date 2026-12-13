@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Bokeh Explorer - ML.Millonario</title>
+    <style>
+      html, body {
+        box-sizing: border-box;
+        display: flow-root;
+        height: 100%;
+        margin: 0;
+        padding: 0;
+      }
+    </style>
+<script src="https://cdn.bokeh.org/bokeh/release/bokeh-3.10.2.min.js"></script>
+<script src="https://cdn.bokeh.org/bokeh/release/bokeh-widgets-3.10.2.min.js"></script>
+<script src="https://cdn.bokeh.org/bokeh/release/bokeh-tables-3.10.2.min.js"></script>
+<script>
+Bokeh.set_log_level("info");
+</script>
+  </head>
+  <body>
+    <div id="ae639029-b989-445b-bfc7-ac25c1b0fda0" data-root-id="p1076" style="display: contents;"></div>
+  
+    <script type="application/json" id="b924af27-eeea-468f-b4e3-9e1272a22224">
+      {"5481977c-b0fe-4a18-a50d-208eb741b49a":{"version":"3.10.2","title":"Bokeh Application","config":{"type":"object","name":"DocumentConfig","id":"p1077","attributes":{"notifications":{"type":"object","name":"Notifications","id":"p1078"}}},"roots":[{"type":"object","name":"Column","id":"p1076","attributes":{"children":[{"type":"object","name":"Row","id":"p1075","attributes":{"children":[{"type":"object","name":"Figure","id":"p1009","attributes":{"width":680,"height":400,"x_range":{"type":"object","name":"DataRange1d","id":"p1010"},"y_range":{"type":"object","name":"DataRange1d","id":"p1011"},"x_scale":{"type":"object","name":"LinearScale","id":"p1019"},"y_scale":{"type":"object","name":"LinearScale","id":"p1020"},"title":{"type":"object","name":"Title","id":"p1012","attributes":{"text":"Bokeh Interactive Explorer: Frecuencia vs. Rezago (Baloto - Lunes)"}},"renderers":[{"type":"object","name":"GlyphRenderer","id":"p1048","attributes":{"data_source":{"type":"object","name":"ColumnDataSource","id":"p1006","attributes":{"selected":{"type":"object","name":"Selection","id":"p1007","attributes":{"indices":[],"line_indices":[]}},"selection_policy":{"type":"object","name":"UnionRenderers","id":"p1008"},"data":{"type":"map","entries":[["index",{"type":"ndarray","array":{"type":"bytes","data":"H4sIAAEAAAAA/w3DiRJCUAAAwCcUOnQ5SkUHHf//ge3ObAghRM6MTUyduzAzt3DpyrUbS7fu3HvwaGVtY+vJs50Xr97sHbz78OnL0cm3H7/+/APOk47wrAAAAA=="},"shape":[43],"dtype":"int32","order":"little"}],["Balota",{"type":"ndarray","array":{"type":"bytes","data":"H4sIAAEAAAAA/w3DiRKBUAAAwFeUI+UmRAop/v//2p3ZKIQQO3FqYurMuQuXZq7MLVy7cevOvQePnjxbevHqzcq7D2ufNra+fPux82vv4M+/I7ChTl6sAAAA"},"shape":[43],"dtype":"int32","order":"little"}],["Frec_30",{"type":"ndarray","array":{"type":"bytes","data":"H4sIAAEAAAAA/02MCQoAMAzCuu78/4tnoEIHAafVjIgpUiyxxSuN5+yUJu8+Gm7lbNABbt3j7328IXjcoPumu97yxgf0GP11rAAAAA=="},"shape":[43],"dtype":"int32","order":"little"}],["Rezago_Sorteos",{"type":"ndarray","array":{"type":"bytes","data":"H4sIAAEAAAAA/zWNSQrAMAwDne4bLYHe+/9fdiY4hkHEiqwSEQOMyYJKgRkm2PMP0uaGA/RfqGB+yx3S3t44YQXvXBqMezMf2GW/6j279HtnzzzsfidGC+2sAAAA"},"shape":[43],"dtype":"int32","order":"little"}],["Afinidad_Dia_Pct",{"type":"ndarray","array":{"type":"bytes","data":"H4sIAAEAAAAA/zt7BgQkHBjAQA9Ka8L5aWCgBuWrQGk5NHWaDjB1Z8HmGcH5xmBg4DBrJghoo5kDMw9mH4yGiZvA9cHMAbmSgUEOh/mKaOZrQvVjikPMQdiP4s8GQ7j/IO6G6Yf5G0aLQNXpwd0DMVfEAQDF24PaWAEAAA=="},"shape":[43],"dtype":"float64","order":"little"}],["Score_Compuesto",{"type":"ndarray","array":{"type":"bytes","data":"H4sIAAEAAAAA/0tLA4Jnxg4gKm2ZE4ROs4XQz1yh4u4OZ88AgY+/w6yZQBDp4GAMBvYQ+rOjAwMINEDFi32h+u2g6jygtAtUvRNEPYMNlHaDiG+Gyht7Q+3xgMuD7Z3pBHHHGai+BleI/AF/qH0OUPfD3OcBUd/jDKXdoeoc4eJgbxR7QPWZQmg1ZygfGh7PbCHukbSG0DPdIPY2QP332Q1qrjvUvU4OAJsKbehYAQAA"},"shape":[43],"dtype":"float64","order":"little"}]]}}},"view":{"type":"object","name":"CDSView","id":"p1049","attributes":{"filter":{"type":"object","name":"AllIndices","id":"p1050"}}},"glyph":{"type":"object","name":"Scatter","id":"p1044","attributes":{"x":{"type":"field","field":"Rezago_Sorteos"},"y":{"type":"field","field":"Frec_30"},"size":{"type":"value","value":14},"line_color":{"type":"value","value":"#38bdf8"},"line_alpha":{"type":"value","value":0.8},"fill_color":{"type":"value","value":"#38bdf8"},"fill_alpha":{"type":"value","value":0.8},"hatch_color":{"type":"value","value":"#38bdf8"},"hatch_alpha":{"type":"value","value":0.8}}},"selection_glyph":{"type":"object","name":"Scatter","id":"p1046","attributes":{"x":{"type":"field","field":"Rezago_Sorteos"},"y":{"type":"field","field":"Frec_30"},"size":{"type":"value","value":14},"line_color":{"type":"value","value":"#f59e0b"},"line_alpha":{"type":"value","value":0.8},"fill_color":{"type":"value","value":"#f59e0b"},"fill_alpha":{"type":"value","value":0.8},"hatch_color":{"type":"value","value":"#f59e0b"},"hatch_alpha":{"type":"value","value":0.8}}},"nonselection_glyph":{"type":"object","name":"Scatter","id":"p1045","attributes":{"x":{"type":"field","field":"Rezago_Sorteos"},"y":{"type":"field","field":"Frec_30"},"size":{"type":"value","value":14},"line_color":{"type":"value","value":"#38bdf8"},"line_alpha":{"type":"value","value":0.25},"fill_color":{"type":"value","value":"#38bdf8"},"fill_alpha":{"type":"value","value":0.25},"hatch_color":{"type":"value","value":"#38bdf8"},"hatch_alpha":{"type":"value","value":0.25}}},"muted_glyph":{"type":"object","name":"Scatter","id":"p1047","attributes":{"x":{"type":"field","field":"Rezago_Sorteos"},"y":{"type":"field","field":"Frec_30"},"size":{"type":"value","value":14},"line_color":{"type":"value","value":"#38bdf8"},"line_alpha":{"type":"value","value":0.2},"fill_color":{"type":"value","value":"#38bdf8"},"fill_alpha":{"type":"value","value":0.2},"hatch_color":{"type":"value","value":"#38bdf8"},"hatch_alpha":{"type":"value","value":0.2}}}}}],"toolbar":{"type":"object","name":"Toolbar","id":"p1018","attributes":{"tools":[{"type":"object","name":"PanTool","id":"p1031"},{"type":"object","name":"WheelZoomTool","id":"p1032","attributes":{"renderers":"auto"}},{"type":"object","name":"BoxSelectTool","id":"p1033","attributes":{"renderers":"auto","overlay":{"type":"object","name":"BoxAnnotation","id":"p1034","attributes":{"syncable":false,"line_color":"black","line_alpha":1.0,"line_width":2,"line_dash":[4,4],"fill_color":"lightgrey","fill_alpha":0.5,"level":"overlay","visible":false,"left":{"type":"number","value":"nan"},"right":{"type":"number","value":"nan"},"top":{"type":"number","value":"nan"},"bottom":{"type":"number","value":"nan"},"editable":true,"handles":{"type":"object","name":"BoxInteractionHandles","id":"p1040","attributes":{"all":{"type":"object","name":"AreaVisuals","id":"p1039","attributes":{"fill_color":"white","hover_fill_color":"lightgray"}}}}}}}},{"type":"object","name":"LassoSelectTool","id":"p1041","attributes":{"renderers":"auto","overlay":{"type":"object","name":"PolyAnnotation","id":"p1042","attributes":{"syncable":false,"level":"overlay","visible":false,"xs":[],"ys":[],"editable":true,"line_color":"black","line_alpha":1.0,"line_width":2,"line_dash":[4,4],"fill_color":"lightgrey","fill_alpha":0.5}}}},{"type":"object","name":"ResetTool","id":"p1043"},{"type":"object","name":"HoverTool","id":"p1051","attributes":{"renderers":"auto","tooltips":[["Balota","@Balota"],["Frecuencia (30)","@Frec_30"],["Rezago (Gap)","@Rezago_Sorteos sorteos"],["Afinidad D\u00eda","@Afinidad_Dia_Pct%"],["Score Compuesto","@Score_Compuesto"]],"sort_by":null}}]}},"left":[{"type":"object","name":"LinearAxis","id":"p1026","attributes":{"ticker":{"type":"object","name":"BasicTicker","id":"p1027","attributes":{"mantissas":[1,2,5]}},"formatter":{"type":"object","name":"BasicTickFormatter","id":"p1028"},"axis_label":"Apariciones en \u00faltimos 30 sorteos","major_label_policy":{"type":"object","name":"AllLabels","id":"p1029"}}}],"below":[{"type":"object","name":"LinearAxis","id":"p1021","attributes":{"ticker":{"type":"object","name":"BasicTicker","id":"p1022","attributes":{"mantissas":[1,2,5]}},"formatter":{"type":"object","name":"BasicTickFormatter","id":"p1023"},"axis_label":"Rezago (Sorteos sin salir)","major_label_policy":{"type":"object","name":"AllLabels","id":"p1024"}}}],"center":[{"type":"object","name":"Grid","id":"p1025","attributes":{"axis":{"id":"p1021"}}},{"type":"object","name":"Grid","id":"p1030","attributes":{"dimension":1,"axis":{"id":"p1026"}}}]}},{"type":"object","name":"DataTable","id":"p1069","attributes":{"width":520,"source":{"id":"p1006"},"view":{"type":"object","name":"CDSView","id":"p1073","attributes":{"filter":{"type":"object","name":"AllIndices","id":"p1074"}}},"columns":[{"type":"object","name":"TableColumn","id":"p1052","attributes":{"field":"Balota","title":"Balota","formatter":{"type":"object","name":"StringFormatter","id":"p1053"},"editor":{"type":"object","name":"StringEditor","id":"p1054"}}},{"type":"object","name":"TableColumn","id":"p1055","attributes":{"field":"Frec_30","title":"Frec. 30","formatter":{"type":"object","name":"StringFormatter","id":"p1056"},"editor":{"type":"object","name":"StringEditor","id":"p1057"}}},{"type":"object","name":"TableColumn","id":"p1058","attributes":{"field":"Rezago_Sorteos","title":"Rezago (Gap)","formatter":{"type":"object","name":"StringFormatter","id":"p1059"},"editor":{"type":"object","name":"StringEditor","id":"p1060"}}},{"type":"object","name":"TableColumn","id":"p1062","attributes":{"field":"Afinidad_Dia_Pct","title":"Afinidad Lunes (%)","formatter":{"type":"object","name":"NumberFormatter","id":"p1061","attributes":{"format":"0.0"}},"editor":{"type":"object","name":"StringEditor","id":"p1064"}}},{"type":"object","name":"TableColumn","id":"p1066","attributes":{"field":"Score_Compuesto","title":"Score ML","formatter":{"type":"object","name":"NumberFormatter","id":"p1065","attributes":{"format":"0.0"}},"editor":{"type":"object","name":"StringEditor","id":"p1068"}}}]}}]}}]}}]}}
+    </script>
+    <script>
+      (function() {
+        const fn = function() {
+          Bokeh.safely(function() {
+            (function(root) {
+              function embed_document(root) {
+              const docs_json = document.getElementById('b924af27-eeea-468f-b4e3-9e1272a22224').textContent;
+              const render_items = [{"docid":"5481977c-b0fe-4a18-a50d-208eb741b49a","roots":{"p1076":"ae639029-b989-445b-bfc7-ac25c1b0fda0"},"root_ids":["p1076"]}];
+              root.Bokeh.embed.embed_items(docs_json, render_items);
+              }
+              if (root.Bokeh !== undefined) {
+                embed_document(root);
+              } else {
+                let attempts = 0;
+                const timer = setInterval(function(root) {
+                  if (root.Bokeh !== undefined) {
+                    clearInterval(timer);
+                    embed_document(root);
+                  } else {
+                    attempts++;
+                    if (attempts > 100) {
+                      clearInterval(timer);
+                      console.log("Bokeh: ERROR: Unable to run BokehJS code because BokehJS library is missing");
+                    }
+                  }
+                }, 10, root)
+              }
+            })(window);
+          });
+        };
+        if (document.readyState != "loading") fn();
+        else document.addEventListener("DOMContentLoaded", fn);
+      })();
+    </script>
+  </body>
+</html>
