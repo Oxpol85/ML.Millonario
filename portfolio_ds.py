@@ -795,7 +795,7 @@ def generar_portal_html(engine: Engine, reporte: dict, df_hist: pd.DataFrame):
       min-width: 0;
       overflow: hidden;
     }}
-    .js-plotly-plot, .plot-container {{ width: 100% !important; }}
+    .js-plotly-plot, .plot-container, .svg-container {{ width: 100% !important; max-width: 100% !important; }}
     header {{
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
       gap: 14px;
@@ -1148,7 +1148,7 @@ def generar_portal_html(engine: Engine, reporte: dict, df_hist: pd.DataFrame):
     a.click();
   }}
 
-  window.addEventListener("DOMContentLoaded", () => {{ actualizarTableroBI(); setTimeout(() => window.dispatchEvent(new Event("resize")), 120); }});
+  window.addEventListener("DOMContentLoaded", () => {{ actualizarTableroBI(); ajustarTodosLosGraficos(); setTimeout(ajustarTodosLosGraficos, 250); }}); setTimeout(() => window.dispatchEvent(new Event("resize")), 120); }});
 </script>
 </body>
 </html>
