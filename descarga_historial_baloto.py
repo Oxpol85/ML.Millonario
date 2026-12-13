@@ -2,6 +2,7 @@ import re
 import time
 from datetime import datetime
 from pathlib import Path
+
 import pandas as pd
 import requests
 from bs4 import BeautifulSoup
@@ -51,9 +52,7 @@ COLS_BASE = [
 
 
 def parsear_fecha(texto_fecha: str):
-    match = re.search(
-        r"(\d{1,2})\s+([a-záéíóú]{3,10})\.?\s+(\d{4})", texto_fecha.lower()
-    )
+    match = re.search(r"(\d{1,2})\s+([a-záéíóú]{3,10})\.?\s+(\d{4})", texto_fecha.lower())
     if not match:
         return None
     dia = int(match.group(1))
@@ -79,15 +78,12 @@ def actualizar_historial():
             anio_inicio_consulta = ultima_fecha.year
             registros_previos = df_prev[COLS_BASE].to_dict(orient="records")
             print(
-                f"Base existente detectada ({len(df_prev)} sorteos). Última fecha: {ultima_fecha.strftime('%Y-%m-%d')}"
+                f"Base existente detectada ({len(df_prev)} sorteos). "
+                f"Última fecha: {ultima_fecha:%Y-%m-%d}"
             )
-            print(
-                f"Actualizando desde el año {anio_inicio_consulta} hasta {FECHA_FIN.strftime('%Y-%m-%d')}..."
-            )
+            print(f"Actualizando desde el año {anio_inicio_consulta} hasta {FECHA_FIN:%Y-%m-%d}...")
     else:
-        print(
-            f"Creando base inicial desde {FECHA_INICIO.strftime('%Y-%m-%d')} hasta {FECHA_FIN.strftime('%Y-%m-%d')}..."
-        )
+        print(f"Creando base inicial desde {FECHA_INICIO:%Y-%m-%d} hasta {FECHA_FIN:%Y-%m-%d}...")
 
     headers = {
         "User-Agent": (
@@ -123,9 +119,7 @@ def actualizar_historial():
                 continue
 
             texto_res = celdas[1]
-            baloto_match = re.search(
-                r"Baloto\s+([\d\s\-]+?)(?=Revancha|$)", texto_res, re.I
-            )
+            baloto_match = re.search(r"Baloto\s+([\d\s\-]+?)(?=Revancha|$)", texto_res, re.I)
             revancha_match = re.search(r"Revancha\s+([\d\s\-]+)", texto_res, re.I)
 
             nums_b = (
@@ -192,9 +186,7 @@ def actualizar_historial():
         3,
         "Esquema_Semanal",
         df["Fecha"].apply(
-            lambda f: (
-                "3_Dias (Lun-Mie-Sab)" if f >= primer_lunes else "2_Dias (Mie-Sab)"
-            )
+            lambda f: "3_Dias (Lun-Mie-Sab)" if f >= primer_lunes else "2_Dias (Mie-Sab)"
         ),
     )
 
@@ -210,7 +202,8 @@ def actualizar_historial():
 
     print(f"\nBase actualizada en '{CSV_PATH}' -> Total: {len(df)} sorteos.")
     print(
-        f"Último sorteo registrado: #{df['Sorteo_Estimado'].iloc[-1]} ({df['Fecha'].iloc[-1]} - {df['Dia_Semana'].iloc[-1]})"
+        f"Último sorteo registrado: #{df['Sorteo_Estimado'].iloc[-1]} "
+        f"({df['Fecha'].iloc[-1]} - {df['Dia_Semana'].iloc[-1]})"
     )
     print("\n--- Discriminación por Esquema y Día de la Semana ---")
     resumen = (

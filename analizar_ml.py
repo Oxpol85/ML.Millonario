@@ -1,5 +1,6 @@
 from datetime import datetime
 from pathlib import Path
+
 import numpy as np
 import pandas as pd
 from sklearn.ensemble import RandomForestClassifier
@@ -18,9 +19,7 @@ def obtener_proximo_dia_sorteo():
     return 3, "Sábado"
 
 
-def construir_dataset_ml(
-    df: pd.DataFrame, prefijo: str, pos_objetivo: int, ventana: int = 25
-):
+def construir_dataset_ml(df: pd.DataFrame, prefijo: str, pos_objetivo: int, ventana: int = 25):
     cols_bolas = [f"{prefijo}_{i}" for i in range(1, 6)]
     df_valido = df.dropna(subset=cols_bolas).copy()
     datos = df_valido[cols_bolas].astype(int).values
@@ -46,9 +45,7 @@ def construir_dataset_ml(
 
     hist_actual = datos[-ventana:].flatten()
     frec_actual = np.bincount(hist_actual, minlength=44)[1:] / ventana
-    x_hoy = np.concatenate([frec_actual, retraso / 50.0, [pos_objetivo / 3.0]]).reshape(
-        1, -1
-    )
+    x_hoy = np.concatenate([frec_actual, retraso / 50.0, [pos_objetivo / 3.0]]).reshape(1, -1)
 
     return np.array(X), np.array(Y), x_hoy
 
@@ -61,9 +58,7 @@ def sugerir_jugada(
     n_simulaciones: int = 40000,
 ):
     X, Y, x_hoy = construir_dataset_ml(df, prefijo, pos_objetivo)
-    clf = RandomForestClassifier(
-        n_estimators=200, max_depth=8, random_state=42, n_jobs=-1
-    )
+    clf = RandomForestClassifier(n_estimators=200, max_depth=8, random_state=42, n_jobs=-1)
     clf.fit(X, Y)
 
     # En clasificación multisalida (43 balotas), predict_proba devuelve una lista de 43 arrays
@@ -124,14 +119,11 @@ if __name__ == "__main__":
     r_nums, r_sb = sugerir_jugada(df, "Revancha", pos_objetivo, dia_nombre)
 
     print(
-        f"\n=== MODELO ENTRENADO HASTA SORTEO #{ultimo_sorteo['Sorteo_Estimado']} ({ultimo_sorteo['Fecha']}) ==="
+        f"\n=== MODELO ENTRENADO HASTA SORTEO #{ultimo_sorteo['Sorteo_Estimado']} "
+        f"({ultimo_sorteo['Fecha']}) ==="
     )
     print(
-        f"=== JUGADA OPTIMIZADA PARA PRÓXIMO {dia_nombre.upper()} ({datetime.now().strftime('%Y-%m-%d')}) ==="
+        f"=== JUGADA OPTIMIZADA PARA PRÓXIMO {dia_nombre.upper()} ({datetime.now():%Y-%m-%d}) ==="
     )
-    print(
-        f"BALOTO   : {' - '.join(f'{n:02d}' for n in b_nums)}  | Superbalota: {b_sb:02d}"
-    )
-    print(
-        f"REVANCHA : {' - '.join(f'{n:02d}' for n in r_nums)}  | Superbalota: {r_sb:02d}"
-    )
+    print(f"BALOTO   : {' - '.join(f'{n:02d}' for n in b_nums)}  | Superbalota: {b_sb:02d}")
+    print(f"REVANCHA : {' - '.join(f'{n:02d}' for n in r_nums)}  | Superbalota: {r_sb:02d}")

@@ -157,7 +157,8 @@ run_lint_and_tests() {
     echo ""
     echo "🔎 Validando código en ML.Millonario (Flake8)..."
     if uv run --project "$PROJECT_DIR" --with flake8 flake8 \
-        --max-line-length=120 \
+        --max-line-length=100 \
+        --extend-ignore=E203 \
         --exclude=".venv,__pycache__,*.ipynb" \
         "$PROJECT_DIR" >/dev/null 2>&1; then
         echo "✅ Flake8: 0 errores críticos."
