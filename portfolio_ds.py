@@ -442,7 +442,7 @@ def estilizar_figura_glass(fig, height: int = 380):
             bordercolor="rgba(56, 189, 248, 0.25)",
             borderwidth=1,
         ),
-        margin=dict(l=48, r=28, t=64, b=46),
+        margin=dict(l=42, r=16, t=54, b=38),
     )
     fig.update_xaxes(
         gridcolor="rgba(148, 163, 184, 0.12)",
@@ -510,7 +510,7 @@ def construir_visuales_plotly_express(
         line_dash="dot",
         line_color="rgba(56, 189, 248, 0.45)",
     )
-    estilizar_figura_glass(fig_quad, height=440)
+    estilizar_figura_glass(fig_quad, height=300)
 
     matriz_heat = np.vstack(
         [
@@ -540,7 +540,7 @@ def construir_visuales_plotly_express(
             "Score Compuesto: <b>%{z:.1f}/100</b><extra></extra>"
         ),
     )
-    estilizar_figura_glass(fig_heat, height=265)
+    estilizar_figura_glass(fig_heat, height=300)
 
     cols_b = [f"Baloto_{i}" for i in range(1, 6)]
     cols_r = [f"Revancha_{i}" for i in range(1, 6)]
@@ -574,7 +574,7 @@ def construir_visuales_plotly_express(
         annotation_text="Zona Óptima [95–135]",
         annotation_position="top left",
     )
-    estilizar_figura_glass(fig_dist, height=400)
+    estilizar_figura_glass(fig_dist, height=300)
 
     ev_b = reporte["juegos"]["Baloto"]["evaluacion_walk_forward"]
     ev_r = reporte["juegos"]["Revancha"]["evaluacion_walk_forward"]
@@ -605,7 +605,7 @@ def construir_visuales_plotly_express(
         marker_line_width=1.2,
         marker_line_color="rgba(255, 255, 255, 0.35)",
     )
-    estilizar_figura_glass(fig_wf, height=380)
+    estilizar_figura_glass(fig_wf, height=300)
 
     p_ml = "Jugada Sugerida A (Filtro ML)"
     p_fe = "Apuesta Típica Fechas (1–31)"
@@ -633,9 +633,9 @@ def construir_visuales_plotly_express(
         title="Perfil Estructural: Estrategia A vs. Sesgo de Fechas",
     )
     fig_polar.update_traces(fill="toself", opacity=0.65)
-    estilizar_figura_glass(fig_polar, height=380)
+    estilizar_figura_glass(fig_polar, height=300)
     fig_polar.update_layout(
-        margin=dict(l=55, r=55, t=82, b=52),
+        margin=dict(l=42, r=16, t=54, b=38),
         polar=dict(
             bgcolor="rgba(15, 23, 42, 0.35)",
             radialaxis=dict(gridcolor="rgba(148, 163, 184, 0.18)"),
@@ -677,7 +677,7 @@ def construir_visuales_plotly_express(
         title="Evolución de Auditoría MySQL: Aciertos por Sorteo",
     )
     fig_trend.update_yaxes(range=[-0.2, 5.2])
-    estilizar_figura_glass(fig_trend, height=310)
+    estilizar_figura_glass(fig_trend, height=300)
 
     frags = {
         "quad": pio.to_html(fig_quad, full_html=False, include_plotlyjs="cdn", div_id="chart-quad", config={"responsive": True}),
@@ -780,7 +780,7 @@ def generar_portal_html(engine: Engine, reporte: dict, df_hist: pd.DataFrame):
       color: var(--text);
       margin: 0;
       padding: 22px;
-      line-height: 1.5;
+      line-height: 300.5;
     }}
     .container {{ max-width: 1380px; margin: 0 auto; }}
     .glass-panel {{
@@ -880,6 +880,41 @@ def generar_portal_html(engine: Engine, reporte: dict, df_hist: pd.DataFrame):
       padding: 3px 9px; border-radius: 12px; font-size: 0.76rem;
     }}
   </style>
+
+
+<style id="bi-glass-dollar-override">
+  body {{
+    background:
+      linear-gradient(180deg, rgba(3, 7, 6, 0.72), rgba(3, 7, 6, 0.84)),
+      url("./dollar.jpeg") center center / cover no-repeat fixed !important;
+    background-color: #030706 !important;
+    color: #ffffff !important;
+  }}
+  #crypto-bg {{ display: none !important; }}
+  .glass-panel, .card, .kpi-card {{
+    background: rgba(4, 12, 9, 0.76) !important;
+    backdrop-filter: blur(18px) saturate(140%) !important;
+    -webkit-backdrop-filter: blur(18px) saturate(140%) !important;
+    border: 1.5px solid rgba(16, 185, 129, 0.55) !important;
+    border-top-color: rgba(255, 255, 255, 0.32) !important;
+    border-radius: 22px !important;
+    box-shadow: 0 16px 38px rgba(0, 0, 0, 0.82), inset 0 1px 1px rgba(255, 255, 255, 0.22) !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+  }}
+  .grid-2 {{
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 20px !important;
+  }}
+  @media (max-width: 980px) {{
+    .grid-2 {{ grid-template-columns: minmax(0, 1fr) !important; }}
+  }}
+  .js-plotly-plot, .plot-container, .svg-container, .main-svg {{
+    width: 100% !important;
+    max-width: 100% !important;
+  }}
+</style>
 </head>
 <body>
 <div class="container">
@@ -1095,7 +1130,7 @@ def generar_portal_html(engine: Engine, reporte: dict, df_hist: pd.DataFrame):
     Plotly.react("chart-quad", traces, {{
       template: "plotly_dark",
       autosize: true,
-      height: 440,
+      height: 300,
       paper_bgcolor: "rgba(0,0,0,0)",
       plot_bgcolor: "rgba(15, 23, 42, 0.32)",
       font: {{ family: "Inter, -apple-system, sans-serif", color: "#f8fafc", size: 12 }},
@@ -1149,6 +1184,27 @@ def generar_portal_html(engine: Engine, reporte: dict, df_hist: pd.DataFrame):
   }}
 
   window.addEventListener("DOMContentLoaded", () => {{ actualizarTableroBI(); ajustarTodosLosGraficos(); setTimeout(ajustarTodosLosGraficos, 250); }}); setTimeout(() => window.dispatchEvent(new Event("resize")), 120); }});
+</script>
+
+
+<script id="bi-fit-cards">
+  function encajarGraficosEnTarjetas() {{
+    document.querySelectorAll(".js-plotly-plot").forEach(el => {{
+      const card = el.closest(".glass-panel, .card") || el.parentElement;
+      if (window.Plotly && card) {{
+        const st = getComputedStyle(card);
+        const pad = parseFloat(st.paddingLeft) + parseFloat(st.paddingRight);
+        const targetW = Math.max(220, Math.floor(card.getBoundingClientRect().width - pad - 2));
+        Plotly.relayout(el, {{ width: targetW }});
+      }}
+    }});
+  }}
+  window.addEventListener("load", () => {{
+    encajarGraficosEnTarjetas();
+    setTimeout(encajarGraficosEnTarjetas, 250);
+    setTimeout(encajarGraficosEnTarjetas, 800);
+  }});
+  window.addEventListener("resize", encajarGraficosEnTarjetas);
 </script>
 </body>
 </html>
