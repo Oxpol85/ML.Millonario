@@ -510,7 +510,7 @@ def construir_visuales_plotly_express(
         line_dash="dot",
         line_color="rgba(56, 189, 248, 0.45)",
     )
-    estilizar_figura_glass(fig_quad, height=300)
+    estilizar_figura_glass(fig_quad, height=340)
 
     matriz_heat = np.vstack(
         [
@@ -540,7 +540,7 @@ def construir_visuales_plotly_express(
             "Score Compuesto: <b>%{z:.1f}/100</b><extra></extra>"
         ),
     )
-    estilizar_figura_glass(fig_heat, height=300)
+    estilizar_figura_glass(fig_heat, height=340)
 
     cols_b = [f"Baloto_{i}" for i in range(1, 6)]
     cols_r = [f"Revancha_{i}" for i in range(1, 6)]
@@ -574,7 +574,7 @@ def construir_visuales_plotly_express(
         annotation_text="Zona Óptima [95–135]",
         annotation_position="top left",
     )
-    estilizar_figura_glass(fig_dist, height=300)
+    estilizar_figura_glass(fig_dist, height=340)
 
     ev_b = reporte["juegos"]["Baloto"]["evaluacion_walk_forward"]
     ev_r = reporte["juegos"]["Revancha"]["evaluacion_walk_forward"]
@@ -605,7 +605,7 @@ def construir_visuales_plotly_express(
         marker_line_width=1.2,
         marker_line_color="rgba(255, 255, 255, 0.35)",
     )
-    estilizar_figura_glass(fig_wf, height=300)
+    estilizar_figura_glass(fig_wf, height=340)
 
     p_ml = "Jugada Sugerida A (Filtro ML)"
     p_fe = "Apuesta Típica Fechas (1–31)"
@@ -633,7 +633,7 @@ def construir_visuales_plotly_express(
         title="Perfil Estructural: Estrategia A vs. Sesgo de Fechas",
     )
     fig_polar.update_traces(fill="toself", opacity=0.65)
-    estilizar_figura_glass(fig_polar, height=300)
+    estilizar_figura_glass(fig_polar, height=340)
     fig_polar.update_layout(
         margin=dict(l=42, r=16, t=54, b=38),
         polar=dict(
@@ -677,7 +677,7 @@ def construir_visuales_plotly_express(
         title="Evolución de Auditoría MySQL: Aciertos por Sorteo",
     )
     fig_trend.update_yaxes(range=[-0.2, 5.2])
-    estilizar_figura_glass(fig_trend, height=300)
+    estilizar_figura_glass(fig_trend, height=340)
 
     frags = {
         "quad": pio.to_html(fig_quad, full_html=False, include_plotlyjs="cdn", div_id="chart-quad", config={"responsive": True}),
@@ -780,7 +780,7 @@ def generar_portal_html(engine: Engine, reporte: dict, df_hist: pd.DataFrame):
       color: var(--text);
       margin: 0;
       padding: 22px;
-      line-height: 300.5;
+      line-height: 1.5;
     }}
     .container {{ max-width: 1380px; margin: 0 auto; }}
     .glass-panel {{
@@ -883,51 +883,83 @@ def generar_portal_html(engine: Engine, reporte: dict, df_hist: pd.DataFrame):
 
 
 
-<style id="bi-glass-dollar-override">
+
+<style id="bi-clean-glass">
+  * {{ box-sizing: border-box; }}
   html, body {{
-    background-color: #020504 !important;
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    background-color: #030706 !important;
     background-image:
-      radial-gradient(circle at center, rgba(3, 8, 6, 0.48) 0%, rgba(2, 5, 4, 0.92) 85%),
+      radial-gradient(circle at center, rgba(3, 8, 6, 0.52) 0%, rgba(2, 5, 4, 0.90) 80%),
       url("./dollar.jpeg") !important;
     background-position: center center !important;
-    background-size: min(880px, 82vw) auto !important;
+    background-size: min(760px, 75vw) auto !important;
     background-repeat: no-repeat !important;
     background-attachment: fixed !important;
     color: #ffffff !important;
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
     overflow-x: hidden !important;
   }}
+  #crypto-bg {{ display: none !important; }}
   .container {{
-    max-width: 1320px !important;
+    width: 100%;
+    max-width: 1280px !important;
     margin: 0 auto !important;
-    padding: 16px !important;
+    padding: 20px !important;
   }}
-  header, section, .card, .glass-panel, .kpi-card, .grid-2 > div {{
+  .glass-panel, .card {{
     background: rgba(5, 14, 11, 0.78) !important;
     backdrop-filter: blur(16px) saturate(135%) !important;
     -webkit-backdrop-filter: blur(16px) saturate(135%) !important;
     border: 1.5px solid rgba(16, 185, 129, 0.55) !important;
-    border-top-color: rgba(255, 255, 255, 0.32) !important;
-    border-radius: 22px !important;
-    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.85), inset 0 1px 1px rgba(255, 255, 255, 0.22) !important;
+    border-top-color: rgba(255, 255, 255, 0.30) !important;
+    border-radius: 20px !important;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.80), inset 0 1px 1px rgba(255, 255, 255, 0.20) !important;
     padding: 18px !important;
     margin-bottom: 18px !important;
+    height: auto !important;
+    min-height: 0 !important;
     min-width: 0 !important;
-    overflow: hidden !important;
+    overflow: visible !important;
+  }}
+  .kpi-grid {{
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 14px !important;
+    margin-bottom: 18px !important;
+    height: auto !important;
+  }}
+  .kpi-card {{
+    background: rgba(5, 14, 11, 0.82) !important;
+    backdrop-filter: blur(16px) !important;
+    -webkit-backdrop-filter: blur(16px) !important;
+    border: 1.5px solid rgba(16, 185, 129, 0.50) !important;
+    border-top-color: rgba(255, 255, 255, 0.28) !important;
+    border-radius: 18px !important;
+    padding: 14px 16px !important;
+    height: auto !important;
+    min-height: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
   }}
   .grid-2 {{
     display: grid !important;
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
     gap: 18px !important;
+    align-items: start !important;
   }}
-  @media (max-width: 980px) {{
+  @media (max-width: 960px) {{
+    .kpi-grid {{ grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }}
     .grid-2 {{ grid-template-columns: minmax(0, 1fr) !important; }}
   }}
-  .js-plotly-plot, .plot-container, .svg-container, .main-svg {{
+  .js-plotly-plot, .plot-container, .svg-container {{
     width: 100% !important;
     max-width: 100% !important;
+    height: auto !important;
   }}
-  th {{ color: #10b981 !important; }}
-  code {{ color: #34d399 !important; border-color: rgba(255, 255, 255, 0.35) !important; }}
 </style>
 </head>
 <body>
@@ -1144,7 +1176,7 @@ def generar_portal_html(engine: Engine, reporte: dict, df_hist: pd.DataFrame):
     Plotly.react("chart-quad", traces, {{
       template: "plotly_dark",
       autosize: true,
-      height: 300,
+      height: 340,
       paper_bgcolor: "rgba(0,0,0,0)",
       plot_bgcolor: "rgba(15, 23, 42, 0.32)",
       font: {{ family: "Inter, -apple-system, sans-serif", color: "#f8fafc", size: 12 }},
@@ -1197,29 +1229,30 @@ def generar_portal_html(engine: Engine, reporte: dict, df_hist: pd.DataFrame):
     a.click();
   }}
 
-  window.addEventListener("DOMContentLoaded", () => {{ actualizarTableroBI(); ajustarTodosLosGraficos(); setTimeout(ajustarTodosLosGraficos, 250); }}); setTimeout(() => window.dispatchEvent(new Event("resize")), 120); }});
+  window.addEventListener("DOMContentLoaded", () => {{ actualizarTableroBI(); ajustarCuadrosBI(); setTimeout(ajustarCuadrosBI, 300); }});
 </script>
 
 
 
-<script id="bi-fit-cards">
-  function encajarGraficosEnTarjetas() {{
+
+<script id="bi-clean-resize">
+  function ajustarCuadrosBI() {{
     document.querySelectorAll(".js-plotly-plot").forEach(el => {{
-      const card = el.parentElement;
-      if (window.Plotly && card) {{
-        const st = getComputedStyle(card);
+      const box = el.closest(".glass-panel, .card") || el.parentElement;
+      if (window.Plotly && box) {{
+        const st = getComputedStyle(box);
         const pad = parseFloat(st.paddingLeft) + parseFloat(st.paddingRight);
-        const targetW = Math.max(220, Math.floor(card.getBoundingClientRect().width - pad - 4));
-        Plotly.relayout(el, {{ width: targetW, autosize: true }});
+        const w = Math.max(240, Math.floor(box.getBoundingClientRect().width - pad - 4));
+        Plotly.relayout(el, {{ width: w, height: 330, "margin.l": 44, "margin.r": 20, "margin.t": 54, "margin.b": 40 }});
       }}
     }});
   }}
   window.addEventListener("load", () => {{
-    encajarGraficosEnTarjetas();
-    setTimeout(encajarGraficosEnTarjetas, 300);
-    setTimeout(encajarGraficosEnTarjetas, 900);
+    ajustarCuadrosBI();
+    setTimeout(ajustarCuadrosBI, 300);
+    setTimeout(ajustarCuadrosBI, 900);
   }});
-  window.addEventListener("resize", encajarGraficosEnTarjetas);
+  window.addEventListener("resize", ajustarCuadrosBI);
 </script>
 </body>
 </html>
