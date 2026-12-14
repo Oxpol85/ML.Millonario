@@ -1,3 +1,4 @@
+from ficha_ejecutiva import generar_ficha_html
 import argparse
 from datetime import datetime
 import json
