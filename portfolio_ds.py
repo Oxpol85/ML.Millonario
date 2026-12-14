@@ -754,213 +754,171 @@ def generar_portal_html(engine: Engine, reporte: dict, df_hist: pd.DataFrame):
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ML.Millonario | BI Glassmorphism Dashboard (Plotly Express + MySQL)</title>
+  <title>ML.Millonario | BI Glassmorphism Dashboard</title>
   <style>
-    :root {{
-      --bg: #070d19;
-      --glass: rgba(15, 23, 42, 0.56);
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --cyan: #38bdf8;
-      --emerald: #22c55e;
-      --amber: #f59e0b;
-      --purple: #a855f7;
-      --border: rgba(56, 189, 248, 0.22);
-      --blur: 16px;
-    }}
     * {{ box-sizing: border-box; }}
-    body {{
-      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      background:
-        radial-gradient(circle at 12% 18%, rgba(56, 189, 248, 0.16), transparent 38%),
-        radial-gradient(circle at 88% 22%, rgba(168, 85, 247, 0.15), transparent 40%),
-        radial-gradient(circle at 50% 88%, rgba(34, 197, 94, 0.12), transparent 42%),
-        var(--bg);
-      background-attachment: fixed;
-      color: var(--text);
+    html, body {{
       margin: 0;
-      padding: 22px;
+      padding: 0;
+      min-height: 100vh;
       line-height: 1.5;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #ffffff;
+      background-color: #030706;
+      background-image:
+        radial-gradient(circle at center, rgba(3, 8, 6, 0.42) 0%, rgba(2, 5, 4, 0.88) 78%),
+        url("./dollar.jpeg");
+      background-position: center center;
+      background-size: min(820px, 78vw) auto;
+      background-repeat: no-repeat;
+      background-attachment: fixed;
+      overflow-x: hidden;
     }}
-    .container {{ max-width: 1380px; margin: 0 auto; }}
-    .glass-panel {{
-      background: var(--glass);
-      backdrop-filter: blur(var(--blur));
-      -webkit-backdrop-filter: blur(var(--blur));
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      box-shadow: 0 10px 34px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    .container {{
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
       padding: 20px;
-      margin-bottom: 20px;
+    }}
+    .glass-panel {{
+      background: rgba(5, 14, 11, 0.74);
+      backdrop-filter: blur(14px) saturate(135%);
+      -webkit-backdrop-filter: blur(14px) saturate(135%);
+      border: 1.5px solid rgba(16, 185, 129, 0.55);
+      border-top-color: rgba(255, 255, 255, 0.30);
+      border-radius: 20px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.78), inset 0 1px 1px rgba(255, 255, 255, 0.18);
+      padding: 18px;
+      margin-bottom: 18px;
       min-width: 0;
       overflow: hidden;
     }}
-    .js-plotly-plot, .plot-container, .svg-container {{ width: 100% !important; max-width: 100% !important; }}
     header {{
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
       gap: 14px;
     }}
     h1 {{
-      margin: 0; font-size: 1.6rem;
-      background: linear-gradient(90deg, #38bdf8, #a855f7);
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      margin: 0;
+      font-size: 1.45rem;
+      background: linear-gradient(90deg, #ffffff, #10b981);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
     }}
-    .sub {{ color: var(--muted); font-size: 0.9rem; margin-top: 4px; }}
+    .sub {{ color: #cbd5e1; font-size: 0.88rem; margin-top: 4px; }}
     .btn-group {{ display: flex; gap: 10px; flex-wrap: wrap; }}
     button {{
-      background: linear-gradient(135deg, rgba(56, 189, 248, 0.88), rgba(34, 197, 94, 0.85));
-      color: #070d19; border: 1px solid rgba(255, 255, 255, 0.25);
-      padding: 9px 15px; border-radius: 10px; font-weight: 700; cursor: pointer;
-      font-size: 0.84rem; transition: transform 0.15s ease;
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.30);
+      padding: 9px 15px;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.84rem;
     }}
-    button:hover {{ transform: translateY(-1px); }}
     button.sec {{
-      background: rgba(30, 41, 59, 0.72); color: var(--text);
-      border: 1px solid var(--border);
+      background: rgba(5, 14, 11, 0.85);
+      color: #ffffff;
+      border: 1px solid rgba(16, 185, 129, 0.50);
     }}
     .bi-dock {{
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
       gap: 14px;
       align-items: end;
-      background: rgba(15, 23, 42, 0.72);
     }}
     .ctrl-group label {{
-      display: block; font-size: 0.76rem; text-transform: uppercase;
-      letter-spacing: 0.05em; color: var(--cyan); margin-bottom: 6px; font-weight: 600;
+      display: block;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #34d399;
+      margin-bottom: 6px;
+      font-weight: 600;
     }}
     select, input[type="range"] {{
-      width: 100%; background: rgba(7, 13, 25, 0.78); color: var(--text);
-      border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px;
-      font-size: 0.88rem;
+      width: 100%;
+      background: rgba(3, 8, 6, 0.85);
+      color: #ffffff;
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.86rem;
     }}
     .kpi-grid {{
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 14px;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }}
     .kpi-card {{
-      background: var(--glass);
-      backdrop-filter: blur(var(--blur));
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 16px 18px;
-      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+      background: rgba(5, 14, 11, 0.78);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1.5px solid rgba(16, 185, 129, 0.52);
+      border-top-color: rgba(255, 255, 255, 0.28);
+      border-radius: 18px;
+      padding: 14px 16px;
     }}
-    .kpi-title {{ font-size: 0.78rem; color: var(--muted); text-transform: uppercase; }}
-    .kpi-val {{ font-size: 1.55rem; font-weight: 800; color: var(--cyan); margin: 4px 0; }}
-    .kpi-sub {{ font-size: 0.8rem; color: var(--emerald); }}
+    .kpi-title {{ font-size: 0.75rem; color: #94a3b8; text-transform: uppercase; }}
+    .kpi-val {{ font-size: 1.45rem; font-weight: 800; color: #34d399; margin: 4px 0; }}
+    .kpi-sub {{ font-size: 0.78rem; color: #e2e8f0; }}
     .grid-2 {{
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, 480px), 1fr));
-      gap: 20px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      align-items: start;
     }}
-    .glass-panel h2 {{ margin-top: 0; font-size: 1.08rem; color: var(--cyan); }}
+    @media (max-width: 960px) {{
+      .kpi-grid {{ grid-template-columns: repeat(2, minmax(0, 1fr)); }}
+      .grid-2 {{ grid-template-columns: minmax(0, 1fr); }}
+    }}
+    .glass-panel h2 {{ margin-top: 0; font-size: 1.05rem; color: #34d399; }}
     .conclusion-box {{
-      background: rgba(56, 189, 248, 0.08);
-      border-left: 3px solid var(--cyan);
-      padding: 12px 15px; border-radius: 8px; margin-bottom: 10px; font-size: 0.92rem;
+      background: rgba(16, 185, 129, 0.10);
+      border-left: 3px solid #10b981;
+      padding: 11px 14px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      font-size: 0.9rem;
     }}
-    table {{ width: 100%; border-collapse: collapse; font-size: 0.86rem; }}
+    .table-wrap {{ width: 100%; overflow-x: auto; }}
+    table {{ width: 100%; border-collapse: collapse; font-size: 0.85rem; }}
     th, td {{
-      padding: 10px 12px; border-bottom: 1px solid rgba(148, 163, 184, 0.14); text-align: left;
+      padding: 9px 11px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      text-align: left;
     }}
-    th {{ color: var(--cyan); background: rgba(7, 13, 25, 0.45); }}
+    th {{ color: #34d399; background: rgba(3, 8, 6, 0.65); }}
     code {{
-      background: rgba(7, 13, 25, 0.75); padding: 3px 7px; border-radius: 6px;
-      color: var(--cyan); border: 1px solid rgba(56, 189, 248, 0.25);
+      background: rgba(3, 8, 6, 0.85);
+      padding: 3px 7px;
+      border-radius: 6px;
+      color: #34d399;
+      border: 1px solid rgba(255, 255, 255, 0.25);
     }}
     .badge-ok {{
-      background: rgba(34, 197, 94, 0.2); color: #4ade80;
-      padding: 3px 9px; border-radius: 12px; font-size: 0.76rem;
+      background: rgba(16, 185, 129, 0.25);
+      color: #6ee7b7;
+      padding: 3px 9px;
+      border-radius: 12px;
+      font-size: 0.75rem;
     }}
     .badge-pend {{
-      background: rgba(245, 158, 11, 0.2); color: #fbbf24;
-      padding: 3px 9px; border-radius: 12px; font-size: 0.76rem;
+      background: rgba(245, 158, 11, 0.22);
+      color: #fcd34d;
+      padding: 3px 9px;
+      border-radius: 12px;
+      font-size: 0.75rem;
+    }}
+    .js-plotly-plot, .plot-container, .svg-container {{
+      width: 100% !important;
+      max-width: 100% !important;
     }}
   </style>
-
-
-
-
-<style id="bi-clean-glass">
-  * {{ box-sizing: border-box; }}
-  html, body {{
-    margin: 0;
-    padding: 0;
-    min-height: 100vh;
-    background-color: #030706 !important;
-    background-image:
-      radial-gradient(circle at center, rgba(3, 8, 6, 0.52) 0%, rgba(2, 5, 4, 0.90) 80%),
-      url("./dollar.jpeg") !important;
-    background-position: center center !important;
-    background-size: min(760px, 75vw) auto !important;
-    background-repeat: no-repeat !important;
-    background-attachment: fixed !important;
-    color: #ffffff !important;
-    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
-    overflow-x: hidden !important;
-  }}
-  #crypto-bg {{ display: none !important; }}
-  .container {{
-    width: 100%;
-    max-width: 1280px !important;
-    margin: 0 auto !important;
-    padding: 20px !important;
-  }}
-  .glass-panel, .card {{
-    background: rgba(5, 14, 11, 0.78) !important;
-    backdrop-filter: blur(16px) saturate(135%) !important;
-    -webkit-backdrop-filter: blur(16px) saturate(135%) !important;
-    border: 1.5px solid rgba(16, 185, 129, 0.55) !important;
-    border-top-color: rgba(255, 255, 255, 0.30) !important;
-    border-radius: 20px !important;
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.80), inset 0 1px 1px rgba(255, 255, 255, 0.20) !important;
-    padding: 18px !important;
-    margin-bottom: 18px !important;
-    height: auto !important;
-    min-height: 0 !important;
-    min-width: 0 !important;
-    overflow: visible !important;
-  }}
-  .kpi-grid {{
-    display: grid !important;
-    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
-    gap: 14px !important;
-    margin-bottom: 18px !important;
-    height: auto !important;
-  }}
-  .kpi-card {{
-    background: rgba(5, 14, 11, 0.82) !important;
-    backdrop-filter: blur(16px) !important;
-    -webkit-backdrop-filter: blur(16px) !important;
-    border: 1.5px solid rgba(16, 185, 129, 0.50) !important;
-    border-top-color: rgba(255, 255, 255, 0.28) !important;
-    border-radius: 18px !important;
-    padding: 14px 16px !important;
-    height: auto !important;
-    min-height: 0 !important;
-    display: flex !important;
-    flex-direction: column !important;
-    justify-content: center !important;
-  }}
-  .grid-2 {{
-    display: grid !important;
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    gap: 18px !important;
-    align-items: start !important;
-  }}
-  @media (max-width: 960px) {{
-    .kpi-grid {{ grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }}
-    .grid-2 {{ grid-template-columns: minmax(0, 1fr) !important; }}
-  }}
-  .js-plotly-plot, .plot-container, .svg-container {{
-    width: 100% !important;
-    max-width: 100% !important;
-    height: auto !important;
-  }}
-</style>
 </head>
 <body>
 <div class="container">
@@ -968,7 +926,7 @@ def generar_portal_html(engine: Engine, reporte: dict, df_hist: pd.DataFrame):
     <div>
       <h1>ML.Millonario — BI Glassmorphism &amp; Plotly Express Studio</h1>
       <div class="sub">
-        Stack: Python + MySQL 8.4 + Scikit-Learn + 100% Plotly Express |
+        Stack: Python + MySQL 8.4 + Scikit-Learn + Plotly Express |
         Base: #{sorteo_base} ({fecha_base}) &rarr; Objetivo:
         <strong>#{sorteo_obj} ({dia_obj})</strong>
       </div>
@@ -1002,8 +960,8 @@ def generar_portal_html(engine: Engine, reporte: dict, df_hist: pd.DataFrame):
              oninput="actualizarTableroBI()" />
     </div>
     <div class="ctrl-group">
-      <label for="ctrl-alpha">4. Opacidad Cristal: <span id="lbl-alpha">0.80</span></label>
-      <input type="range" id="ctrl-alpha" min="0.40" max="0.98" step="0.02" value="0.80"
+      <label for="ctrl-alpha">4. Opacidad Cristal: <span id="lbl-alpha">0.74</span></label>
+      <input type="range" id="ctrl-alpha" min="0.35" max="0.95" step="0.02" value="0.74"
              oninput="actualizarTableroBI()" />
     </div>
     <div class="ctrl-group">
@@ -1058,37 +1016,43 @@ def generar_portal_html(engine: Engine, reporte: dict, df_hist: pd.DataFrame):
 
   <div class="glass-panel">
     <h2>2. Bitácora MySQL de Pronósticos, Apuestas Reales y Auditoría Post-Sorteo</h2>
-    <table id="tabla-bitacora">
-      <thead>
-        <tr>
-          <th>Sorteo</th><th>Juego</th><th>Estrategia</th><th>Jugada</th>
-          <th>Balance</th><th>Estado</th><th>Auditoría / Premio</th>
-        </tr>
-      </thead>
-      <tbody>{filas_bitacora}</tbody>
-    </table>
+    <div class="table-wrap">
+      <table id="tabla-bitacora">
+        <thead>
+          <tr>
+            <th>Sorteo</th><th>Juego</th><th>Estrategia</th><th>Jugada</th>
+            <th>Balance</th><th>Estado</th><th>Auditoría / Premio</th>
+          </tr>
+        </thead>
+        <tbody>{filas_bitacora}</tbody>
+      </table>
+    </div>
   </div>
 
   <div class="glass-panel">
     <h2>3. Categorías Oficiales de Premio vs. Números Acertados</h2>
-    <table>
-      <thead>
-        <tr><th>Acierto</th><th>Categoría Oficial</th><th>Probabilidad</th><th>Enfoque</th></tr>
-      </thead>
-      <tbody>{filas_premios}</tbody>
-    </table>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Acierto</th><th>Categoría Oficial</th><th>Probabilidad</th><th>Enfoque</th></tr>
+        </thead>
+        <tbody>{filas_premios}</tbody>
+      </table>
+    </div>
   </div>
 
   <div class="glass-panel">
     <h2>4. Glosario Técnico de Conceptos Estadísticos</h2>
-    <table>
-      <thead>
-        <tr>
-          <th>Concepto</th><th>Qué mide</th><th>Cómo leer el valor</th><th>Utilidad práctica</th>
-        </tr>
-      </thead>
-      <tbody>{filas_glosario}</tbody>
-    </table>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Concepto</th><th>Qué mide</th><th>Cómo leer el valor</th><th>Utilidad práctica</th>
+          </tr>
+        </thead>
+        <tbody>{filas_glosario}</tbody>
+      </table>
+    </div>
   </div>
 </div>
 
@@ -1099,11 +1063,23 @@ def generar_portal_html(engine: Engine, reporte: dict, df_hist: pd.DataFrame):
   const diaObjetivo = "{dia_obj}";
 
   const colorMapZonas = {{
-    "Convergencia Alta": "#22c55e",
+    "Convergencia Alta": "#10b981",
     "Caliente (Momentum)": "#38bdf8",
     "Rezagada (Gap Alto)": "#f59e0b",
     "Zona Neutra": "#a855f7"
   }};
+
+  function ajustarCuadrosBI() {{
+    document.querySelectorAll(".js-plotly-plot").forEach(el => {{
+      const box = el.closest(".glass-panel");
+      if (window.Plotly && box) {{
+        const st = getComputedStyle(box);
+        const pad = parseFloat(st.paddingLeft) + parseFloat(st.paddingRight);
+        const w = Math.max(240, Math.floor(box.getBoundingClientRect().width - pad - 4));
+        Plotly.relayout(el, {{ width: w, height: 330 }});
+      }}
+    }});
+  }}
 
   function actualizarTableroBI() {{
     const juego = document.getElementById("ctrl-juego").value;
@@ -1113,6 +1089,10 @@ def generar_portal_html(engine: Engine, reporte: dict, df_hist: pd.DataFrame):
 
     document.getElementById("lbl-score").textContent = minScore;
     document.getElementById("lbl-alpha").textContent = alpha.toFixed(2);
+
+    document.querySelectorAll(".glass-panel").forEach(p => {{
+      p.style.background = `rgba(5, 14, 11, ${{alpha.toFixed(2)}})`;
+    }});
 
     document.querySelectorAll("#tabla-bitacora tbody tr[data-juego]").forEach(row => {{
       row.style.opacity = row.getAttribute("data-juego") === juego ? "1" : "0.42";
@@ -1157,18 +1137,17 @@ def generar_portal_html(engine: Engine, reporte: dict, df_hist: pd.DataFrame):
         y: sub.map(d => d.Frec_30),
         text: sub.map(d => d.Etiqueta),
         textposition: "middle center",
-        textfont: {{ size: 10, color: "#f8fafc", family: "monospace" }},
+        textfont: {{ size: 10, color: "#ffffff", family: "monospace" }},
         customdata: sub.map(d => [d.Juego, d.Score_Compuesto, d.Afinidad_Dia_Pct, d.Segmento]),
         hovertemplate:
           "<b>Balota %{{text}}</b> (%{{customdata[0]}})<br>" +
-          "Rezago: %{{x}} sorteos<br>Momentum (30): %{{y}}<br>" +
-          "Score ML: %{{customdata[1]}}/100<br>Afinidad Día: %{{customdata[2]}}%<br>" +
-          "Segmento: %{{customdata[3]}}<extra></extra>",
+          "Rezago: %{{x}} sorteos | Momentum: %{{y}}<br>" +
+          "Score: %{{customdata[1]}}/100 | Día: %{{customdata[2]}}%<extra></extra>",
         marker: {{
-          size: sub.map(d => Math.max(14, d.Score_Compuesto * 0.45)),
+          size: sub.map(d => Math.max(14, d.Score_Compuesto * 0.42)),
           color: colorMapZonas[z],
-          opacity: alpha,
-          line: {{ width: 1.4, color: "rgba(255, 255, 255, 0.55)" }}
+          opacity: 0.85,
+          line: {{ width: 1.4, color: "rgba(255, 255, 255, 0.65)" }}
         }}
       }};
     }});
@@ -1176,45 +1155,43 @@ def generar_portal_html(engine: Engine, reporte: dict, df_hist: pd.DataFrame):
     Plotly.react("chart-quad", traces, {{
       template: "plotly_dark",
       autosize: true,
-      height: 340,
+      height: 330,
       paper_bgcolor: "rgba(0,0,0,0)",
-      plot_bgcolor: "rgba(15, 23, 42, 0.32)",
-      font: {{ family: "Inter, -apple-system, sans-serif", color: "#f8fafc", size: 12 }},
+      plot_bgcolor: "rgba(3, 8, 6, 0.45)",
+      font: {{ family: "Inter, -apple-system, sans-serif", color: "#ffffff", size: 11 }},
       title: {{
-        text: `Matriz de Cuadrantes BI: Momentum vs. Rezago (${{juego}} — ${{diaObjetivo}})`,
-        font: {{ size: 15, color: "#38bdf8" }}
+        text: `Matriz BI: Momentum vs. Rezago (${{juego}} — ${{diaObjetivo}})`,
+        font: {{ size: 14, color: "#34d399" }}
       }},
       xaxis: {{
-        title: "Rezago (Sorteos consecutivos sin salir)",
-        gridcolor: "rgba(148, 163, 184, 0.12)"
+        title: "Rezago (Sorteos sin salir)",
+        gridcolor: "rgba(255, 255, 255, 0.10)"
       }},
       yaxis: {{
-        title: "Momentum (Apariciones últimos 30 sorteos)",
-        gridcolor: "rgba(148, 163, 184, 0.12)"
+        title: "Momentum (Últimos 30)",
+        gridcolor: "rgba(255, 255, 255, 0.10)"
       }},
       legend: {{
-        bgcolor: "rgba(15, 23, 42, 0.55)",
-        bordercolor: "rgba(56, 189, 248, 0.25)",
+        bgcolor: "rgba(3, 8, 6, 0.65)",
+        bordercolor: "rgba(16, 185, 129, 0.35)",
         borderwidth: 1
       }},
-      margin: {{ l: 48, r: 28, t: 64, b: 46 }}
+      margin: {{ l: 44, r: 18, t: 54, b: 40 }}
     }});
 
-    Plotly.restyle("chart-dist", {{ opacity: Math.max(0.35, alpha - 0.15) }});
-    Plotly.restyle("chart-wf", {{ opacity: alpha }});
-    Plotly.restyle("chart-polar", {{ opacity: Math.max(0.35, alpha - 0.12) }});
+    ajustarCuadrosBI();
   }}
 
   function resetearFiltrosBI() {{
     document.getElementById("ctrl-juego").value = "Baloto";
     document.getElementById("ctrl-segmento").value = "TODOS";
     document.getElementById("ctrl-score").value = 0;
-    document.getElementById("ctrl-alpha").value = 0.80;
+    document.getElementById("ctrl-alpha").value = 0.74;
     actualizarTableroBI();
   }}
 
   function descargarCSV() {{
-    const blob = new Blob(["\\uFEFF" + csvContent], {{ type: "text/csv;charset=utf-8;" }});
+    const blob = new Blob(["\uFEFF" + csvContent], {{ type: "text/csv;charset=utf-8;" }});
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
     a.download = "bitacora_baloto_mysql.csv";
@@ -1229,28 +1206,9 @@ def generar_portal_html(engine: Engine, reporte: dict, df_hist: pd.DataFrame):
     a.click();
   }}
 
-  window.addEventListener("DOMContentLoaded", () => {{ actualizarTableroBI(); ajustarCuadrosBI(); setTimeout(ajustarCuadrosBI, 300); }});
-</script>
-
-
-
-
-<script id="bi-clean-resize">
-  function ajustarCuadrosBI() {{
-    document.querySelectorAll(".js-plotly-plot").forEach(el => {{
-      const box = el.closest(".glass-panel, .card") || el.parentElement;
-      if (window.Plotly && box) {{
-        const st = getComputedStyle(box);
-        const pad = parseFloat(st.paddingLeft) + parseFloat(st.paddingRight);
-        const w = Math.max(240, Math.floor(box.getBoundingClientRect().width - pad - 4));
-        Plotly.relayout(el, {{ width: w, height: 330, "margin.l": 44, "margin.r": 20, "margin.t": 54, "margin.b": 40 }});
-      }}
-    }});
-  }}
   window.addEventListener("load", () => {{
-    ajustarCuadrosBI();
-    setTimeout(ajustarCuadrosBI, 300);
-    setTimeout(ajustarCuadrosBI, 900);
+    actualizarTableroBI();
+    setTimeout(ajustarCuadrosBI, 250);
   }});
   window.addEventListener("resize", ajustarCuadrosBI);
 </script>
