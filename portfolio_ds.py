@@ -604,7 +604,7 @@ def construir_visuales_plotly_express(
         barmode="group",
         text_auto=".3f",
         opacity=0.95,
-        color_discrete_map={"Modelo ML": "#00a859", "Azar Teórico": "#b80028"},
+        color_discrete_map={"Modelo ML": "#00a859", "Azar Teórico": "#a80024"},
         title="Validación Walk-Forward: Modelo ML vs. Azar Puro",
     )
     fig_wf.update_traces(
@@ -1324,7 +1324,7 @@ def generar_portal_html(engine: Engine, reporte: dict, df_hist: pd.DataFrame):
     if (wfType === "grouped_bar") {{
       Plotly.react("chart-wf", [
         {{ type: "bar", name: "Modelo ML", x: xVals, y: yML, text: yML.map(v => v.toFixed(3)), textposition: "outside", marker: {{ color: "#00a859", line: {{ width: 1.5, color: "#69f0ae" }} }} }},
-        {{ type: "bar", name: "Azar Teórico", x: xVals, y: yAz, text: yAz.map(v => v.toFixed(3)), textposition: "outside", marker: {{ color: "#b80028", line: {{ width: 1.5, color: "#ff6b8b" }} }} }}
+        {{ type: "bar", name: "Azar Teórico", x: xVals, y: yAz, text: yAz.map(v => v.toFixed(3)), textposition: "outside", marker: {{ color: "#a80024", line: {{ width: 1.5, color: "#ff6b8b" }} }} }}
       ], {{ ...baseLayout, barmode: "group" }});
     }} else if (wfType === "line") {{
       Plotly.react("chart-wf", [
