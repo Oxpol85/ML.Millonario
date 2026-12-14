@@ -882,30 +882,42 @@ def generar_portal_html(engine: Engine, reporte: dict, df_hist: pd.DataFrame):
   </style>
 
 
+
 <style id="bi-glass-dollar-override">
-  body {{
-    background:
-      linear-gradient(180deg, rgba(3, 7, 6, 0.72), rgba(3, 7, 6, 0.84)),
-      url("./dollar.jpeg") center center / cover no-repeat fixed !important;
-    background-color: #030706 !important;
+  html, body {{
+    background-color: #020504 !important;
+    background-image:
+      radial-gradient(circle at center, rgba(3, 8, 6, 0.48) 0%, rgba(2, 5, 4, 0.92) 85%),
+      url("./dollar.jpeg") !important;
+    background-position: center center !important;
+    background-size: min(880px, 82vw) auto !important;
+    background-repeat: no-repeat !important;
+    background-attachment: fixed !important;
     color: #ffffff !important;
+    overflow-x: hidden !important;
   }}
-  #crypto-bg {{ display: none !important; }}
-  .glass-panel, .card, .kpi-card {{
-    background: rgba(4, 12, 9, 0.76) !important;
-    backdrop-filter: blur(18px) saturate(140%) !important;
-    -webkit-backdrop-filter: blur(18px) saturate(140%) !important;
+  .container {{
+    max-width: 1320px !important;
+    margin: 0 auto !important;
+    padding: 16px !important;
+  }}
+  header, section, .card, .glass-panel, .kpi-card, .grid-2 > div {{
+    background: rgba(5, 14, 11, 0.78) !important;
+    backdrop-filter: blur(16px) saturate(135%) !important;
+    -webkit-backdrop-filter: blur(16px) saturate(135%) !important;
     border: 1.5px solid rgba(16, 185, 129, 0.55) !important;
     border-top-color: rgba(255, 255, 255, 0.32) !important;
     border-radius: 22px !important;
-    box-shadow: 0 16px 38px rgba(0, 0, 0, 0.82), inset 0 1px 1px rgba(255, 255, 255, 0.22) !important;
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.85), inset 0 1px 1px rgba(255, 255, 255, 0.22) !important;
+    padding: 18px !important;
+    margin-bottom: 18px !important;
     min-width: 0 !important;
     overflow: hidden !important;
   }}
   .grid-2 {{
     display: grid !important;
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    gap: 20px !important;
+    gap: 18px !important;
   }}
   @media (max-width: 980px) {{
     .grid-2 {{ grid-template-columns: minmax(0, 1fr) !important; }}
@@ -914,6 +926,8 @@ def generar_portal_html(engine: Engine, reporte: dict, df_hist: pd.DataFrame):
     width: 100% !important;
     max-width: 100% !important;
   }}
+  th {{ color: #10b981 !important; }}
+  code {{ color: #34d399 !important; border-color: rgba(255, 255, 255, 0.35) !important; }}
 </style>
 </head>
 <body>
@@ -1187,22 +1201,23 @@ def generar_portal_html(engine: Engine, reporte: dict, df_hist: pd.DataFrame):
 </script>
 
 
+
 <script id="bi-fit-cards">
   function encajarGraficosEnTarjetas() {{
     document.querySelectorAll(".js-plotly-plot").forEach(el => {{
-      const card = el.closest(".glass-panel, .card") || el.parentElement;
+      const card = el.parentElement;
       if (window.Plotly && card) {{
         const st = getComputedStyle(card);
         const pad = parseFloat(st.paddingLeft) + parseFloat(st.paddingRight);
-        const targetW = Math.max(220, Math.floor(card.getBoundingClientRect().width - pad - 2));
-        Plotly.relayout(el, {{ width: targetW }});
+        const targetW = Math.max(220, Math.floor(card.getBoundingClientRect().width - pad - 4));
+        Plotly.relayout(el, {{ width: targetW, autosize: true }});
       }}
     }});
   }}
   window.addEventListener("load", () => {{
     encajarGraficosEnTarjetas();
-    setTimeout(encajarGraficosEnTarjetas, 250);
-    setTimeout(encajarGraficosEnTarjetas, 800);
+    setTimeout(encajarGraficosEnTarjetas, 300);
+    setTimeout(encajarGraficosEnTarjetas, 900);
   }});
   window.addEventListener("resize", encajarGraficosEnTarjetas);
 </script>
