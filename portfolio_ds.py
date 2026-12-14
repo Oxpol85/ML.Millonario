@@ -1,4 +1,4 @@
-from ficha_ejecutiva import generar_ficha_html, generar_ficha_texto, generar_informe_excel_formal
+from reporte_ejecutivo import generar_ficha_html, generar_ficha_texto, generar_informe_excel_formal
 import argparse
 from datetime import datetime
 import json

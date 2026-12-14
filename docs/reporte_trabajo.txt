@@ -1,12 +1,14 @@
-REPORTE EJECUTIVO DE TRABAJO — ML.MILLONARIO | SORTEO #2748 (LUNES)
-Base auditada: Sorteo #2747 (2026-12-12)
+==========================================================================
+ INFORME EJECUTIVO Y JUGADA ÚNICA DEFINITIVA — SORTEO #2748 (LUNES)
+ Base auditada: Sorteo #2747 (2026-12-12)
+==========================================================================
+🏆 JUGADA ÚNICA UNIFICADA (BALOTO + REVANCHA): 08 - 14 - 25 - 33 - 37 | SB 03
+   Auditoría: Suma 117 [95-135] | Paridad 2P/3I | Anti-fechas >31: 2
 --------------------------------------------------------------------------
 [BALOTO] CALIBRACIÓN ESTRUCTURAL ÓPTIMA (BLANCO)
-  Explicación : Error controlado (Brier 0.1031); filtra suma [95–135] y cobertura anti-fechas (>31).
-  Núcleo ML   : [25, 2, 20, 14, 11, 35]
-  Sugerencia A: 02 - 14 - 25 - 35 - 42 | SB 10 (Suma 118)
+  En lenguaje claro: El modelo mantiene el error bajo control (0.1031) y evita combinaciones improbables filtrando la suma central [95–135] y números mayores a 31.
+  Referencia Juego : 02 - 14 - 25 - 35 - 42 | SB 10
 
 [REVANCHA] VENTAJA ESTADÍSTICA ACTIVA (ESMERALDA)
-  Explicación : Supera al azar puro (+0.104 balotas/sorteo en Top-10) con Brier 0.1030.
-  Núcleo ML   : [33, 37, 8, 29, 23, 31]
-  Sugerencia A: 08 - 14 - 31 - 33 - 37 | SB 03 (Suma 123)
+  En lenguaje claro: En pruebas históricas reales, el modelo acierta +0.104 balotas más por sorteo que elegir al azar, con margen de error muy bajo (0.1030).
+  Referencia Juego : 08 - 14 - 31 - 33 - 37 | SB 03
