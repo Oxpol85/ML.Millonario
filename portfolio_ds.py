@@ -1,4 +1,4 @@
-from ficha_ejecutiva import generar_ficha_html
+from ficha_ejecutiva import generar_ficha_html, generar_ficha_texto
 import argparse
 from datetime import datetime
 import json
@@ -1097,6 +1097,7 @@ def generar_portal_html(engine: Engine, reporte: dict, df_hist: pd.DataFrame):
     <h2>1. Conclusión Ejecutiva del Ensamble ML</h2>
     <div class="{cls_baloto}"><strong>📌 Baloto:</strong> {conc_baloto}</div>
     <div class="{cls_revancha}"><strong>📌 Revancha:</strong> {conc_revancha}</div>
+    {generar_ficha_html(reporte)}
   </div>
 
   <div class="grid-2">
@@ -1421,6 +1422,9 @@ def generar_portal_html(engine: Engine, reporte: dict, df_hist: pd.DataFrame):
 """
     DOCS_DIR.mkdir(parents=True, exist_ok=True)
     INDEX_HTML_PATH.write_text(html, encoding="utf-8")
+    rep_txt = generar_ficha_texto(reporte)
+    (DOCS_DIR / "reporte_trabajo.txt").write_text(rep_txt, encoding="utf-8")
+    print("\n" + rep_txt)
 
 
 def main():

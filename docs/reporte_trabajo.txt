@@ -1,0 +1,12 @@
+REPORTE EJECUTIVO DE TRABAJO — ML.MILLONARIO | SORTEO #2748 (LUNES)
+Base auditada: Sorteo #2747 (2026-12-12)
+--------------------------------------------------------------------------
+[BALOTO] CALIBRACIÓN ESTRUCTURAL ÓPTIMA (BLANCO)
+  Explicación : Error controlado (Brier 0.1031); filtra suma [95–135] y cobertura anti-fechas (>31).
+  Núcleo ML   : []
+  Sugerencia A:  | SB 01 (Suma 0)
+
+[REVANCHA] VENTAJA ESTADÍSTICA ACTIVA (ESMERALDA)
+  Explicación : Supera al azar puro (+0.104 balotas/sorteo en Top-10) con Brier 0.1030.
+  Núcleo ML   : []
+  Sugerencia A:  | SB 01 (Suma 0)
