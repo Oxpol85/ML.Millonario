@@ -1,4 +1,4 @@
-from ficha_ejecutiva import generar_ficha_html, generar_ficha_texto
+from ficha_ejecutiva import generar_ficha_html, generar_ficha_texto, generar_informe_excel_formal
 import argparse
 from datetime import datetime
 import json
@@ -1021,6 +1021,7 @@ def generar_portal_html(engine: Engine, reporte: dict, df_hist: pd.DataFrame):
     <div class="btn-group">
       <button onclick="descargarCSV()">⬇️ Exportar MySQL (.CSV)</button>
       <button onclick="descargarJSON()">⬇️ Exportar Diagnóstico (.JSON)</button>
+      <a href="informe_formal_ml.xlsx" download style="text-decoration:none;"><button type="button" style="border-bottom-color:#ffd700;color:#ffd700;">📊 Informe Formal Imprimible (.XLSX)</button></a>
     </div>
   </header>
 
@@ -1424,6 +1425,7 @@ def generar_portal_html(engine: Engine, reporte: dict, df_hist: pd.DataFrame):
     INDEX_HTML_PATH.write_text(html, encoding="utf-8")
     rep_txt = generar_ficha_texto(reporte)
     (DOCS_DIR / "reporte_trabajo.txt").write_text(rep_txt, encoding="utf-8")
+    generar_informe_excel_formal(reporte, df_seg, DOCS_DIR / "informe_formal_ml.xlsx")
     print("\n" + rep_txt)
 
 
