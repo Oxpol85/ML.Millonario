@@ -428,29 +428,34 @@ def calcular_metricas_por_balota(df_hist: pd.DataFrame, juego: str, dia_obj: str
     )
 
 
-def estilizar_figura_glass(fig, height: int = 380):
+def estilizar_figura_glass(fig, height: int = 350):
     fig.update_layout(
         template="plotly_dark",
         autosize=True,
         height=height,
         paper_bgcolor="rgba(0,0,0,0)",
-        plot_bgcolor="rgba(15, 23, 42, 0.32)",
-        font=dict(family="Inter, -apple-system, sans-serif", color="#f8fafc", size=12),
-        title=dict(font=dict(size=15, color="#38bdf8")),
+        plot_bgcolor="rgba(4, 10, 8, 0.42)",
+        font=dict(family="Inter, -apple-system, sans-serif", color="#ffffff", size=11),
+        title=dict(font=dict(size=14, color="#ffffff"), x=0.02, y=0.96),
         legend=dict(
-            bgcolor="rgba(15, 23, 42, 0.55)",
-            bordercolor="rgba(56, 189, 248, 0.25)",
+            bgcolor="rgba(4, 10, 8, 0.72)",
+            bordercolor="rgba(255, 255, 255, 0.25)",
             borderwidth=1,
+            font=dict(color="#ffffff", size=10),
         ),
-        margin=dict(l=42, r=16, t=54, b=38),
+        margin=dict(l=46, r=20, t=58, b=46),
     )
     fig.update_xaxes(
-        gridcolor="rgba(148, 163, 184, 0.12)",
-        zerolinecolor="rgba(148, 163, 184, 0.22)",
+        gridcolor="rgba(255, 255, 255, 0.10)",
+        zerolinecolor="rgba(255, 255, 255, 0.22)",
+        tickfont=dict(color="#e2e8f0"),
+        title_font=dict(color="#ffffff"),
     )
     fig.update_yaxes(
-        gridcolor="rgba(148, 163, 184, 0.12)",
-        zerolinecolor="rgba(148, 163, 184, 0.22)",
+        gridcolor="rgba(255, 255, 255, 0.10)",
+        zerolinecolor="rgba(255, 255, 255, 0.22)",
+        tickfont=dict(color="#e2e8f0"),
+        title_font=dict(color="#ffffff"),
     )
     return fig
 
@@ -463,11 +468,12 @@ def construir_visuales_plotly_express(
     df_rev = calcular_metricas_por_balota(df_hist, "Revancha", dia_obj)
     df_all = pd.concat([df_bal, df_rev], ignore_index=True)
 
+    # Paleta Semántica: Verde Esmeralda, Dorado, Blanco y Rojo Rubí
     color_map_zonas = {
-        "Convergencia Alta": "#22c55e",
-        "Caliente (Momentum)": "#38bdf8",
-        "Rezagada (Gap Alto)": "#f59e0b",
-        "Zona Neutra": "#a855f7",
+        "Convergencia Alta": "#10b981",     # Verde Esmeralda (Alerta Óptima)
+        "Caliente (Momentum)": "#ffffff",   # Blanco Puro (Momentum Activo)
+        "Rezagada (Gap Alto)": "#f59e0b",   # Dorado (Alerta de Retraso)
+        "Zona Neutra": "#e11d48",           # Rojo Rubí (Baja Prioridad)
     }
 
     fig_quad = px.scatter(
@@ -478,8 +484,8 @@ def construir_visuales_plotly_express(
         color="Zona_BI",
         text="Etiqueta",
         color_discrete_map=color_map_zonas,
-        size_max=34,
-        opacity=0.80,
+        size_max=32,
+        opacity=0.88,
         hover_name="Etiqueta",
         hover_data={
             "Juego": True,
@@ -489,29 +495,30 @@ def construir_visuales_plotly_express(
             "Etiqueta": False,
         },
         labels={
-            "Rezago_Sorteos": "Rezago (Sorteos consecutivos sin salir)",
-            "Frec_30": "Momentum (Apariciones últimos 30 sorteos)",
-            "Zona_BI": "Clasificación BI",
+            "Rezago_Sorteos": "Rezago (Sorteos sin salir)",
+            "Frec_30": "Momentum (Últimos 30)",
+            "Zona_BI": "Nivel de Alerta",
         },
-        title=f"Matriz de Cuadrantes BI: Momentum vs. Rezago (Baloto — {dia_obj})",
+        title=f"Matriz BI: Momentum vs. Rezago (Baloto — {dia_obj})",
     )
     fig_quad.update_traces(
         textposition="middle center",
-        textfont=dict(size=10, color="#f8fafc", family="monospace"),
-        marker=dict(line=dict(width=1.4, color="rgba(255, 255, 255, 0.55)")),
+        textfont=dict(size=10, color="#030706", family="monospace"),
+        marker=dict(line=dict(width=1.4, color="rgba(255, 255, 255, 0.70)")),
     )
     fig_quad.add_vline(
         x=float(df_bal["Rezago_Sorteos"].median()),
         line_dash="dot",
-        line_color="rgba(56, 189, 248, 0.45)",
+        line_color="rgba(245, 158, 11, 0.65)",
     )
     fig_quad.add_hline(
         y=float(df_bal["Frec_30"].median()),
         line_dash="dot",
-        line_color="rgba(56, 189, 248, 0.45)",
+        line_color="rgba(16, 185, 129, 0.65)",
     )
-    estilizar_figura_glass(fig_quad, height=340)
+    estilizar_figura_glass(fig_quad, height=350)
 
+    # Mapa de Calor con Escala Semáforo Ejecutivo: Rojo Rubí -> Dorado -> Blanco -> Verde Esmeralda
     matriz_heat = np.vstack(
         [
             df_bal["Score_Compuesto"].to_numpy(),
@@ -523,14 +530,15 @@ def construir_visuales_plotly_express(
         x=[f"{b:02d}" for b in range(1, 44)],
         y=["Baloto", "Revancha"],
         color_continuous_scale=[
-            [0.0, "rgba(15, 23, 42, 0.85)"],
-            [0.35, "rgba(168, 85, 247, 0.78)"],
-            [0.70, "rgba(56, 189, 248, 0.85)"],
-            [1.0, "rgba(34, 197, 94, 0.95)"],
+            [0.00, "#881337"],   # Rojo Rubí Oscuro (Score bajo)
+            [0.32, "#e11d48"],   # Rojo Rubí Brillante
+            [0.62, "#f59e0b"],   # Dorado Ámbar (Alerta media)
+            [0.84, "#ffffff"],   # Blanco Puro (Umbral alto)
+            [1.00, "#10b981"],   # Verde Esmeralda (Máxima convergencia)
         ],
         aspect="auto",
         labels=dict(x="Balota (01 al 43)", y="Modalidad", color="Score ML"),
-        title=f"Mapa de Calor BI: Score Compuesto por Balota (Objetivo: {dia_obj})",
+        title=f"Mapa de Calor BI: Alerta de Score por Balota (Objetivo: {dia_obj})",
     )
     fig_heat.update_traces(
         xgap=2,
@@ -542,6 +550,7 @@ def construir_visuales_plotly_express(
     )
     estilizar_figura_glass(fig_heat, height=340)
 
+    # Histograma: Baloto (Verde Esmeralda) vs Revancha (Dorado)
     cols_b = [f"Baloto_{i}" for i in range(1, 6)]
     cols_r = [f"Revancha_{i}" for i in range(1, 6)]
     df_sum_b = pd.DataFrame(
@@ -559,23 +568,25 @@ def construir_visuales_plotly_express(
         nbins=34,
         barmode="overlay",
         marginal="box",
-        opacity=0.62,
-        color_discrete_map={"Baloto": "#38bdf8", "Revancha": "#a855f7"},
+        opacity=0.68,
+        color_discrete_map={"Baloto": "#10b981", "Revancha": "#f59e0b"},
         labels={"Suma_Balotas": "Suma de las 5 Balotas Ganadoras", "count": "Frecuencia"},
-        title="Distribución Empírica de Sumas y Campana Óptima [95 – 135] (Plotly Express)",
+        title="Distribución de Sumas y Campana Óptima [95 – 135]",
     )
     fig_dist.add_vrect(
         x0=95,
         x1=135,
-        fillcolor="rgba(34, 197, 94, 0.14)",
-        line_width=1.5,
+        fillcolor="rgba(16, 185, 129, 0.14)",
+        line_width=1.6,
         line_dash="dash",
-        line_color="#22c55e",
+        line_color="#10b981",
         annotation_text="Zona Óptima [95–135]",
+        annotation_font_color="#ffffff",
         annotation_position="top left",
     )
-    estilizar_figura_glass(fig_dist, height=340)
+    estilizar_figura_glass(fig_dist, height=350)
 
+    # Walk-Forward: Modelo ML (Verde Esmeralda) vs Azar Teórico (Rojo Rubí)
     ev_b = reporte["juegos"]["Baloto"]["evaluacion_walk_forward"]
     ev_r = reporte["juegos"]["Revancha"]["evaluacion_walk_forward"]
     rows_wf = [
@@ -596,17 +607,19 @@ def construir_visuales_plotly_express(
         color="Tipo",
         barmode="group",
         text_auto=".3f",
-        opacity=0.80,
-        color_discrete_map={"Modelo ML": "#22c55e", "Azar Teórico": "#64748b"},
+        opacity=0.88,
+        color_discrete_map={"Modelo ML": "#10b981", "Azar Teórico": "#e11d48"},
         title="Validación Walk-Forward: Modelo ML vs. Azar Puro",
     )
     fig_wf.update_traces(
         textposition="outside",
+        textfont=dict(color="#ffffff"),
         marker_line_width=1.2,
-        marker_line_color="rgba(255, 255, 255, 0.35)",
+        marker_line_color="rgba(255, 255, 255, 0.45)",
     )
-    estilizar_figura_glass(fig_wf, height=340)
+    estilizar_figura_glass(fig_wf, height=350)
 
+    # Radar Estructural: Estrategia A (Verde Esmeralda) vs Sesgo de Fechas (Rojo Rubí)
     p_ml = "Jugada Sugerida A (Filtro ML)"
     p_fe = "Apuesta Típica Fechas (1–31)"
     rows_polar = [
@@ -629,20 +642,21 @@ def construir_visuales_plotly_express(
         color="Perfil",
         line_close=True,
         range_r=[0, 105],
-        color_discrete_map={p_ml: "#38bdf8", p_fe: "#f59e0b"},
+        color_discrete_map={p_ml: "#10b981", p_fe: "#e11d48"},
         title="Perfil Estructural: Estrategia A vs. Sesgo de Fechas",
     )
     fig_polar.update_traces(fill="toself", opacity=0.65)
-    estilizar_figura_glass(fig_polar, height=340)
+    estilizar_figura_glass(fig_polar, height=350)
     fig_polar.update_layout(
-        margin=dict(l=42, r=16, t=54, b=38),
+        margin=dict(l=54, r=32, t=58, b=42),
         polar=dict(
-            bgcolor="rgba(15, 23, 42, 0.35)",
-            radialaxis=dict(gridcolor="rgba(148, 163, 184, 0.18)"),
-            angularaxis=dict(gridcolor="rgba(148, 163, 184, 0.18)"),
+            bgcolor="rgba(4, 10, 8, 0.45)",
+            radialaxis=dict(gridcolor="rgba(255, 255, 255, 0.16)", tickfont=dict(color="#ffffff")),
+            angularaxis=dict(gridcolor="rgba(255, 255, 255, 0.16)", tickfont=dict(color="#ffffff")),
         ),
     )
 
+    # Evolución de Auditoría MySQL (Dorado + Verde Esmeralda)
     auditados = df_seg[df_seg["estado"] == "AUDITADO"].copy()
     if auditados.empty:
         df_tr = pd.DataFrame(
@@ -672,12 +686,13 @@ def construir_visuales_plotly_express(
         y="Max_Aciertos",
         markers=True,
         hover_data={"Balance_COP": ":,.0f"},
-        color_discrete_sequence=["#38bdf8"],
+        color_discrete_sequence=["#f59e0b"],
         labels={"Max_Aciertos": "Máx. Balotas Acertadas (0–5)"},
         title="Evolución de Auditoría MySQL: Aciertos por Sorteo",
     )
+    fig_trend.update_traces(marker=dict(color="#10b981", size=9, line=dict(width=1.5, color="#ffffff")))
     fig_trend.update_yaxes(range=[-0.2, 5.2])
-    estilizar_figura_glass(fig_trend, height=340)
+    estilizar_figura_glass(fig_trend, height=320)
 
     frags = {
         "quad": pio.to_html(fig_quad, full_html=False, include_plotlyjs="cdn", div_id="chart-quad", config={"responsive": True}),
@@ -748,6 +763,12 @@ def generar_portal_html(engine: Engine, reporte: dict, df_hist: pd.DataFrame):
     payload_json_js = json.dumps(reporte, ensure_ascii=False)
     csv_raw_js = json.dumps(df_seg.to_csv(index=False), ensure_ascii=False)
     metrics_bi_js = df_all.to_json(orient="records", force_ascii=False)
+    wf_data_js = json.dumps([
+        {"m": "Top-5 Baloto", "ml": reporte["juegos"]["Baloto"]["evaluacion_walk_forward"]["promedio_aciertos_top5"], "az": reporte["juegos"]["Baloto"]["evaluacion_walk_forward"]["baseline_azar_top5"]},
+        {"m": "Top-5 Revancha", "ml": reporte["juegos"]["Revancha"]["evaluacion_walk_forward"]["promedio_aciertos_top5"], "az": reporte["juegos"]["Revancha"]["evaluacion_walk_forward"]["baseline_azar_top5"]},
+        {"m": "Top-10 Baloto", "ml": reporte["juegos"]["Baloto"]["evaluacion_walk_forward"]["promedio_aciertos_top10"], "az": reporte["juegos"]["Baloto"]["evaluacion_walk_forward"]["baseline_azar_top10"]},
+        {"m": "Top-10 Revancha", "ml": reporte["juegos"]["Revancha"]["evaluacion_walk_forward"]["promedio_aciertos_top10"], "az": reporte["juegos"]["Revancha"]["evaluacion_walk_forward"]["baseline_azar_top10"]},
+    ], ensure_ascii=False)
 
     html = f"""<!DOCTYPE html>
 <html lang="es">
@@ -765,7 +786,7 @@ def generar_portal_html(engine: Engine, reporte: dict, df_hist: pd.DataFrame):
       color: #ffffff;
       background-color: #030706;
       background-image:
-        linear-gradient(180deg, rgba(3, 8, 6, 0.58), rgba(3, 8, 6, 0.72)),
+        linear-gradient(180deg, rgba(3, 8, 6, 0.56), rgba(3, 8, 6, 0.72)),
         url("dollar.jpeg");
       background-position: center center;
       background-size: min(860px, 82vw) auto;
@@ -780,9 +801,9 @@ def generar_portal_html(engine: Engine, reporte: dict, df_hist: pd.DataFrame):
       padding: 20px;
     }}
     .glass-panel {{
-      background: rgba(5, 14, 11, 0.72);
+      background: rgba(5, 14, 11, 0.74);
       border: 1.5px solid rgba(16, 185, 129, 0.55);
-      border-top-color: rgba(255, 255, 255, 0.30);
+      border-top-color: rgba(255, 255, 255, 0.32);
       border-radius: 20px;
       box-shadow: 0 10px 26px rgba(0, 0, 0, 0.65);
       padding: 18px 18px 22px 18px;
@@ -800,14 +821,16 @@ def generar_portal_html(engine: Engine, reporte: dict, df_hist: pd.DataFrame):
     h1 {{
       margin: 0;
       font-size: 1.45rem;
-      color: #34d399;
+      color: #ffffff;
     }}
+    h1 span {{ color: #10b981; }}
     .sub {{ color: #e2e8f0; font-size: 0.88rem; margin-top: 4px; }}
+    .sub strong {{ color: #fbbf24; }}
     .btn-group {{ display: flex; gap: 10px; flex-wrap: wrap; }}
     button {{
       background: linear-gradient(135deg, #10b981, #059669);
       color: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.30);
+      border: 1px solid rgba(255, 255, 255, 0.35);
       padding: 9px 15px;
       border-radius: 10px;
       font-weight: 700;
@@ -816,32 +839,32 @@ def generar_portal_html(engine: Engine, reporte: dict, df_hist: pd.DataFrame):
     }}
     button.sec {{
       background: rgba(5, 14, 11, 0.88);
-      color: #ffffff;
-      border: 1px solid rgba(16, 185, 129, 0.50);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.55);
     }}
     .bi-dock {{
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
       gap: 14px;
       align-items: end;
     }}
     .ctrl-group label {{
       display: block;
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       text-transform: uppercase;
       letter-spacing: 0.05em;
-      color: #34d399;
+      color: #fbbf24;
       margin-bottom: 6px;
-      font-weight: 600;
+      font-weight: 700;
     }}
     select, input[type="range"] {{
       width: 100%;
-      background: rgba(3, 8, 6, 0.88);
+      background: rgba(3, 8, 6, 0.90);
       color: #ffffff;
-      border: 1px solid rgba(16, 185, 129, 0.45);
+      border: 1px solid rgba(16, 185, 129, 0.55);
       border-radius: 8px;
       padding: 8px 10px;
-      font-size: 0.86rem;
+      font-size: 0.85rem;
     }}
     .kpi-grid {{
       display: grid;
@@ -850,15 +873,23 @@ def generar_portal_html(engine: Engine, reporte: dict, df_hist: pd.DataFrame):
       margin-bottom: 18px;
     }}
     .kpi-card {{
-      background: rgba(5, 14, 11, 0.76);
+      background: rgba(5, 14, 11, 0.78);
       border: 1.5px solid rgba(16, 185, 129, 0.52);
-      border-top-color: rgba(255, 255, 255, 0.28);
+      border-top-color: rgba(255, 255, 255, 0.30);
       border-radius: 18px;
       padding: 14px 16px;
     }}
-    .kpi-title {{ font-size: 0.75rem; color: #94a3b8; text-transform: uppercase; }}
-    .kpi-val {{ font-size: 1.45rem; font-weight: 800; color: #34d399; margin: 4px 0; }}
-    .kpi-sub {{ font-size: 0.78rem; color: #e2e8f0; }}
+    .kpi-card.alerta-rubi {{
+      border-color: rgba(225, 29, 72, 0.65);
+    }}
+    .kpi-card.alerta-oro {{
+      border-color: rgba(245, 158, 11, 0.65);
+    }}
+    .kpi-title {{ font-size: 0.74rem; color: #e2e8f0; text-transform: uppercase; letter-spacing: 0.04em; }}
+    .kpi-val {{ font-size: 1.45rem; font-weight: 800; color: #10b981; margin: 4px 0; }}
+    .kpi-card.alerta-oro .kpi-val {{ color: #fbbf24; }}
+    .kpi-card.alerta-rubi .kpi-val {{ color: #fb7185; }}
+    .kpi-sub {{ font-size: 0.78rem; color: #ffffff; opacity: 0.9; }}
     .grid-2 {{
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -869,43 +900,57 @@ def generar_portal_html(engine: Engine, reporte: dict, df_hist: pd.DataFrame):
       .kpi-grid {{ grid-template-columns: repeat(2, minmax(0, 1fr)); }}
       .grid-2 {{ grid-template-columns: minmax(0, 1fr); }}
     }}
-    .glass-panel h2 {{ margin-top: 0; font-size: 1.05rem; color: #34d399; }}
+    .glass-panel h2 {{ margin-top: 0; font-size: 1.05rem; color: #ffffff; border-left: 4px solid #10b981; padding-left: 10px; }}
     .conclusion-box {{
       background: rgba(16, 185, 129, 0.12);
-      border-left: 3px solid #10b981;
+      border-left: 3px solid #fbbf24;
       padding: 11px 14px;
       border-radius: 8px;
       margin-bottom: 10px;
       font-size: 0.9rem;
     }}
+    .conclusion-box strong {{ color: #fbbf24; }}
     .table-wrap {{ width: 100%; overflow-x: auto; }}
     table {{ width: 100%; border-collapse: collapse; font-size: 0.85rem; }}
     th, td {{
       padding: 9px 11px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
       text-align: left;
     }}
-    th {{ color: #34d399; background: rgba(3, 8, 6, 0.65); }}
+    th {{ color: #fbbf24; background: rgba(3, 8, 6, 0.72); }}
     code {{
-      background: rgba(3, 8, 6, 0.85);
+      background: rgba(3, 8, 6, 0.88);
       padding: 3px 7px;
       border-radius: 6px;
-      color: #34d399;
-      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #ffffff;
+      border: 1px solid rgba(16, 185, 129, 0.55);
     }}
     .badge-ok {{
       background: rgba(16, 185, 129, 0.25);
-      color: #6ee7b7;
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.5);
       padding: 3px 9px;
       border-radius: 12px;
       font-size: 0.75rem;
+      font-weight: 700;
     }}
     .badge-pend {{
       background: rgba(245, 158, 11, 0.22);
-      color: #fcd34d;
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.5);
       padding: 3px 9px;
       border-radius: 12px;
       font-size: 0.75rem;
+      font-weight: 700;
+    }}
+    .badge-rubi {{
+      background: rgba(225, 29, 72, 0.24);
+      color: #fb7185;
+      border: 1px solid rgba(225, 29, 72, 0.55);
+      padding: 3px 9px;
+      border-radius: 12px;
+      font-size: 0.75rem;
+      font-weight: 700;
     }}
     .js-plotly-plot, .plot-container, .svg-container {{
       width: 100% !important;
@@ -918,7 +963,7 @@ def generar_portal_html(engine: Engine, reporte: dict, df_hist: pd.DataFrame):
 <div class="container">
   <header class="glass-panel">
     <div>
-      <h1>ML.Millonario — BI Glassmorphism &amp; Plotly Express Studio</h1>
+      <h1>ML.<span>Millonario</span> — BI Executive &amp; Alert Studio</h1>
       <div class="sub">
         Stack: Python + MySQL 8.4 + Scikit-Learn + Plotly Express |
         Base: #{sorteo_base} ({fecha_base}) &rarr; Objetivo:
@@ -933,58 +978,70 @@ def generar_portal_html(engine: Engine, reporte: dict, df_hist: pd.DataFrame):
 
   <section class="glass-panel bi-dock">
     <div class="ctrl-group">
-      <label for="ctrl-juego">1. Modalidad de Sorteo</label>
+      <label for="ctrl-juego">1. Modalidad</label>
       <select id="ctrl-juego" onchange="actualizarTableroBI()">
         <option value="Baloto" selected>Baloto (Principal)</option>
         <option value="Revancha">Revancha</option>
       </select>
     </div>
     <div class="ctrl-group">
-      <label for="ctrl-segmento">2. Segmento Numérico</label>
+      <label for="ctrl-chart-type">2. Tipo de Gráfico (Matriz)</label>
+      <select id="ctrl-chart-type" onchange="actualizarTableroBI()">
+        <option value="bubble" selected>Burbujas (Momentum vs. Rezago)</option>
+        <option value="bar">Barras Horizontales (Top-15 Score)</option>
+        <option value="lollipop">Lollipop / Piruleta (Score ML)</option>
+        <option value="treemap">Mapa de Árbol (Treemap Alerta)</option>
+      </select>
+    </div>
+    <div class="ctrl-group">
+      <label for="ctrl-wf-type">3. Tipo de Gráfico (Walk-Forward)</label>
+      <select id="ctrl-wf-type" onchange="actualizarTableroBI()">
+        <option value="grouped_bar" selected>Barras Agrupadas (ML vs. Azar)</option>
+        <option value="line">Líneas Comparativas de Precisión</option>
+        <option value="area">Área Superpuesta de Ventaja</option>
+      </select>
+    </div>
+    <div class="ctrl-group">
+      <label for="ctrl-segmento">4. Segmento Numérico</label>
       <select id="ctrl-segmento" onchange="actualizarTableroBI()">
-        <option value="TODOS" selected>Todas las Balotas (01–43)</option>
+        <option value="TODOS" selected>Todas (01–43)</option>
         <option value="Alta (>31 Anti-Fechas)">Alta (&gt;31 Anti-Fechas)</option>
         <option value="Media (16–31)">Media (16–31)</option>
         <option value="Baja (01–15)">Baja (01–15)</option>
       </select>
     </div>
     <div class="ctrl-group">
-      <label for="ctrl-score">3. Score Mínimo ML: <span id="lbl-score">0</span> pts</label>
+      <label for="ctrl-score">5. Score Mínimo: <span id="lbl-score" style="color:#ffffff;">0</span> pts</label>
       <input type="range" id="ctrl-score" min="0" max="75" step="5" value="0"
              oninput="actualizarTableroBI()" />
     </div>
     <div class="ctrl-group">
-      <label for="ctrl-alpha">4. Opacidad Paneles: <span id="lbl-alpha">0.72</span></label>
-      <input type="range" id="ctrl-alpha" min="0.35" max="0.95" step="0.02" value="0.72"
-             oninput="actualizarTableroBI()" />
-    </div>
-    <div class="ctrl-group">
       <button class="sec" style="width:100%;" onclick="resetearFiltrosBI()">
-        ↺ Restablecer Filtros BI
+        ↺ Restablecer Vista
       </button>
     </div>
   </section>
 
   <section class="kpi-grid">
     <div class="kpi-card">
-      <div class="kpi-title">Balota Líder (Score)</div>
+      <div class="kpi-title">Balota Líder (Esmeralda)</div>
       <div class="kpi-val" id="kpi-top-balota">#25</div>
       <div class="kpi-sub" id="kpi-top-score">Índice compuesto dinámico</div>
     </div>
     <div class="kpi-card">
-      <div class="kpi-title">Balotas Filtradas</div>
-      <div class="kpi-val" id="kpi-count">43 / 43</div>
+      <div class="kpi-title">Balotas Activas</div>
+      <div class="kpi-val" id="kpi-count" style="color:#ffffff;">43 / 43</div>
       <div class="kpi-sub" id="kpi-seg-lbl">Segmento activo</div>
     </div>
-    <div class="kpi-card">
-      <div class="kpi-title">Mayor Rezago Activo</div>
+    <div class="kpi-card alerta-oro">
+      <div class="kpi-title">Mayor Rezago (Alerta Oro)</div>
       <div class="kpi-val" id="kpi-max-gap">32</div>
       <div class="kpi-sub" id="kpi-gap-bal">Sorteos sin aparecer</div>
     </div>
-    <div class="kpi-card">
-      <div class="kpi-title">Base Histórica MySQL</div>
-      <div class="kpi-val">{len(df_hist):,}</div>
-      <div class="kpi-sub">Sorteos auditados (2001–2026)</div>
+    <div class="kpi-card alerta-rubi">
+      <div class="kpi-title">Zona Fría / Base MySQL</div>
+      <div class="kpi-val" id="kpi-cold-count">{len(df_hist):,}</div>
+      <div class="kpi-sub" id="kpi-cold-sub">Sorteos auditados (2001–2026)</div>
     </div>
   </section>
 
@@ -1054,13 +1111,14 @@ def generar_portal_html(engine: Engine, reporte: dict, df_hist: pd.DataFrame):
   const reportData = {payload_json_js};
   const csvContent = {csv_raw_js};
   const metricsBI = {metrics_bi_js};
+  const wfData = {wf_data_js};
   const diaObjetivo = "{dia_obj}";
 
   const colorMapZonas = {{
     "Convergencia Alta": "#10b981",
-    "Caliente (Momentum)": "#38bdf8",
+    "Caliente (Momentum)": "#ffffff",
     "Rezagada (Gap Alto)": "#f59e0b",
-    "Zona Neutra": "#a855f7"
+    "Zona Neutra": "#e11d48"
   }};
 
   function ajustarCuadrosBI() {{
@@ -1075,18 +1133,173 @@ def generar_portal_html(engine: Engine, reporte: dict, df_hist: pd.DataFrame):
     }});
   }}
 
+  function renderizarMatrizDinamica(juego, filtrados, chartType) {{
+    const baseLayout = {{
+      template: "plotly_dark",
+      autosize: true,
+      height: 350,
+      paper_bgcolor: "rgba(0,0,0,0)",
+      plot_bgcolor: "rgba(4, 10, 8, 0.42)",
+      font: {{ family: "Inter, -apple-system, sans-serif", color: "#ffffff", size: 11 }},
+      margin: {{ l: 52, r: 20, t: 58, b: 48 }}
+    }};
+
+    if (chartType === "bubble") {{
+      const zonas = ["Convergencia Alta", "Caliente (Momentum)", "Rezagada (Gap Alto)", "Zona Neutra"];
+      const traces = zonas.map(z => {{
+        const sub = filtrados.filter(d => d.Zona_BI === z);
+        return {{
+          type: "scatter",
+          mode: "markers+text",
+          name: z,
+          x: sub.map(d => d.Rezago_Sorteos),
+          y: sub.map(d => d.Frec_30),
+          text: sub.map(d => d.Etiqueta),
+          textposition: "middle center",
+          textfont: {{ size: 10, color: "#030706", family: "monospace" }},
+          customdata: sub.map(d => [d.Juego, d.Score_Compuesto, d.Afinidad_Dia_Pct]),
+          hovertemplate:
+            "<b>Balota %{{text}}</b> (%{{customdata[0]}})<br>" +
+            "Rezago: %{{x}} | Momentum: %{{y}}<br>" +
+            "Score: %{{customdata[1]}}/100 | Día: %{{customdata[2]}}%<extra></extra>",
+          marker: {{
+            size: sub.map(d => Math.max(15, d.Score_Compuesto * 0.42)),
+            color: colorMapZonas[z],
+            opacity: 0.90,
+            line: {{ width: 1.5, color: "rgba(255, 255, 255, 0.75)" }}
+          }}
+        }};
+      }});
+      Plotly.react("chart-quad", traces, {{
+        ...baseLayout,
+        title: {{ text: `Matriz BI: Momentum vs. Rezago (${{juego}} — ${{diaObjetivo}})`, font: {{ size: 14, color: "#ffffff" }} }},
+        xaxis: {{ title: "Rezago (Sorteos sin salir)", gridcolor: "rgba(255,255,255,0.10)" }},
+        yaxis: {{ title: "Momentum (Últimos 30)", gridcolor: "rgba(255,255,255,0.10)" }},
+        legend: {{ bgcolor: "rgba(4,10,8,0.72)", bordercolor: "rgba(255,255,255,0.25)", borderwidth: 1 }}
+      }});
+    }} else if (chartType === "bar") {{
+      const top15 = [...filtrados].sort((a, b) => b.Score_Compuesto - a.Score_Compuesto).slice(0, 15).reverse();
+      Plotly.react("chart-quad", [{{
+        type: "bar",
+        orientation: "h",
+        y: top15.map(d => `#${{d.Etiqueta}}`),
+        x: top15.map(d => d.Score_Compuesto),
+        text: top15.map(d => `${{d.Score_Compuesto}} pts`),
+        textposition: "outside",
+        marker: {{
+          color: top15.map(d => colorMapZonas[d.Zona_BI] || "#10b981"),
+          line: {{ width: 1.2, color: "#ffffff" }}
+        }},
+        hovertemplate: "<b>Balota %{{y}}</b><br>Score ML: %{{x}}/100<extra></extra>"
+      }}], {{
+        ...baseLayout,
+        title: {{ text: `Top-15 Ranking Score ML (${{juego}} — Barras Horizontales)`, font: {{ size: 14, color: "#ffffff" }} }},
+        xaxis: {{ title: "Score Compuesto (0–100)", range: [0, 112], gridcolor: "rgba(255,255,255,0.10)" }},
+        yaxis: {{ title: "Balota", gridcolor: "rgba(255,255,255,0.06)" }}
+      }});
+    }} else if (chartType === "lollipop") {{
+      const ord = [...filtrados].sort((a, b) => a.Balota - b.Balota);
+      const stemsX = [];
+      const stemsY = [];
+      ord.forEach(d => {{
+        stemsX.push(d.Etiqueta, d.Etiqueta, null);
+        stemsY.push(0, d.Score_Compuesto, null);
+      }});
+      Plotly.react("chart-quad", [
+        {{
+          type: "scatter",
+          mode: "lines",
+          x: stemsX,
+          y: stemsY,
+          line: {{ color: "rgba(255, 255, 255, 0.35)", width: 2 }},
+          hoverinfo: "skip",
+          showlegend: false
+        }},
+        {{
+          type: "scatter",
+          mode: "markers",
+          x: ord.map(d => d.Etiqueta),
+          y: ord.map(d => d.Score_Compuesto),
+          marker: {{
+            size: 11,
+            color: ord.map(d => colorMapZonas[d.Zona_BI] || "#10b981"),
+            line: {{ width: 1.4, color: "#ffffff" }}
+          }},
+          hovertemplate: "<b>Balota %{{x}}</b><br>Score: %{{y}}/100<extra></extra>",
+          showlegend: false
+        }}
+      ], {{
+        ...baseLayout,
+        title: {{ text: `Gráfico Lollipop: Score por Balota (${{juego}})`, font: {{ size: 14, color: "#ffffff" }} }},
+        xaxis: {{ title: "Balota", gridcolor: "rgba(255,255,255,0.08)" }},
+        yaxis: {{ title: "Score ML", range: [0, 105], gridcolor: "rgba(255,255,255,0.10)" }}
+      }});
+    }} else if (chartType === "treemap") {{
+      const top24 = [...filtrados].sort((a, b) => b.Score_Compuesto - a.Score_Compuesto).slice(0, 24);
+      Plotly.react("chart-quad", [{{
+        type: "treemap",
+        labels: top24.map(d => `#${{d.Etiqueta}} (${{d.Score_Compuesto}})`),
+        parents: top24.map(() => ""),
+        values: top24.map(d => d.Score_Compuesto),
+        textinfo: "label+value",
+        marker: {{
+          colors: top24.map(d => colorMapZonas[d.Zona_BI] || "#10b981"),
+          line: {{ width: 1.5, color: "#030706" }}
+        }},
+        hovertemplate: "<b>%{{label}}</b><br>Score: %{{value}}/100<extra></extra>"
+      }}], {{
+        ...baseLayout,
+        margin: {{ l: 10, r: 10, t: 54, b: 12 }},
+        title: {{ text: `Treemap de Alerta Semántica (${{juego}} — Top 24)`, font: {{ size: 14, color: "#ffffff" }} }}
+      }});
+    }}
+  }}
+
+  function renderizarWalkForwardDinamico(wfType) {{
+    const baseLayout = {{
+      template: "plotly_dark",
+      autosize: true,
+      height: 350,
+      paper_bgcolor: "rgba(0,0,0,0)",
+      plot_bgcolor: "rgba(4, 10, 8, 0.42)",
+      font: {{ family: "Inter, -apple-system, sans-serif", color: "#ffffff", size: 11 }},
+      title: {{ text: "Validación Walk-Forward: Modelo ML (Esmeralda) vs. Azar (Rubí)", font: {{ size: 14, color: "#ffffff" }} }},
+      xaxis: {{ gridcolor: "rgba(255,255,255,0.10)" }},
+      yaxis: {{ title: "Promedio Aciertos", gridcolor: "rgba(255,255,255,0.10)" }},
+      legend: {{ bgcolor: "rgba(4,10,8,0.72)", bordercolor: "rgba(255,255,255,0.25)", borderwidth: 1 }},
+      margin: {{ l: 46, r: 20, t: 58, b: 46 }}
+    }};
+
+    const xVals = wfData.map(d => d.m);
+    const yML = wfData.map(d => d.ml);
+    const yAz = wfData.map(d => d.az);
+
+    if (wfType === "grouped_bar") {{
+      Plotly.react("chart-wf", [
+        {{ type: "bar", name: "Modelo ML", x: xVals, y: yML, text: yML.map(v => v.toFixed(3)), textposition: "outside", marker: {{ color: "#10b981", line: {{ width: 1.2, color: "#ffffff" }} }} }},
+        {{ type: "bar", name: "Azar Teórico", x: xVals, y: yAz, text: yAz.map(v => v.toFixed(3)), textposition: "outside", marker: {{ color: "#e11d48", line: {{ width: 1.2, color: "#ffffff" }} }} }}
+      ], {{ ...baseLayout, barmode: "group" }});
+    }} else if (wfType === "line") {{
+      Plotly.react("chart-wf", [
+        {{ type: "scatter", mode: "lines+markers+text", name: "Modelo ML", x: xVals, y: yML, text: yML.map(v => v.toFixed(3)), textposition: "top center", line: {{ color: "#10b981", width: 3 }}, marker: {{ size: 10, color: "#ffffff", line: {{ width: 2, color: "#10b981" }} }} }},
+        {{ type: "scatter", mode: "lines+markers+text", name: "Azar Teórico", x: xVals, y: yAz, text: yAz.map(v => v.toFixed(3)), textposition: "bottom center", line: {{ color: "#e11d48", width: 3, dash: "dash" }}, marker: {{ size: 9, color: "#e11d48" }} }}
+      ], baseLayout);
+    }} else if (wfType === "area") {{
+      Plotly.react("chart-wf", [
+        {{ type: "scatter", mode: "lines+markers", fill: "tozeroy", name: "Modelo ML", x: xVals, y: yML, fillcolor: "rgba(16, 185, 129, 0.28)", line: {{ color: "#10b981", width: 3 }} }},
+        {{ type: "scatter", mode: "lines+markers", fill: "tozeroy", name: "Azar Teórico", x: xVals, y: yAz, fillcolor: "rgba(225, 29, 72, 0.25)", line: {{ color: "#e11d48", width: 2.5 }} }}
+      ], baseLayout);
+    }}
+  }}
+
   function actualizarTableroBI() {{
     const juego = document.getElementById("ctrl-juego").value;
+    const chartType = document.getElementById("ctrl-chart-type").value;
+    const wfType = document.getElementById("ctrl-wf-type").value;
     const segmento = document.getElementById("ctrl-segmento").value;
     const minScore = parseFloat(document.getElementById("ctrl-score").value);
-    const alpha = parseFloat(document.getElementById("ctrl-alpha").value);
 
     document.getElementById("lbl-score").textContent = minScore;
-    document.getElementById("lbl-alpha").textContent = alpha.toFixed(2);
-
-    document.querySelectorAll(".glass-panel").forEach(p => {{
-      p.style.background = `rgba(5, 14, 11, ${{alpha.toFixed(2)}})`;
-    }});
 
     document.querySelectorAll("#tabla-bitacora tbody tr[data-juego]").forEach(row => {{
       row.style.opacity = row.getAttribute("data-juego") === juego ? "1" : "0.42";
@@ -1100,6 +1313,10 @@ def generar_portal_html(engine: Engine, reporte: dict, df_hist: pd.DataFrame):
 
     document.getElementById("kpi-count").textContent = `${{filtrados.length}} / 43`;
     document.getElementById("kpi-seg-lbl").textContent = `${{juego}} • ${{segmento}}`;
+
+    const frias = filtrados.filter(d => d.Zona_BI === "Zona Neutra").length;
+    document.getElementById("kpi-cold-count").textContent = `${{frias}} balotas`;
+    document.getElementById("kpi-cold-sub").textContent = `Alerta Rubí (Baja prioridad) • Base: {len(df_hist):,}`;
 
     if (filtrados.length > 0) {{
       const topB = [...filtrados].sort((a, b) => b.Score_Compuesto - a.Score_Compuesto)[0];
@@ -1115,72 +1332,17 @@ def generar_portal_html(engine: Engine, reporte: dict, df_hist: pd.DataFrame):
       document.getElementById("kpi-top-score").textContent = "Sin balotas en este filtro";
     }}
 
-    const zonas = [
-      "Convergencia Alta",
-      "Caliente (Momentum)",
-      "Rezagada (Gap Alto)",
-      "Zona Neutra"
-    ];
-    const traces = zonas.map(z => {{
-      const sub = filtrados.filter(d => d.Zona_BI === z);
-      return {{
-        type: "scatter",
-        mode: "markers+text",
-        name: z,
-        x: sub.map(d => d.Rezago_Sorteos),
-        y: sub.map(d => d.Frec_30),
-        text: sub.map(d => d.Etiqueta),
-        textposition: "middle center",
-        textfont: {{ size: 10, color: "#ffffff", family: "monospace" }},
-        customdata: sub.map(d => [d.Juego, d.Score_Compuesto, d.Afinidad_Dia_Pct, d.Segmento]),
-        hovertemplate:
-          "<b>Balota %{{text}}</b> (%{{customdata[0]}})<br>" +
-          "Rezago: %{{x}} sorteos | Momentum: %{{y}}<br>" +
-          "Score: %{{customdata[1]}}/100 | Día: %{{customdata[2]}}%<extra></extra>",
-        marker: {{
-          size: sub.map(d => Math.max(14, d.Score_Compuesto * 0.42)),
-          color: colorMapZonas[z],
-          opacity: 0.88,
-          line: {{ width: 1.4, color: "rgba(255, 255, 255, 0.65)" }}
-        }}
-      }};
-    }});
-
-    Plotly.react("chart-quad", traces, {{
-      template: "plotly_dark",
-      autosize: true,
-      height: 350,
-      paper_bgcolor: "rgba(0,0,0,0)",
-      plot_bgcolor: "rgba(3, 8, 6, 0.40)",
-      font: {{ family: "Inter, -apple-system, sans-serif", color: "#ffffff", size: 11 }},
-      title: {{
-        text: `Matriz BI: Momentum vs. Rezago (${{juego}} — ${{diaObjetivo}})`,
-        font: {{ size: 14, color: "#34d399" }}
-      }},
-      xaxis: {{
-        title: "Rezago (Sorteos sin salir)",
-        gridcolor: "rgba(255, 255, 255, 0.10)"
-      }},
-      yaxis: {{
-        title: "Momentum (Últimos 30)",
-        gridcolor: "rgba(255, 255, 255, 0.10)"
-      }},
-      legend: {{
-        bgcolor: "rgba(3, 8, 6, 0.65)",
-        bordercolor: "rgba(16, 185, 129, 0.35)",
-        borderwidth: 1
-      }},
-      margin: {{ l: 46, r: 18, t: 54, b: 48 }}
-    }});
-
+    renderizarMatrizDinamica(juego, filtrados, chartType);
+    renderizarWalkForwardDinamico(wfType);
     ajustarCuadrosBI();
   }}
 
   function resetearFiltrosBI() {{
     document.getElementById("ctrl-juego").value = "Baloto";
+    document.getElementById("ctrl-chart-type").value = "bubble";
+    document.getElementById("ctrl-wf-type").value = "grouped_bar";
     document.getElementById("ctrl-segmento").value = "TODOS";
     document.getElementById("ctrl-score").value = 0;
-    document.getElementById("ctrl-alpha").value = 0.72;
     actualizarTableroBI();
   }}
 
