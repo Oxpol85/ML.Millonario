@@ -9,16 +9,15 @@
     html, body {
       margin: 0;
       padding: 0;
-      min-height: 100vh;
       line-height: 1.5;
       font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       color: #ffffff;
       background-color: #030706;
       background-image:
-        radial-gradient(circle at center, rgba(3, 8, 6, 0.42) 0%, rgba(2, 5, 4, 0.88) 78%),
-        url("./dollar.jpeg");
+        linear-gradient(180deg, rgba(3, 8, 6, 0.58), rgba(3, 8, 6, 0.72)),
+        url("dollar.jpeg");
       background-position: center center;
-      background-size: min(820px, 78vw) auto;
+      background-size: min(860px, 82vw) auto;
       background-repeat: no-repeat;
       background-attachment: fixed;
       overflow-x: hidden;
@@ -30,17 +29,15 @@
       padding: 20px;
     }
     .glass-panel {
-      background: rgba(5, 14, 11, 0.74);
-      backdrop-filter: blur(14px) saturate(135%);
-      -webkit-backdrop-filter: blur(14px) saturate(135%);
+      background: rgba(5, 14, 11, 0.72);
       border: 1.5px solid rgba(16, 185, 129, 0.55);
       border-top-color: rgba(255, 255, 255, 0.30);
       border-radius: 20px;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.78), inset 0 1px 1px rgba(255, 255, 255, 0.18);
-      padding: 18px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.65);
+      padding: 18px 18px 22px 18px;
       margin-bottom: 18px;
       min-width: 0;
-      overflow: hidden;
+      overflow: visible;
     }
     header {
       display: flex;
@@ -52,11 +49,9 @@
     h1 {
       margin: 0;
       font-size: 1.45rem;
-      background: linear-gradient(90deg, #ffffff, #10b981);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      color: #34d399;
     }
-    .sub { color: #cbd5e1; font-size: 0.88rem; margin-top: 4px; }
+    .sub { color: #e2e8f0; font-size: 0.88rem; margin-top: 4px; }
     .btn-group { display: flex; gap: 10px; flex-wrap: wrap; }
     button {
       background: linear-gradient(135deg, #10b981, #059669);
@@ -69,7 +64,7 @@
       font-size: 0.84rem;
     }
     button.sec {
-      background: rgba(5, 14, 11, 0.85);
+      background: rgba(5, 14, 11, 0.88);
       color: #ffffff;
       border: 1px solid rgba(16, 185, 129, 0.50);
     }
@@ -90,7 +85,7 @@
     }
     select, input[type="range"] {
       width: 100%;
-      background: rgba(3, 8, 6, 0.85);
+      background: rgba(3, 8, 6, 0.88);
       color: #ffffff;
       border: 1px solid rgba(16, 185, 129, 0.45);
       border-radius: 8px;
@@ -104,9 +99,7 @@
       margin-bottom: 18px;
     }
     .kpi-card {
-      background: rgba(5, 14, 11, 0.78);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+      background: rgba(5, 14, 11, 0.76);
       border: 1.5px solid rgba(16, 185, 129, 0.52);
       border-top-color: rgba(255, 255, 255, 0.28);
       border-radius: 18px;
@@ -127,7 +120,7 @@
     }
     .glass-panel h2 { margin-top: 0; font-size: 1.05rem; color: #34d399; }
     .conclusion-box {
-      background: rgba(16, 185, 129, 0.10);
+      background: rgba(16, 185, 129, 0.12);
       border-left: 3px solid #10b981;
       padding: 11px 14px;
       border-radius: 8px;
@@ -166,6 +159,7 @@
     .js-plotly-plot, .plot-container, .svg-container {
       width: 100% !important;
       max-width: 100% !important;
+      pointer-events: auto !important;
     }
   </style>
 </head>
@@ -209,8 +203,8 @@
              oninput="actualizarTableroBI()" />
     </div>
     <div class="ctrl-group">
-      <label for="ctrl-alpha">4. Opacidad Cristal: <span id="lbl-alpha">0.74</span></label>
-      <input type="range" id="ctrl-alpha" min="0.35" max="0.95" step="0.02" value="0.74"
+      <label for="ctrl-alpha">4. Opacidad Paneles: <span id="lbl-alpha">0.72</span></label>
+      <input type="range" id="ctrl-alpha" min="0.35" max="0.95" step="0.02" value="0.72"
              oninput="actualizarTableroBI()" />
     </div>
     <div class="ctrl-group">
@@ -326,7 +320,7 @@
         const st = getComputedStyle(box);
         const pad = parseFloat(st.paddingLeft) + parseFloat(st.paddingRight);
         const w = Math.max(240, Math.floor(box.getBoundingClientRect().width - pad - 4));
-        Plotly.relayout(el, { width: w, height: 330 });
+        Plotly.relayout(el, { width: w, height: 350, "margin.b": 48 });
       }
     });
   }
@@ -396,7 +390,7 @@
         marker: {
           size: sub.map(d => Math.max(14, d.Score_Compuesto * 0.42)),
           color: colorMapZonas[z],
-          opacity: 0.85,
+          opacity: 0.88,
           line: { width: 1.4, color: "rgba(255, 255, 255, 0.65)" }
         }
       };
@@ -405,9 +399,9 @@
     Plotly.react("chart-quad", traces, {
       template: "plotly_dark",
       autosize: true,
-      height: 330,
+      height: 350,
       paper_bgcolor: "rgba(0,0,0,0)",
-      plot_bgcolor: "rgba(3, 8, 6, 0.45)",
+      plot_bgcolor: "rgba(3, 8, 6, 0.40)",
       font: { family: "Inter, -apple-system, sans-serif", color: "#ffffff", size: 11 },
       title: {
         text: `Matriz BI: Momentum vs. Rezago (${juego} — ${diaObjetivo})`,
@@ -426,7 +420,7 @@
         bordercolor: "rgba(16, 185, 129, 0.35)",
         borderwidth: 1
       },
-      margin: { l: 44, r: 18, t: 54, b: 40 }
+      margin: { l: 46, r: 18, t: 54, b: 48 }
     });
 
     ajustarCuadrosBI();
@@ -436,7 +430,7 @@
     document.getElementById("ctrl-juego").value = "Baloto";
     document.getElementById("ctrl-segmento").value = "TODOS";
     document.getElementById("ctrl-score").value = 0;
-    document.getElementById("ctrl-alpha").value = 0.74;
+    document.getElementById("ctrl-alpha").value = 0.72;
     actualizarTableroBI();
   }
 
