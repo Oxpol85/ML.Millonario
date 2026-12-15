@@ -1,18 +1,11 @@
 ==========================================================================
- BOLETÍN EJECUTIVO Y JUGADA ÚNICA DEFINITIVA — SORTEO #2748 (MIÉRCOLES)
- Base auditada: Sorteo #2747 (2026-12-12)
+ AUDITORÍA MILIMÉTRICA Y JUGADA ÚNICA — SORTEO #2749 (MIÉRCOLES)
+ Base auditada: Sorteo #2748 (2026-12-14)
 ==========================================================================
-🏆 JUGADA ÚNICA UNIFICADA (BALOTO + REVANCHA): 08 - 14 - 23 - 37 - 42 | SB 03
-   Auditoría: Suma 124 [95-135] | Paridad 3P/2I | Anti-fechas >31: 2
---------------------------------------------------------------------------
-🧠 RED NEURONAL MLP (32,16) REGULARIZADA L2:
-   Baloto MLP  : Brier 0.111 | Top-10 WF: 1.375 | Top-5: [7, 21, 11, 27, 24]
-   Revancha MLP: Brier 0.111 | Top-10 WF: 1.375 | Top-5: [7, 21, 11, 27, 24]
---------------------------------------------------------------------------
-[BALOTO] CALIBRACIÓN ESTRUCTURAL ÓPTIMA (BLANCO)
-  En lenguaje claro: El modelo mantiene el margen de error controlado (0.1031) y evita combinaciones improbables filtrando la suma central [95–135] y números mayores a 31.
-  Referencia Juego : 02 - 14 - 25 - 35 - 42 | SB 10
-
-[REVANCHA] VENTAJA ESTADÍSTICA ACTIVA (ESMERALDA)
-  En lenguaje claro: En pruebas históricas fuera de muestra, el modelo acierta +0.104 balotas más por sorteo que elegir al azar, manteniendo un error muy bajo (0.1030).
-  Referencia Juego : 08 - 14 - 31 - 33 - 37 | SB 03
+🏆 JUGADA ÚNICA UNIFICADA: 07 - 21 - 24 - 32 - 38 | SB 01 (Suma 122, 3P/2I)
+  • Balota #1 [07] (20.0 pts): Red Neuronal Baloto (31.83% prob, +20 pts)
+  • Balota #2 [21] (17.0 pts): Red Neuronal Baloto (25.92% prob, +17 pts)
+  • Balota #3 [24] (23.0 pts): Red Neuronal Revancha (16.96% prob, +18 pts) + Red Neuronal Baloto (18.27% prob, +5 pts)
+  • Balota #4 [32] (24.0 pts): Red Neuronal Revancha (17.51% prob, +24 pts)
+  • Balota #5 [38] (23.0 pts): Red Neuronal Revancha (16.14% prob, +15 pts) + Red Neuronal Baloto (19.29% prob, +8 pts)
+  • Superbalota [01] (90.0 pts): SB Líder Ensamble Revancha (+50 pts) + SB Líder Ensamble Baloto (+40 pts)
