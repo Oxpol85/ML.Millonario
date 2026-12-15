@@ -1,4 +1,4 @@
-from reporte_ejecutivo import generar_ficha_html, generar_ficha_texto, generar_informe_excel_formal
+from reporte_ejecutivo import generar_ficha_html, generar_ficha_texto, generar_informe_ejecutivo_pdf
 import argparse
 from datetime import datetime
 import json
@@ -701,7 +701,8 @@ def construir_visuales_plotly_express(
             fig_trend, full_html=False, include_plotlyjs=False, div_id="chart-trend", config={"responsive": True}
         ),
     }
-    return frags, df_all
+    figs_obj = {"quad": fig_quad, "dist": fig_dist, "heat": fig_heat, "wf": fig_wf, "polar": fig_polar, "trend": fig_trend}
+    return frags, df_all, figs_obj
 
 
 def generar_portal_html(engine: Engine, reporte: dict, df_hist: pd.DataFrame):
@@ -735,7 +736,7 @@ def generar_portal_html(engine: Engine, reporte: dict, df_hist: pd.DataFrame):
     cls_baloto = clase_conclusion(reporte["juegos"]["Baloto"])
     cls_revancha = clase_conclusion(reporte["juegos"]["Revancha"])
 
-    frags, df_all = construir_visuales_plotly_express(reporte, df_hist, df_seg)
+    frags, df_all, figs_obj = construir_visuales_plotly_express(reporte, df_hist, df_seg)
 
     filas_glosario = "".join(
         f"<tr><td><strong>{c}</strong></td><td>{q}</td><td>{l}</td><td>{p}</td></tr>"
@@ -1021,7 +1022,7 @@ def generar_portal_html(engine: Engine, reporte: dict, df_hist: pd.DataFrame):
     <div class="btn-group">
       <button onclick="descargarCSV()">⬇️ Exportar MySQL (.CSV)</button>
       <button onclick="descargarJSON()">⬇️ Exportar Diagnóstico (.JSON)</button>
-      <a href="informe_formal_ml.xlsx" download style="text-decoration:none;"><button type="button" style="border-bottom-color:#ffd700;color:#ffd700;">📊 Informe Formal Imprimible (.XLSX)</button></a>
+      <a href="informe_ejecutivo_ml.pdf" target="_blank" download style="text-decoration:none;"><button type="button" style="border-bottom-color:#ffd700;color:#ffd700;">📄 Informe Ejecutivo PDF (Con Gráficas)</button></a>
     </div>
   </header>
 
@@ -1425,7 +1426,7 @@ def generar_portal_html(engine: Engine, reporte: dict, df_hist: pd.DataFrame):
     INDEX_HTML_PATH.write_text(html, encoding="utf-8")
     rep_txt = generar_ficha_texto(reporte)
     (DOCS_DIR / "reporte_trabajo.txt").write_text(rep_txt, encoding="utf-8")
-    generar_informe_excel_formal(reporte, df_seg, DOCS_DIR / "informe_formal_ml.xlsx")
+    generar_informe_ejecutivo_pdf(reporte, df_seg, DOCS_DIR / "informe_ejecutivo_ml.pdf", figs_obj)
     print("\n" + rep_txt)
 
 

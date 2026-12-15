@@ -1,14 +1,14 @@
 ==========================================================================
- INFORME EJECUTIVO Y JUGADA ÚNICA DEFINITIVA — SORTEO #2748 (LUNES)
+ BOLETÍN EJECUTIVO Y JUGADA ÚNICA DEFINITIVA — SORTEO #2748 (LUNES)
  Base auditada: Sorteo #2747 (2026-12-12)
 ==========================================================================
 🏆 JUGADA ÚNICA UNIFICADA (BALOTO + REVANCHA): 08 - 14 - 25 - 33 - 37 | SB 03
    Auditoría: Suma 117 [95-135] | Paridad 2P/3I | Anti-fechas >31: 2
 --------------------------------------------------------------------------
 [BALOTO] CALIBRACIÓN ESTRUCTURAL ÓPTIMA (BLANCO)
-  En lenguaje claro: El modelo mantiene el error bajo control (0.1031) y evita combinaciones improbables filtrando la suma central [95–135] y números mayores a 31.
+  En lenguaje claro: El modelo mantiene el margen de error controlado (0.1031) y evita combinaciones improbables filtrando la suma central [95–135] y números mayores a 31.
   Referencia Juego : 02 - 14 - 25 - 35 - 42 | SB 10
 
 [REVANCHA] VENTAJA ESTADÍSTICA ACTIVA (ESMERALDA)
-  En lenguaje claro: En pruebas históricas reales, el modelo acierta +0.104 balotas más por sorteo que elegir al azar, con margen de error muy bajo (0.1030).
+  En lenguaje claro: En pruebas históricas fuera de muestra, el modelo acierta +0.104 balotas más por sorteo que elegir al azar, manteniendo un error muy bajo (0.1030).
   Referencia Juego : 08 - 14 - 31 - 33 - 37 | SB 03
