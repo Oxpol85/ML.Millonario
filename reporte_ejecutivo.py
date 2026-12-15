@@ -16,6 +16,37 @@ from reportlab.platypus import (
     TableStyle,
 )
 
+# Paleta Corporativa Verde Billete USD (Lienzo Unificado)
+BG_USD_PAGE = "#051610"      # Fondo completo de la hoja (verde dólar profundo)
+BG_USD_CARD = "#09241b"      # Fondo tarjetas y bloques (sin cortes bruscos)
+BG_USD_HEADER = "#0d3528"    # Encabezados de tabla y secciones
+BORDER_ESMERALDA = "#00c853"
+TEXT_BLANCO = "#f3f4f6"
+TEXT_ESMERALDA = "#00f59b"
+TEXT_DORADO = "#ffd700"
+TEXT_RUBI = "#ff5277"
+
+
+def _pintar_lienzo_usd(canvas, doc):
+    """Pinta el fondo completo de cada página en verde billete USD con marco técnico."""
+    canvas.saveState()
+    ancho, alto = letter
+    canvas.setFillColor(colors.HexColor(BG_USD_PAGE))
+    canvas.rect(0, 0, ancho, alto, stroke=0, fill=1)
+
+    # Marco perimetral sutil tipo papel moneda de alta seguridad
+    margen = 0.32 * inch
+    canvas.setStrokeColor(colors.HexColor("#114b38"))
+    canvas.setLineWidth(1.0)
+    canvas.rect(margen, margen, ancho - 2 * margen, alto - 2 * margen, stroke=1, fill=0)
+
+    # Pie de página técnico discretamente integrado
+    canvas.setFont("Helvetica", 7.5)
+    canvas.setFillColor(colors.HexColor("#6ee7b7"))
+    canvas.drawString(0.55 * inch, 0.42 * inch, "ML.MILLONARIO — BOLETÍN TÉCNICO EJECUTIVO | ESTUDIO ESTADÍSTICO Y MACHINE LEARNING")
+    canvas.drawRightString(ancho - 0.55 * inch, 0.42 * inch, f"Página {doc.page}")
+    canvas.restoreState()
+
 
 def traducir_calibracion(brier: float, ventaja_top10: float) -> tuple[str, str]:
     if brier <= 0.11 and ventaja_top10 > 0.02:
@@ -190,20 +221,23 @@ def generar_ficha_texto(reporte: dict) -> str:
 
 
 def exportar_imagenes_figuras(figs: dict, carpeta_tmp: Path) -> dict[str, Path]:
-    """Exporta las figuras de Plotly a PNG estático de alta nitidez para el PDF."""
+    """Exporta las figuras de Plotly con exactamente el mismo fondo verde dólar del PDF."""
     carpeta_tmp.mkdir(parents=True, exist_ok=True)
     rutas: dict[str, Path] = {}
+    import plotly.graph_objects as go
+
     for clave, fig in figs.items():
         if fig is None:
             continue
         fig_pdf = fig.to_dict()
-        # Ajustar fondo oscuro sólido para impresión nítida de las gráficas
-        fig_pdf["layout"]["paper_bgcolor"] = "#06120e"
-        fig_pdf["layout"]["plot_bgcolor"] = "#0a1c16"
-        import plotly.graph_objects as go
+        # Fondo idéntico al lienzo PDF (BG_USD_PAGE) para integración visual sin bordes
+        fig_pdf["layout"]["paper_bgcolor"] = BG_USD_PAGE
+        fig_pdf["layout"]["plot_bgcolor"] = BG_USD_CARD
+        fig_pdf["layout"]["font"] = {"color": TEXT_BLANCO, "family": "Helvetica"}
+        fig_pdf["layout"]["margin"] = {"l": 45, "r": 25, "t": 42, "b": 40}
         f_obj = go.Figure(fig_pdf)
         out_png = carpeta_tmp / f"grafica_{clave}.png"
-        f_obj.write_image(str(out_png), width=760, height=340, scale=2)
+        f_obj.write_image(str(out_png), width=760, height=320, scale=2)
         rutas[clave] = out_png
     return rutas
 
@@ -214,7 +248,7 @@ def generar_informe_ejecutivo_pdf(
     ruta_pdf: Path,
     figs: dict | None = None,
 ) -> Path:
-    """Genera el Boletín Ejecutivo Formal en PDF con gráficas incrustadas y guía de ejes."""
+    """Genera el Boletín Ejecutivo Formal en PDF con lienzo unificado Verde Dólar USD."""
     ruta_pdf.parent.mkdir(parents=True, exist_ok=True)
     carpeta_imgs = ruta_pdf.parent / "_tmp_pdf_charts"
     rutas_png = exportar_imagenes_figuras(figs or {}, carpeta_imgs)
@@ -224,8 +258,8 @@ def generar_informe_ejecutivo_pdf(
         pagesize=letter,
         leftMargin=0.55 * inch,
         rightMargin=0.55 * inch,
-        topMargin=0.55 * inch,
-        bottomMargin=0.55 * inch,
+        topMargin=0.52 * inch,
+        bottomMargin=0.58 * inch,
     )
 
     styles = getSampleStyleSheet()
@@ -233,26 +267,36 @@ def generar_informe_ejecutivo_pdf(
         "TituloExec",
         parent=styles["Heading1"],
         fontName="Helvetica-Bold",
-        fontSize=15,
-        textColor=colors.HexColor("#00f59b"),
-        spaceAfter=4,
+        fontSize=14.5,
+        textColor=colors.HexColor(TEXT_ESMERALDA),
+        spaceAfter=3,
+    )
+    st_titulo_oro = ParagraphStyle(
+        "TituloOro",
+        parent=styles["Heading1"],
+        fontName="Helvetica-Bold",
+        fontSize=14,
+        textColor=colors.HexColor(TEXT_DORADO),
+        spaceAfter=3,
     )
     st_sub = ParagraphStyle(
         "SubExec",
         parent=styles["Normal"],
         fontName="Helvetica",
-        fontSize=9.5,
-        textColor=colors.HexColor("#e5e7eb"),
-        spaceAfter=8,
+        fontSize=9.2,
+        textColor=colors.HexColor("#d1fae5"),
+        spaceAfter=4,
     )
     st_h2 = ParagraphStyle(
         "H2Exec",
         parent=styles["Heading2"],
         fontName="Helvetica-Bold",
-        fontSize=11.5,
-        textColor=colors.HexColor("#064e3b"),
-        backColor=colors.HexColor("#d1fae5"),
-        borderPadding=(5, 6, 5, 6),
+        fontSize=11,
+        textColor=colors.HexColor(TEXT_ESMERALDA),
+        backColor=colors.HexColor(BG_USD_HEADER),
+        borderColor=colors.HexColor("#14532d"),
+        borderWidth=0.8,
+        borderPadding=(5, 7, 5, 7),
         spaceBefore=10,
         spaceAfter=6,
     )
@@ -260,19 +304,21 @@ def generar_informe_ejecutivo_pdf(
         "BodyExec",
         parent=styles["Normal"],
         fontName="Helvetica",
-        fontSize=9.3,
-        leading=13,
-        textColor=colors.HexColor("#111827"),
+        fontSize=9.2,
+        leading=13.2,
+        textColor=colors.HexColor(TEXT_BLANCO),
         spaceAfter=5,
     )
     st_eje = ParagraphStyle(
         "EjeExec",
         parent=styles["Normal"],
         fontName="Helvetica",
-        fontSize=8.8,
-        leading=12,
-        textColor=colors.HexColor("#1f2937"),
-        backColor=colors.HexColor("#f8fafc"),
+        fontSize=8.7,
+        leading=12.4,
+        textColor=colors.HexColor("#e5e7eb"),
+        backColor=colors.HexColor(BG_USD_CARD),
+        borderColor=colors.HexColor("#134e4a"),
+        borderWidth=0.6,
         borderPadding=(6, 8, 6, 8),
         spaceAfter=8,
     )
@@ -285,63 +331,78 @@ def generar_informe_ejecutivo_pdf(
 
     story = []
 
-    # Encabezado Editorial tipo Encuesta Masiva / Boletín Oficial
+    # Encabezado Editorial Integrado al Lienzo Verde Dólar
     banner = Table(
         [
             [Paragraph(f"BOLETÍN TÉCNICO EJECUTIVO — ML.MILLONARIO | SORTEO #{sorteo_obj} ({dia_obj.upper()})", st_titulo)],
-            [Paragraph(f"Estudio Estadístico y Aprendizaje Automático sobre 1,077 Sorteos Históricos | Corte Base: #{sorteo_base} ({reporte['fecha_ultimo_sorteo']})", st_sub)],
+            [Paragraph(f"Estudio Estadístico y Machine Learning sobre 1,077 Sorteos Reales | Corte Auditado: #{sorteo_base} ({reporte['fecha_ultimo_sorteo']})", st_sub)],
         ],
         colWidths=[7.3 * inch],
     )
     banner.setStyle(
         TableStyle([
-            ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#041e16")),
-            ("BOX", (0, 0), (-1, -1), 1.5, colors.HexColor("#00c853")),
+            ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor(BG_USD_CARD)),
+            ("BOX", (0, 0), (-1, -1), 1.4, colors.HexColor(BORDER_ESMERALDA)),
             ("TOPPADDING", (0, 0), (-1, -1), 8),
             ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
             ("LEFTPADDING", (0, 0), (-1, -1), 12),
         ])
     )
     story.append(banner)
-    story.append(Spacer(1, 8))
+    story.append(Spacer(1, 6))
 
-    # BLOQUE I: FICHA TÉCNICA EN LENGUAJE TRADICIONAL
+    # BLOQUE I: FICHA TÉCNICA METODOLÓGICA EN LENGUAJE TRADICIONAL
     story.append(Paragraph("I. FICHA TÉCNICA METODOLÓGICA (TRADUCCIÓN PARA TOMA DE DECISIONES)", st_h2))
     story.append(
         Paragraph(
-            "Este informe resume el comportamiento matemático real de las balotas (01 al 43) y Superbalotas (01 al 16). "
-            "Para interpretar los resultados sin necesidad de formación estadística avanzada, tenga en cuenta las cuatro reglas de validación que gobiernan todo el estudio:",
+            "Este informe traduce el comportamiento matemático de las balotas (01 al 43) y Superbalotas (01 al 16) a un lenguaje claro y operativo. "
+            "Para interpretar cada gráfico y validar los números sugeridos, aplique las siguientes cuatro reglas de control:",
             st_body,
         )
     )
 
     tabla_ficha = Table(
         [
-            ["Indicador / Marcación", "Significado en Lenguaje Tradicional", "Criterio de Validación"],
-            ["Verde Esmeralda\n(Convergencia Alta)", "Números que reúnen alta frecuencia reciente y turno estadístico favorable.", "Priorizar como base del tiquete (Score > 58 pts)."],
-            ["Dorado Brillante\n(Momentum / Rezago)", "Números en racha caliente (últimos 30 sorteos) o muy atrasados (+25 sorteos).", "Usar 1 o 2 balotas doradas como refuerzo."],
-            ["Rojo Rubí\n(Zona Fría / Descarte)", "Números sin tracción estadística actual ni ventaja frente al azar.", "Descartar de la combinación principal."],
-            ["Regla de Suma\n[95 – 135] y >31", "El 68% de los premios mayores suma entre 95 y 135. Incluir números >31 evita compartir acumulado con jugadores de fechas.", "Suma obligatoria entre 95 y 135 + mínimo 2 números >31."],
+            [
+                Paragraph("<b>Marcación / Regla</b>", st_body),
+                Paragraph("<b>Significado en Lenguaje Tradicional</b>", st_body),
+                Paragraph("<b>Criterio de Validación</b>", st_body),
+            ],
+            [
+                Paragraph(f"<font color='{TEXT_ESMERALDA}'><b>Verde Esmeralda</b></font><br/>(Convergencia Alta)", st_body),
+                Paragraph("Números con alta probabilidad matemática: combinan buena frecuencia reciente y turno estadístico favorable.", st_body),
+                Paragraph("Priorizar como base del tiquete (Score &gt; 58 pts).", st_body),
+            ],
+            [
+                Paragraph(f"<font color='{TEXT_DORADO}'><b>Dorado Brillante</b></font><br/>(Momentum / Rezago)", st_body),
+                Paragraph("Números en racha caliente (últimos 30 sorteos) o muy atrasados (+25 sorteos sin caer).", st_body),
+                Paragraph("Usar 1 o 2 balotas doradas como refuerzo.", st_body),
+            ],
+            [
+                Paragraph(f"<font color='{TEXT_RUBI}'><b>Rojo Rubí</b></font><br/>(Zona Fría / Descarte)", st_body),
+                Paragraph("Números sin tracción estadística actual ni ventaja frente al azar.", st_body),
+                Paragraph("Descartar de la jugada principal.", st_body),
+            ],
+            [
+                Paragraph(f"<font color='{TEXT_BLANCO}'><b>Suma [95 – 135]</b></font><br/>y Filtro &gt;31", st_body),
+                Paragraph("El 68% de los premios mayores suma entre 95 y 135. Incluir números del 32 al 43 evita compartir premio con jugadores de fechas.", st_body),
+                Paragraph("Suma entre 95 y 135 + mínimo 2 números &gt;31.", st_body),
+            ],
         ],
-        colWidths=[1.65 * inch, 3.45 * inch, 2.2 * inch],
+        colWidths=[1.65 * inch, 3.55 * inch, 2.1 * inch],
     )
     tabla_ficha.setStyle(
         TableStyle([
-            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#064e3b")),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-            ("FONTSIZE", (0, 0), (-1, -1), 8.5),
-            ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#9ca3af")),
-            ("BACKGROUND", (0, 1), (0, 1), colors.HexColor("#d1fae5")),
-            ("BACKGROUND", (0, 2), (0, 2), colors.HexColor("#fef3c7")),
-            ("BACKGROUND", (0, 3), (0, 3), colors.HexColor("#ffe4e6")),
+            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor(BG_USD_HEADER)),
+            ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor(BG_USD_CARD)),
+            ("GRID", (0, 0), (-1, -1), 0.6, colors.HexColor("#14532d")),
             ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-            ("PADDING", (0, 0), (-1, -1), 5),
+            ("PADDING", (0, 0), (-1, -1), 6),
         ])
     )
     story.append(tabla_ficha)
 
-    # BLOQUE II: LECTURA DE GRÁFICAS Y EXPLICACIÓN DE EJES X e Y
+    # BLOQUE II: LECTURA DE GRÁFICAS INTEGRADA AL LIENZO VERDE DÓLAR
     story.append(Paragraph("II. GUÍA DE INTERPRETACIÓN VISUAL: QUÉ MIDE CADA GRÁFICA Y SUS EJES X e Y", st_h2))
 
     guia_graficas = [
@@ -359,7 +420,7 @@ def generar_informe_ejecutivo_pdf(
             "Verificar que la suma total de los 5 números elegidos caiga en la zona donde ocurren casi 7 de cada 10 sorteos ganadores.",
             "Eje X (Horizontal): Suma total de las 5 balotas ganadoras de un sorteo (desde 30 hasta 195).",
             "Eje Y (Vertical): Frecuencia o cantidad de sorteos históricos que alcanzaron esa suma exacta.",
-            "Cualquier combinación cuya suma caiga dentro de la franja verde [95–135] (como nuestra jugada de suma 122) supera el filtro de densidad.",
+            "Cualquier combinación cuya suma caiga dentro de la franja central [95–135] (como nuestra jugada de suma 122) supera el filtro de densidad.",
         ),
         (
             "heat",
@@ -388,15 +449,15 @@ def generar_informe_ejecutivo_pdf(
     ]
 
     for clave_g, titulo_g, obj_g, eje_x, eje_y, lectura_g in guia_graficas:
-        story.append(Paragraph(f"<b>{titulo_g}</b> — <i>Objetivo:</i> {obj_g}", st_body))
+        story.append(Paragraph(f"<font color='{TEXT_DORADO}'><b>{titulo_g}</b></font> — <i>Objetivo:</i> {obj_g}", st_body))
         if clave_g in rutas_png and rutas_png[clave_g].exists():
-            img = Image(str(rutas_png[clave_g]), width=6.9 * inch, height=3.05 * inch)
+            img = Image(str(rutas_png[clave_g]), width=7.1 * inch, height=2.95 * inch)
             story.append(img)
         story.append(
             Paragraph(
-                f"• <b>{eje_x}</b><br/>"
-                f"• <b>{eje_y}</b><br/>"
-                f"• <b>Cómo llegar al número de demostración:</b> {lectura_g}",
+                f"• <font color='{TEXT_ESMERALDA}'><b>{eje_x}</b></font><br/>"
+                f"• <font color='{TEXT_ESMERALDA}'><b>{eje_y}</b></font><br/>"
+                f"• <font color='{TEXT_DORADO}'><b>Lectura final al número de demostración:</b></font> {lectura_g}",
                 st_eje,
             )
         )
@@ -411,9 +472,9 @@ def generar_informe_ejecutivo_pdf(
         nums_a = " - ".join(f"{n:02d}" for n in info["nums"])
         story.append(
             Paragraph(
-                f"<b>{juego.upper()} — {estado}:</b> {exp} "
+                f"<font color='{TEXT_ESMERALDA}'><b>{juego.upper()} — {estado}:</b></font> {exp} "
                 f"Núcleo líder: <b>{info['top_ml']}</b> | Racha 30: <b>{info['racha']}</b> | "
-                f"Referencia individual: <b>{nums_a} + SB {info['sb']:02d}</b>.",
+                f"Referencia individual: <font color='{TEXT_DORADO}'><b>{nums_a} + SB {info['sb']:02d}</b></font>.",
                 st_body,
             )
         )
@@ -431,7 +492,7 @@ def generar_informe_ejecutivo_pdf(
     caja_final = Table(
         [
             [Paragraph(f"DICTAMEN DEFINITIVO PARA SELLAR HOY — SORTEO #{sorteo_obj} ({dia_obj.upper()})", st_titulo)],
-            [Paragraph(f"COMBINACIÓN ÚNICA UNIFICADA:   {nums_u}   |   SUPERBALOTA: {unica['sb']:02d}", st_titulo)],
+            [Paragraph(f"COMBINACIÓN ÚNICA UNIFICADA:   {nums_u}   |   SUPERBALOTA: {unica['sb']:02d}", st_titulo_oro)],
             [
                 Paragraph(
                     f"Justificación Métrica: Suma = {unica['suma']} (Centro óptimo [95–135]) • Equilibrio = {unica['paridad']} • "
@@ -444,10 +505,10 @@ def generar_informe_ejecutivo_pdf(
     )
     caja_final.setStyle(
         TableStyle([
-            ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#064e3b")),
-            ("BOX", (0, 0), (-1, -1), 2.0, colors.HexColor("#ffd700")),
-            ("TOPPADDING", (0, 0), (-1, -1), 8),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
+            ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor(BG_USD_HEADER)),
+            ("BOX", (0, 0), (-1, -1), 1.8, colors.HexColor(TEXT_DORADO)),
+            ("TOPPADDING", (0, 0), (-1, -1), 9),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 9),
             ("LEFTPADDING", (0, 0), (-1, -1), 12),
         ])
     )
@@ -455,14 +516,13 @@ def generar_informe_ejecutivo_pdf(
     story.append(Spacer(1, 8))
     story.append(
         Paragraph(
-            "<b>Criterio de Decisión para el Usuario Final:</b> Ejecute esta opción única si busca maximizar la intersección matemática entre Baloto y Revancha bajo riesgo controlado. "
+            f"<font color='{TEXT_DORADO}'><b>Criterio de Decisión para el Usuario Final:</b></font> Ejecute esta opción única si busca maximizar la intersección matemática entre Baloto y Revancha bajo riesgo controlado. "
             "Busque una alternativa únicamente si desea cubrir mayor dispersión en rezagos extremos (Estrategia C) o si en futuros sorteos el Brier Score supera 0.130.",
             st_body,
         )
     )
 
-    doc.build(story)
-    # Limpiar imágenes temporales PNG tras incrustarlas en el PDF
+    doc.build(story, onFirstPage=_pintar_lienzo_usd, onLaterPages=_pintar_lienzo_usd)
     for img_p in rutas_png.values():
         if img_p.exists():
             img_p.unlink()
