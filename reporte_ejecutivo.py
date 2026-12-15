@@ -6,6 +6,35 @@ from reportlab.lib import colors
 from reportlab.lib.pagesizes import letter
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import inch
+from reportlab.pdfbase import pdfmetrics
+from reportlab.pdfbase.ttfonts import TTFont
+
+FONT_REG = "Times-Roman"
+FONT_BOLD = "Times-Bold"
+FONT_ITALIC = "Times-Italic"
+FONT_BI = "Times-BoldItalic"
+
+_georgia_dir = Path("/System/Library/Fonts/Supplemental")
+if (_georgia_dir / "Georgia.ttf").exists():
+    try:
+        pdfmetrics.registerFont(TTFont("GeorgiaExec", str(_georgia_dir / "Georgia.ttf")))
+        pdfmetrics.registerFont(TTFont("GeorgiaExec-Bold", str(_georgia_dir / "Georgia Bold.ttf")))
+        pdfmetrics.registerFont(TTFont("GeorgiaExec-Italic", str(_georgia_dir / "Georgia Italic.ttf")))
+        pdfmetrics.registerFont(TTFont("GeorgiaExec-BI", str(_georgia_dir / "Georgia Bold Italic.ttf")))
+        pdfmetrics.registerFontFamily(
+            "GeorgiaExec",
+            normal="GeorgiaExec",
+            bold="GeorgiaExec-Bold",
+            italic="GeorgiaExec-Italic",
+            boldItalic="GeorgiaExec-BI",
+        )
+        FONT_REG = "GeorgiaExec"
+        FONT_BOLD = "GeorgiaExec-Bold"
+        FONT_ITALIC = "GeorgiaExec-Italic"
+        FONT_BI = "GeorgiaExec-BI"
+    except Exception:
+        pass
+
 from reportlab.platypus import (
     Image,
     PageBreak,
@@ -21,9 +50,9 @@ BG_USD_PAGE = "#051610"      # Fondo completo de la hoja (verde dólar profundo)
 BG_USD_CARD = "#09241b"      # Fondo tarjetas y bloques (sin cortes bruscos)
 BG_USD_HEADER = "#0d3528"    # Encabezados de tabla y secciones
 BORDER_ESMERALDA = "#00c853"
-TEXT_BLANCO = "#f3f4f6"
+TEXT_BLANCO = "#f1f5f9"
 TEXT_ESMERALDA = "#00f59b"
-TEXT_DORADO = "#ffd700"
+TEXT_DORADO = "#fde047"
 TEXT_RUBI = "#ff5277"
 
 
@@ -41,7 +70,7 @@ def _pintar_lienzo_usd(canvas, doc):
     canvas.rect(margen, margen, ancho - 2 * margen, alto - 2 * margen, stroke=1, fill=0)
 
     # Pie de página técnico discretamente integrado
-    canvas.setFont("Helvetica", 7.5)
+    canvas.setFont(FONT_REG, 7.5)
     canvas.setFillColor(colors.HexColor("#6ee7b7"))
     canvas.drawString(0.55 * inch, 0.42 * inch, "ML.MILLONARIO — BOLETÍN TÉCNICO EJECUTIVO | ESTUDIO ESTADÍSTICO Y MACHINE LEARNING")
     canvas.drawRightString(ancho - 0.55 * inch, 0.42 * inch, f"Página {doc.page}")
@@ -233,7 +262,7 @@ def exportar_imagenes_figuras(figs: dict, carpeta_tmp: Path) -> dict[str, Path]:
         # Fondo idéntico al lienzo PDF (BG_USD_PAGE) para integración visual sin bordes
         fig_pdf["layout"]["paper_bgcolor"] = BG_USD_PAGE
         fig_pdf["layout"]["plot_bgcolor"] = BG_USD_CARD
-        fig_pdf["layout"]["font"] = {"color": TEXT_BLANCO, "family": "Helvetica"}
+        fig_pdf["layout"]["font"] = {"color": TEXT_BLANCO, "family": FONT_REG}
         fig_pdf["layout"]["margin"] = {"l": 45, "r": 25, "t": 42, "b": 40}
         f_obj = go.Figure(fig_pdf)
         out_png = carpeta_tmp / f"grafica_{clave}.png"
@@ -266,15 +295,15 @@ def generar_informe_ejecutivo_pdf(
     st_titulo = ParagraphStyle(
         "TituloExec",
         parent=styles["Heading1"],
-        fontName="Helvetica-Bold",
-        fontSize=14.5,
+        fontName=FONT_ITALIC,
+        fontSize=15,
         textColor=colors.HexColor(TEXT_ESMERALDA),
         spaceAfter=3,
     )
     st_titulo_oro = ParagraphStyle(
         "TituloOro",
         parent=styles["Heading1"],
-        fontName="Helvetica-Bold",
+        fontName=FONT_ITALIC,
         fontSize=14,
         textColor=colors.HexColor(TEXT_DORADO),
         spaceAfter=3,
@@ -282,7 +311,7 @@ def generar_informe_ejecutivo_pdf(
     st_sub = ParagraphStyle(
         "SubExec",
         parent=styles["Normal"],
-        fontName="Helvetica",
+        fontName=FONT_REG,
         fontSize=9.2,
         textColor=colors.HexColor("#d1fae5"),
         spaceAfter=4,
@@ -290,7 +319,7 @@ def generar_informe_ejecutivo_pdf(
     st_h2 = ParagraphStyle(
         "H2Exec",
         parent=styles["Heading2"],
-        fontName="Helvetica-Bold",
+        fontName=FONT_ITALIC,
         fontSize=11,
         textColor=colors.HexColor(TEXT_ESMERALDA),
         backColor=colors.HexColor(BG_USD_HEADER),
@@ -303,18 +332,18 @@ def generar_informe_ejecutivo_pdf(
     st_body = ParagraphStyle(
         "BodyExec",
         parent=styles["Normal"],
-        fontName="Helvetica",
-        fontSize=9.2,
-        leading=13.2,
+        fontName=FONT_REG,
+        fontSize=9.6,
+        leading=14.5,
         textColor=colors.HexColor(TEXT_BLANCO),
         spaceAfter=5,
     )
     st_eje = ParagraphStyle(
         "EjeExec",
         parent=styles["Normal"],
-        fontName="Helvetica",
-        fontSize=8.7,
-        leading=12.4,
+        fontName=FONT_ITALIC,
+        fontSize=9.1,
+        leading=13.6,
         textColor=colors.HexColor("#e5e7eb"),
         backColor=colors.HexColor(BG_USD_CARD),
         borderColor=colors.HexColor("#134e4a"),
