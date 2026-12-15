@@ -1,61 +1,33 @@
-#!/usr/bin/env bash
+#!/usr/bin/env zsh
 set -euo pipefail
 
-# ============================================================
-# CONFIGURACIÓN Y ANCLAJE AL MÓDULO
-# ============================================================
-PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-AUTO_PUSH="${1:-}"
+# Ir siempre a la raíz del repositorio ML.Millonario
+cd "$(dirname "$0")"
 
-cd "$PROJECT_DIR"
+echo "======================================================================"
+echo "🚀 INICIANDO PIPELINE COMPLETO — ML.MILLONARIO ($(date '+%Y-%m-%d %H:%M:%S'))"
+echo "======================================================================"
 
-echo ""
-echo "============================================================"
-echo "🎯 PIPELINE COMPLETO: ACTUALIZACIÓN + ML + GIT PUSH"
-echo "============================================================"
+echo "\n[1/4] 📥 Descargando y sincronizando últimos sorteos oficiales..."
+uv run python descarga_historial_baloto.py
 
-# 1. Verificar uv y sincronizar entorno
-if ! command -v uv >/dev/null 2>&1; then
-    echo "❌ 'uv' no está instalado. Instálalo con: curl -LsSf https://astral.sh/uv/install.sh | sh"
-    exit 1
-fi
+echo "\n[2/4] 🧠 Ejecutando ensamble Machine Learning y validación Walk-Forward..."
+uv run python analizar_ml.py
 
-echo ""
-echo "🐍 [1/3] Sincronizando entorno virtual con uv..."
-uv sync --project "$PROJECT_DIR" >/dev/null
+echo "\n[3/4] 📊 Generando Dashboard Web, Reporte TXT y Boletín Editorial PDF..."
+uv run python portfolio_ds.py
 
-# 2. Actualizar histórico incremental (2017 -> hoy)
-echo ""
-echo "📥 [2/3] Actualizando histórico de Baloto y Revancha..."
-uv run --project "$PROJECT_DIR" python "$PROJECT_DIR/descarga_historial_baloto.py"
+echo "\n[4/4] 🌐 Publicando actualización en GitHub Pages..."
+git add descarga_historial_baloto.py analizar_ml.py portfolio_ds.py reporte_ejecutivo.py run.sh pyproject.toml uv.lock docs/
 
-# 3. Ejecutar modelo de Machine Learning para el próximo sorteo
-echo ""
-echo "🤖 [3/3] Ejecutando modelo ML para el próximo sorteo..."
-uv run --project "$PROJECT_DIR" python "$PROJECT_DIR/analizar_ml.py"
-
-# 4. Verificar cambios y subir a GitHub
-echo ""
-echo "------------------------------------------------------------"
-if [[ -z "$(git status --porcelain -- "$PROJECT_DIR")" ]]; then
-    echo "ℹ️  No hubo sorteos nuevos ni cambios pendientes por subir."
-    exit 0
-fi
-
-if [[ "$AUTO_PUSH" == "--auto" ]]; then
-    FECHA_HOY="$(date +%Y-%m-%d)"
-    echo "⚡ Modo automático (--auto): exportando dependencias y subiendo..."
-    uv export --project "$PROJECT_DIR" --no-hashes --format requirements-txt \
-        -o "$PROJECT_DIR/requirements.txt" >/dev/null
-    git add "$PROJECT_DIR"
-    git commit -m "chore(data): actualizar historico Baloto ($FECHA_HOY)"
-    git push origin "$(git branch --show-current)"
-    echo "✨ ¡Actualización y push automático completados!"
+if git diff --cached --quiet; then
+  echo "ℹ️  Sin cambios nuevos que subir a GitHub."
 else
-    if [[ -x "$PROJECT_DIR/push.sh" ]]; then
-        exec "$PROJECT_DIR/push.sh"
-    else
-        echo "❌ No se encontró push.sh con permisos de ejecución en $PROJECT_DIR."
-        exit 1
-    fi
+  FECHA_COMMIT=$(date '+%Y-%m-%d %H:%M')
+  git commit -m "chore(pipeline): actualizacion automatica sorteos, ML y boletin PDF (${FECHA_COMMIT})"
+  git push origin main
+  echo "✅ Despliegue completado en https://oxpol85.github.io/ML.Millonario/"
 fi
+
+echo "\n📄 Abriendo Boletín Ejecutivo PDF actualizado..."
+open docs/informe_ejecutivo_ml.pdf
