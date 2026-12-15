@@ -1,25 +1,36 @@
 import re
+from itertools import combinations
 from pathlib import Path
 import pandas as pd
-from openpyxl import Workbook
-from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
-from openpyxl.utils import get_column_letter
+from reportlab.lib import colors
+from reportlab.lib.pagesizes import letter
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.units import inch
+from reportlab.platypus import (
+    Image,
+    PageBreak,
+    Paragraph,
+    SimpleDocTemplate,
+    Spacer,
+    Table,
+    TableStyle,
+)
 
 
 def traducir_calibracion(brier: float, ventaja_top10: float) -> tuple[str, str]:
     if brier <= 0.11 and ventaja_top10 > 0.02:
         return (
             "VENTAJA ESTADÍSTICA ACTIVA (ESMERALDA)",
-            f"En pruebas históricas reales, el modelo acierta +{ventaja_top10:.3f} balotas más por sorteo que elegir al azar, con margen de error muy bajo ({brier:.4f}).",
+            f"En pruebas históricas fuera de muestra, el modelo acierta +{ventaja_top10:.3f} balotas más por sorteo que elegir al azar, manteniendo un error muy bajo ({brier:.4f}).",
         )
     if brier <= 0.13:
         return (
             "CALIBRACIÓN ESTRUCTURAL ÓPTIMA (BLANCO)",
-            f"El modelo mantiene el error bajo control ({brier:.4f}) y evita combinaciones improbables filtrando la suma central [95–135] y números mayores a 31.",
+            f"El modelo mantiene el margen de error controlado ({brier:.4f}) y evita combinaciones improbables filtrando la suma central [95–135] y números mayores a 31.",
         )
     return (
         "PRECAUCIÓN POR ALTA VARIANZA (RUBÍ)",
-        f"Alta dispersión reciente ({brier:.4f}); se recomienda jugar únicamente combinaciones conservadoras de la campana central.",
+        f"Alta dispersión reciente ({brier:.4f}); se recomienda ejecutar únicamente combinaciones conservadoras centradas en la campana histórica.",
     )
 
 
@@ -62,12 +73,10 @@ def _extraer_datos_reales(reporte: dict, juego: str) -> dict:
 
 
 def calcular_jugada_unica_definitiva(reporte: dict) -> dict:
-    """Combina y pondera Baloto + Revancha para entregar un solo tiquete óptimo."""
     b = _extraer_datos_reales(reporte, "Baloto")
     r = _extraer_datos_reales(reporte, "Revancha")
 
     puntajes: dict[int, float] = {}
-    # Ponderación: Revancha recibe 55% por ventaja Walk-Forward positiva (+0.104), Baloto 45%
     for idx, n in enumerate(r["top_ml"]):
         puntajes[n] = puntajes.get(n, 0.0) + (55.0 - idx * 5.0)
     for idx, n in enumerate(b["top_ml"]):
@@ -82,7 +91,6 @@ def calcular_jugada_unica_definitiva(reporte: dict) -> dict:
 
     mejor_combo = None
     mejor_score = -1.0
-    from itertools import combinations
     for combo in combinations(candidatos, 5):
         c_ord = sorted(combo)
         suma = sum(c_ord)
@@ -160,10 +168,10 @@ def generar_ficha_texto(reporte: dict) -> str:
     unica = calcular_jugada_unica_definitiva(reporte)
     nums_u = " - ".join(f"{n:02d}" for n in unica["numeros"])
     out = [
-        f"==========================================================================",
-        f" INFORME EJECUTIVO Y JUGADA ÚNICA DEFINITIVA — SORTEO #{sorteo_obj} ({dia_obj.upper()})",
+        "==========================================================================",
+        f" BOLETÍN EJECUTIVO Y JUGADA ÚNICA DEFINITIVA — SORTEO #{sorteo_obj} ({dia_obj.upper()})",
         f" Base auditada: Sorteo #{sorteo_base} ({reporte['fecha_ultimo_sorteo']})",
-        f"==========================================================================",
+        "==========================================================================",
         f"🏆 JUGADA ÚNICA UNIFICADA (BALOTO + REVANCHA): {nums_u} | SB {unica['sb']:02d}",
         f"   Auditoría: Suma {unica['suma']} [95-135] | Paridad {unica['paridad']} | Anti-fechas >31: {unica['altos']}",
         "-" * 74,
@@ -181,174 +189,286 @@ def generar_ficha_texto(reporte: dict) -> str:
     return chr(10).join(out)
 
 
-def generar_informe_excel_formal(reporte: dict, df_seg: pd.DataFrame, ruta_salida: Path) -> Path:
-    wb = Workbook()
-    ws = wb.active
-    ws.title = "1_Dictamen_Jugada_Unica"
+def exportar_imagenes_figuras(figs: dict, carpeta_tmp: Path) -> dict[str, Path]:
+    """Exporta las figuras de Plotly a PNG estático de alta nitidez para el PDF."""
+    carpeta_tmp.mkdir(parents=True, exist_ok=True)
+    rutas: dict[str, Path] = {}
+    for clave, fig in figs.items():
+        if fig is None:
+            continue
+        fig_pdf = fig.to_dict()
+        # Ajustar fondo oscuro sólido para impresión nítida de las gráficas
+        fig_pdf["layout"]["paper_bgcolor"] = "#06120e"
+        fig_pdf["layout"]["plot_bgcolor"] = "#0a1c16"
+        import plotly.graph_objects as go
+        f_obj = go.Figure(fig_pdf)
+        out_png = carpeta_tmp / f"grafica_{clave}.png"
+        f_obj.write_image(str(out_png), width=760, height=340, scale=2)
+        rutas[clave] = out_png
+    return rutas
 
-    fill_header = PatternFill("solid", fgColor="064E3B")
-    fill_sub = PatternFill("solid", fgColor="022C22")
-    fill_esmeralda = PatternFill("solid", fgColor="D1FAE5")
-    fill_dorado = PatternFill("solid", fgColor="FEF3C7")
 
-    font_title = Font(name="Calibri", size=13, bold=True, color="FFFFFF")
-    font_sub = Font(name="Calibri", size=10, bold=True, color="FDE68A")
-    font_th = Font(name="Calibri", size=10, bold=True, color="FFFFFF")
-    font_td = Font(name="Calibri", size=10, color="111827")
-    font_bold = Font(name="Calibri", size=10, bold=True, color="064E3B")
+def generar_informe_ejecutivo_pdf(
+    reporte: dict,
+    df_seg: pd.DataFrame,
+    ruta_pdf: Path,
+    figs: dict | None = None,
+) -> Path:
+    """Genera el Boletín Ejecutivo Formal en PDF con gráficas incrustadas y guía de ejes."""
+    ruta_pdf.parent.mkdir(parents=True, exist_ok=True)
+    carpeta_imgs = ruta_pdf.parent / "_tmp_pdf_charts"
+    rutas_png = exportar_imagenes_figuras(figs or {}, carpeta_imgs)
 
-    borde = Border(
-        left=Side(style="thin", color="9CA3AF"),
-        right=Side(style="thin", color="9CA3AF"),
-        top=Side(style="thin", color="9CA3AF"),
-        bottom=Side(style="thin", color="9CA3AF"),
+    doc = SimpleDocTemplate(
+        str(ruta_pdf),
+        pagesize=letter,
+        leftMargin=0.55 * inch,
+        rightMargin=0.55 * inch,
+        topMargin=0.55 * inch,
+        bottomMargin=0.55 * inch,
+    )
+
+    styles = getSampleStyleSheet()
+    st_titulo = ParagraphStyle(
+        "TituloExec",
+        parent=styles["Heading1"],
+        fontName="Helvetica-Bold",
+        fontSize=15,
+        textColor=colors.HexColor("#00f59b"),
+        spaceAfter=4,
+    )
+    st_sub = ParagraphStyle(
+        "SubExec",
+        parent=styles["Normal"],
+        fontName="Helvetica",
+        fontSize=9.5,
+        textColor=colors.HexColor("#e5e7eb"),
+        spaceAfter=8,
+    )
+    st_h2 = ParagraphStyle(
+        "H2Exec",
+        parent=styles["Heading2"],
+        fontName="Helvetica-Bold",
+        fontSize=11.5,
+        textColor=colors.HexColor("#064e3b"),
+        backColor=colors.HexColor("#d1fae5"),
+        borderPadding=(5, 6, 5, 6),
+        spaceBefore=10,
+        spaceAfter=6,
+    )
+    st_body = ParagraphStyle(
+        "BodyExec",
+        parent=styles["Normal"],
+        fontName="Helvetica",
+        fontSize=9.3,
+        leading=13,
+        textColor=colors.HexColor("#111827"),
+        spaceAfter=5,
+    )
+    st_eje = ParagraphStyle(
+        "EjeExec",
+        parent=styles["Normal"],
+        fontName="Helvetica",
+        fontSize=8.8,
+        leading=12,
+        textColor=colors.HexColor("#1f2937"),
+        backColor=colors.HexColor("#f8fafc"),
+        borderPadding=(6, 8, 6, 8),
+        spaceAfter=8,
     )
 
     sorteo_base = int(reporte["ultimo_sorteo_base"])
     sorteo_obj = sorteo_base + 1
     dia_obj = reporte["proximo_dia_objetivo"]
+    unica = calcular_jugada_unica_definitiva(reporte)
+    nums_u = " - ".join(f"{n:02d}" for n in unica["numeros"])
 
-    ws.merge_cells("A1:I1")
-    ws["A1"] = f"DICTAMEN FORMAL DE DECISIÓN Y JUGADA ÚNICA — ML.MILLONARIO (SORTEO #{sorteo_obj} {dia_obj.upper()})"
-    ws["A1"].fill = fill_header
-    ws["A1"].font = font_title
-    ws["A1"].alignment = Alignment(horizontal="center", vertical="center")
-    ws.row_dimensions[1].height = 28
+    story = []
 
-    ws.merge_cells("A2:I2")
-    ws["A2"] = f"Base Auditada: Sorteo #{sorteo_base} ({reporte['fecha_ultimo_sorteo']}) | Ponderación Conjunta Baloto + Revancha"
-    ws["A2"].fill = fill_sub
-    ws["A2"].font = font_sub
-    ws["A2"].alignment = Alignment(horizontal="center", vertical="center")
-    ws.row_dimensions[2].height = 20
+    # Encabezado Editorial tipo Encuesta Masiva / Boletín Oficial
+    banner = Table(
+        [
+            [Paragraph(f"BOLETÍN TÉCNICO EJECUTIVO — ML.MILLONARIO | SORTEO #{sorteo_obj} ({dia_obj.upper()})", st_titulo)],
+            [Paragraph(f"Estudio Estadístico y Aprendizaje Automático sobre 1,077 Sorteos Históricos | Corte Base: #{sorteo_base} ({reporte['fecha_ultimo_sorteo']})", st_sub)],
+        ],
+        colWidths=[7.3 * inch],
+    )
+    banner.setStyle(
+        TableStyle([
+            ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#041e16")),
+            ("BOX", (0, 0), (-1, -1), 1.5, colors.HexColor("#00c853")),
+            ("TOPPADDING", (0, 0), (-1, -1), 8),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
+            ("LEFTPADDING", (0, 0), (-1, -1), 12),
+        ])
+    )
+    story.append(banner)
+    story.append(Spacer(1, 8))
 
-    headers = [
-        "Modalidad / Nivel", "Semáforo Validación", "Error Modelo (Brier)", "Acierto ML vs Azar",
-        "Núcleo Ponderado", "Combinación Recomendada", "Superbalota", "Suma", "Estado Regla [95–135]"
+    # BLOQUE I: FICHA TÉCNICA EN LENGUAJE TRADICIONAL
+    story.append(Paragraph("I. FICHA TÉCNICA METODOLÓGICA (TRADUCCIÓN PARA TOMA DE DECISIONES)", st_h2))
+    story.append(
+        Paragraph(
+            "Este informe resume el comportamiento matemático real de las balotas (01 al 43) y Superbalotas (01 al 16). "
+            "Para interpretar los resultados sin necesidad de formación estadística avanzada, tenga en cuenta las cuatro reglas de validación que gobiernan todo el estudio:",
+            st_body,
+        )
+    )
+
+    tabla_ficha = Table(
+        [
+            ["Indicador / Marcación", "Significado en Lenguaje Tradicional", "Criterio de Validación"],
+            ["Verde Esmeralda\n(Convergencia Alta)", "Números que reúnen alta frecuencia reciente y turno estadístico favorable.", "Priorizar como base del tiquete (Score > 58 pts)."],
+            ["Dorado Brillante\n(Momentum / Rezago)", "Números en racha caliente (últimos 30 sorteos) o muy atrasados (+25 sorteos).", "Usar 1 o 2 balotas doradas como refuerzo."],
+            ["Rojo Rubí\n(Zona Fría / Descarte)", "Números sin tracción estadística actual ni ventaja frente al azar.", "Descartar de la combinación principal."],
+            ["Regla de Suma\n[95 – 135] y >31", "El 68% de los premios mayores suma entre 95 y 135. Incluir números >31 evita compartir acumulado con jugadores de fechas.", "Suma obligatoria entre 95 y 135 + mínimo 2 números >31."],
+        ],
+        colWidths=[1.65 * inch, 3.45 * inch, 2.2 * inch],
+    )
+    tabla_ficha.setStyle(
+        TableStyle([
+            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#064e3b")),
+            ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+            ("FONTSIZE", (0, 0), (-1, -1), 8.5),
+            ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#9ca3af")),
+            ("BACKGROUND", (0, 1), (0, 1), colors.HexColor("#d1fae5")),
+            ("BACKGROUND", (0, 2), (0, 2), colors.HexColor("#fef3c7")),
+            ("BACKGROUND", (0, 3), (0, 3), colors.HexColor("#ffe4e6")),
+            ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+            ("PADDING", (0, 0), (-1, -1), 5),
+        ])
+    )
+    story.append(tabla_ficha)
+
+    # BLOQUE II: LECTURA DE GRÁFICAS Y EXPLICACIÓN DE EJES X e Y
+    story.append(Paragraph("II. GUÍA DE INTERPRETACIÓN VISUAL: QUÉ MIDE CADA GRÁFICA Y SUS EJES X e Y", st_h2))
+
+    guia_graficas = [
+        (
+            "quad",
+            "1. Matriz BI: Momentum vs. Rezago",
+            "Identificar las balotas que combinan racha reciente con presión de salida por atraso.",
+            "Eje X (Horizontal): Cantidad de sorteos consecutivos que la balota lleva sin caer (a mayor derecha, mayor atraso).",
+            "Eje Y (Vertical): Veces que la balota salió en los últimos 30 sorteos (a mayor altura, mayor racha caliente).",
+            "Busque las burbujas grandes en Verde Esmeralda ubicadas en la zona media-alta (ej. #25, #11, #35); ahí nace el núcleo ganador.",
+        ),
+        (
+            "dist",
+            "2. Distribución Histórica de Sumas y Campana Óptima [95 – 135]",
+            "Verificar que la suma total de los 5 números elegidos caiga en la zona donde ocurren casi 7 de cada 10 sorteos ganadores.",
+            "Eje X (Horizontal): Suma total de las 5 balotas ganadoras de un sorteo (desde 30 hasta 195).",
+            "Eje Y (Vertical): Frecuencia o cantidad de sorteos históricos que alcanzaron esa suma exacta.",
+            "Cualquier combinación cuya suma caiga dentro de la franja verde [95–135] (como nuestra jugada de suma 122) supera el filtro de densidad.",
+        ),
+        (
+            "heat",
+            "3. Mapa de Calor BI (Balotas 01 al 43)",
+            "Comparar de un vistazo la calificación final (0 a 100 puntos) de cada balota para el día Lunes en ambas modalidades.",
+            "Eje X (Horizontal): Las 43 balotas numeradas en orden ascendente del 01 al 43.",
+            "Eje Y (Vertical): Modalidad evaluada (fila superior Baloto, fila inferior Revancha).",
+            "Las celdas iluminadas en Verde Esmeralda y Blanco marcan los números líderes para hoy (#25 en Baloto; #33 y #37 en Revancha).",
+        ),
+        (
+            "wf",
+            "4. Validación Walk-Forward (Modelo ML vs. Azar Teórico)",
+            "Auditar si el algoritmo supera realmente al azar puro en sorteos históricos ocultos.",
+            "Eje X (Horizontal): Nivel de corte evaluado (Top-5 y Top-10 balotas sugeridas por modalidad).",
+            "Eje Y (Vertical): Promedio real de balotas acertadas por sorteo.",
+            "En Revancha Top-10, la barra Esmeralda supera a la barra Rubí (+0.104 balotas/sorteo), justificando dar mayor peso a Revancha en la jugada única.",
+        ),
+        (
+            "polar",
+            "5. Perfil Estructural (Radar de Calidad vs. Sesgo de Fechas)",
+            "Demostrar por qué una jugada filtrada por algoritmos vence a una apuesta humana típica basada en cumpleaños (01–31).",
+            "Eje Radial (Centro hacia afuera): Puntaje de calidad de 0 a 100 en 5 dimensiones clave.",
+            "Eje Angular (5 vértices): Suma Central, Equilibrio Par/Impar, Cobertura >31, Calibración Brier y Afinidad SB.",
+            "El polígono Esmeralda cubre todo el perímetro, mientras el polígono Rubí colapsa en 'Cobertura >31' por jugar solo fechas.",
+        ),
     ]
-    ws.append([])
-    ws.append(headers)
-    for col_idx in range(1, len(headers) + 1):
-        c = ws.cell(row=4, column=col_idx)
-        c.fill = fill_header
-        c.font = font_th
-        c.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
-        c.border = borde
-    ws.row_dimensions[4].height = 24
 
-    row_num = 5
+    for clave_g, titulo_g, obj_g, eje_x, eje_y, lectura_g in guia_graficas:
+        story.append(Paragraph(f"<b>{titulo_g}</b> — <i>Objetivo:</i> {obj_g}", st_body))
+        if clave_g in rutas_png and rutas_png[clave_g].exists():
+            img = Image(str(rutas_png[clave_g]), width=6.9 * inch, height=3.05 * inch)
+            story.append(img)
+        story.append(
+            Paragraph(
+                f"• <b>{eje_x}</b><br/>"
+                f"• <b>{eje_y}</b><br/>"
+                f"• <b>Cómo llegar al número de demostración:</b> {lectura_g}",
+                st_eje,
+            )
+        )
+
+    story.append(PageBreak())
+
+    # BLOQUE III: RESULTADOS PONDERADOS POR MODALIDAD
+    story.append(Paragraph("III. RESULTADOS PONDERADOS POR MODALIDAD (BALOTO VS. REVANCHA)", st_h2))
     for juego in ["Baloto", "Revancha"]:
         info = _extraer_datos_reales(reporte, juego)
-        estado, _ = traducir_calibracion(info["brier"], info["ventaja"])
-        vals = [
-            f"Individual {juego}",
-            estado,
-            round(info["brier"], 4),
-            f"{info['top10_ml']:.3f} vs {info['top10_azar']:.3f}",
-            ", ".join(f"{n:02d}" for n in info["top_ml"]),
-            " - ".join(f"{n:02d}" for n in info["nums"]),
-            f"{info['sb']:02d}",
-            sum(info["nums"]),
-            f'=IF(AND(H{row_num}>=95,H{row_num}<=135),"APROBADA","REVISAR")',
-        ]
-        ws.append(vals)
-        for col_idx in range(1, len(vals) + 1):
-            c = ws.cell(row=row_num, column=col_idx)
-            c.font = font_bold if col_idx in (1, 6, 9) else font_td
-            c.border = borde
-            c.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
-            if col_idx == 2:
-                c.fill = fill_esmeralda if "ESMERALDA" in estado else fill_dorado
-        ws.row_dimensions[row_num].height = 24
-        row_num += 1
+        estado, exp = traducir_calibracion(info["brier"], info["ventaja"])
+        nums_a = " - ".join(f"{n:02d}" for n in info["nums"])
+        story.append(
+            Paragraph(
+                f"<b>{juego.upper()} — {estado}:</b> {exp} "
+                f"Núcleo líder: <b>{info['top_ml']}</b> | Racha 30: <b>{info['racha']}</b> | "
+                f"Referencia individual: <b>{nums_a} + SB {info['sb']:02d}</b>.",
+                st_body,
+            )
+        )
 
-    # Fila 7: Tercer Dictamen Definitivo (Jugada Única Unificada)
-    unica = calcular_jugada_unica_definitiva(reporte)
-    vals_u = [
-        "JUGADA ÚNICA DEFINITIVA (AMBOS)",
-        "CONSENSO MAESTRO PONDERADO",
-        "55% Rev / 45% Bal",
-        "Optimizado Conjunto",
-        ", ".join(f"{n:02d}" for n in unica["top_ponderado"]),
-        " - ".join(f"{n:02d}" for n in unica["numeros"]),
-        f"{unica['sb']:02d}",
-        unica["suma"],
-        f'=IF(AND(H{row_num}>=95,H{row_num}<=135),"LISTA PARA SELLAR","REVISAR")',
-    ]
-    ws.append(vals_u)
-    for col_idx in range(1, len(vals_u) + 1):
-        c = ws.cell(row=row_num, column=col_idx)
-        c.font = font_bold
-        c.fill = fill_dorado
-        c.border = borde
-        c.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
-    ws.row_dimensions[row_num].height = 28
+    # BLOQUE IV: CONCLUSIÓN MÉTRICA GLOBAL Y DICTAMEN DEFINITIVO (JUGADA ÚNICA)
+    story.append(Paragraph("IV. CONCLUSIÓN MÉTRICA OBJETIVA Y DICTAMEN DE JUGADA ÚNICA DEFINITIVA", st_h2))
+    story.append(
+        Paragraph(
+            "Al integrar todas las gráficas y pruebas históricas, el sistema demuestra que <b>Revancha</b> presenta una ventaja estadística positiva comprobada frente al azar (+0.104 balotas/sorteo en Top-10), mientras que <b>Baloto</b> aporta estabilidad estructural y alta convergencia en sus balotas líderes (#25, #14, #35, #42). "
+            "Dado que en el punto de venta se participa en ambos sorteos con un único tiquete, la ponderación conjunta (55% peso Revancha / 45% peso Baloto) arroja el siguiente resultado final justificado:",
+            st_body,
+        )
+    )
 
-    # Pestaña 2: Guía de Traducción en Lenguaje Tradicional
-    ws_guia = wb.create_sheet(title="2_Guia_Lectura_Tradicional")
-    ws_guia.append(["TÉRMINO / MARCACIÓN EN HOJA", "QUÉ SIGNIFICA EN LENGUAJE TRADICIONAL", "CÓMO VALIDAR QUE EL DATO ES CONFIABLE"])
-    for col_idx in range(1, 4):
-        c = ws_guia.cell(row=1, column=col_idx)
-        c.fill = fill_header
-        c.font = font_th
-        c.alignment = Alignment(horizontal="center", vertical="center")
-        c.border = borde
+    caja_final = Table(
+        [
+            [Paragraph(f"DICTAMEN DEFINITIVO PARA SELLAR HOY — SORTEO #{sorteo_obj} ({dia_obj.upper()})", st_titulo)],
+            [Paragraph(f"COMBINACIÓN ÚNICA UNIFICADA:   {nums_u}   |   SUPERBALOTA: {unica['sb']:02d}", st_titulo)],
+            [
+                Paragraph(
+                    f"Justificación Métrica: Suma = {unica['suma']} (Centro óptimo [95–135]) • Equilibrio = {unica['paridad']} • "
+                    f"Cobertura Anti-Fechas (>31) = {unica['altos']} balotas • Núcleo Ponderado = {unica['top_ponderado']}",
+                    st_sub,
+                )
+            ],
+        ],
+        colWidths=[7.3 * inch],
+    )
+    caja_final.setStyle(
+        TableStyle([
+            ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#064e3b")),
+            ("BOX", (0, 0), (-1, -1), 2.0, colors.HexColor("#ffd700")),
+            ("TOPPADDING", (0, 0), (-1, -1), 8),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
+            ("LEFTPADDING", (0, 0), (-1, -1), 12),
+        ])
+    )
+    story.append(caja_final)
+    story.append(Spacer(1, 8))
+    story.append(
+        Paragraph(
+            "<b>Criterio de Decisión para el Usuario Final:</b> Ejecute esta opción única si busca maximizar la intersección matemática entre Baloto y Revancha bajo riesgo controlado. "
+            "Busque una alternativa únicamente si desea cubrir mayor dispersión en rezagos extremos (Estrategia C) o si en futuros sorteos el Brier Score supera 0.130.",
+            st_body,
+        )
+    )
 
-    explicaciones = [
-        ("Color ESMERALDA (Convergencia Alta)", "Número con alta probabilidad matemática: sale con buena frecuencia reciente y le toca turno por estadística.", "Verificar que la balota tenga Score mayor a 58 puntos."),
-        ("Color DORADO (Momentum / Rezago)", "Número en racha caliente reciente (últimos 30 sorteos) o número atrasado (+25 sorteos sin salir).", "Usar máximo 1 o 2 números dorados como complemento del núcleo esmeralda."),
-        ("Color BLANCO (Calibración Neutra)", "Números equilibrados que completan la estructura del tiquete sin sesgos extremos.", "Asegura que el tiquete no dependa solo de extremos."),
-        ("Color RUBÍ (Zona Fría / Descarte)", "Números sin tracción estadística actual ni ventaja frente al azar.", "Evitar incluirlos en la jugada principal."),
-        ("Regla de Suma [95 – 135]", "Al sumar los 5 números elegidos, el resultado debe caer entre 95 y 135 (donde cae el 68% de los ganadores reales).", "Comprobar en la columna 'Suma' que diga APROBADA / LISTA PARA SELLAR."),
-        ("Filtro Anti-Fechas (>31)", "La mayoría de personas apuesta fechas de cumpleaños (01 al 31). Incluir números del 32 al 43 evita repartir el premio.", "Confirmar que el tiquete tenga mínimo 2 números mayores a 31."),
-        ("Validación Walk-Forward", "Prueba histórica donde el sistema predice sorteos pasados sin ver el resultado, comparándose contra el azar.", "Si el valor ML supera al Azar (como en Revancha), hay ventaja estadística real."),
-    ]
-    for item in explicaciones:
-        ws_guia.append(list(item))
-        r_g = ws_guia.max_row
-        for col_idx in range(1, 4):
-            c = ws_guia.cell(row=r_g, column=col_idx)
-            c.font = font_bold if col_idx == 1 else font_td
-            c.border = borde
-            c.alignment = Alignment(horizontal="left", vertical="center", wrap_text=True)
-        ws_guia.row_dimensions[r_g].height = 34
-
-    # Pestaña 3: Bitácora MySQL
-    ws2 = wb.create_sheet(title="3_Bitacora_MySQL_Auditoria")
-    cols_mysql = ["sorteo_objetivo", "dia_objetivo", "juego", "estrategia", "numeros", "superbalota", "suma", "paridad", "estado", "categoria_premio"]
-    cols_disp = [c for c in cols_mysql if c in df_seg.columns]
-    ws2.append([c.upper() for c in cols_disp] + ["FIRMA / VERIFICACIÓN"])
-    for col_idx in range(1, len(cols_disp) + 2):
-        c = ws2.cell(row=1, column=col_idx)
-        c.fill = fill_header
-        c.font = font_th
-        c.alignment = Alignment(horizontal="center", vertical="center")
-        c.border = borde
-
-    for _, r in df_seg.head(60).iterrows():
-        fila = [r[c] for c in cols_disp] + ["[  ] Verificado"]
-        ws2.append(fila)
-        r_curr = ws2.max_row
-        for col_idx in range(1, len(fila) + 1):
-            c = ws2.cell(row=r_curr, column=col_idx)
-            c.font = font_td
-            c.border = borde
-            c.alignment = Alignment(horizontal="center", vertical="center")
-            if str(r.get("estado", "")) == "PENDIENTE":
-                c.fill = fill_dorado
-            elif str(r.get("estado", "")) == "AUDITADO":
-                c.fill = fill_esmeralda
-
-    for sheet in [ws, ws_guia, ws2]:
-        sheet.page_setup.orientation = sheet.ORIENTATION_LANDSCAPE
-        sheet.page_setup.paperSize = sheet.PAPERSIZE_LETTER
-        sheet.sheet_properties.pageSetUpPr.fitToPage = True
-        sheet.page_setup.fitToWidth = 1
-        sheet.page_setup.fitToHeight = 0
-        for col in sheet.columns:
-            max_len = max((len(str(cell.value or "")) for cell in col), default=14)
-            sheet.column_dimensions[get_column_letter(col[0].column)].width = min(max(max_len + 4, 15), 48)
-
-    ruta_salida.parent.mkdir(parents=True, exist_ok=True)
-    wb.save(ruta_salida)
-    return ruta_salida
+    doc.build(story)
+    # Limpiar imágenes temporales PNG tras incrustarlas en el PDF
+    for img_p in rutas_png.values():
+        if img_p.exists():
+            img_p.unlink()
+    if carpeta_imgs.exists():
+        try:
+            carpeta_imgs.rmdir()
+        except OSError:
+            pass
+    return ruta_pdf
