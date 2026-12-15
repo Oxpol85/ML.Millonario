@@ -1,9 +1,13 @@
 ==========================================================================
- BOLETÍN EJECUTIVO Y JUGADA ÚNICA DEFINITIVA — SORTEO #2748 (LUNES)
+ BOLETÍN EJECUTIVO Y JUGADA ÚNICA DEFINITIVA — SORTEO #2748 (MIÉRCOLES)
  Base auditada: Sorteo #2747 (2026-12-12)
 ==========================================================================
-🏆 JUGADA ÚNICA UNIFICADA (BALOTO + REVANCHA): 08 - 14 - 25 - 33 - 37 | SB 03
-   Auditoría: Suma 117 [95-135] | Paridad 2P/3I | Anti-fechas >31: 2
+🏆 JUGADA ÚNICA UNIFICADA (BALOTO + REVANCHA): 08 - 14 - 23 - 37 - 42 | SB 03
+   Auditoría: Suma 124 [95-135] | Paridad 3P/2I | Anti-fechas >31: 2
+--------------------------------------------------------------------------
+🧠 RED NEURONAL MLP (32,16) REGULARIZADA L2:
+   Baloto MLP  : Brier 0.111 | Top-10 WF: 1.375 | Top-5: [7, 21, 11, 27, 24]
+   Revancha MLP: Brier 0.111 | Top-10 WF: 1.375 | Top-5: [7, 21, 11, 27, 24]
 --------------------------------------------------------------------------
 [BALOTO] CALIBRACIÓN ESTRUCTURAL ÓPTIMA (BLANCO)
   En lenguaje claro: El modelo mantiene el margen de error controlado (0.1031) y evita combinaciones improbables filtrando la suma central [95–135] y números mayores a 31.

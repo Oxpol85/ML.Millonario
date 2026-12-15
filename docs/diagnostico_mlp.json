@@ -1,0 +1,71 @@
+{
+  "modelo": "Red Neuronal Perceptrón Multicapa (32,16)",
+  "juegos": {
+    "Baloto": {
+      "arquitectura": "MLPClassifier(32, 16) + L2(0.05)",
+      "muestra_sorteos": 1022,
+      "brier_score": 0.111,
+      "top5_aciertos_wf": 0.65,
+      "top5_azar": 0.5814,
+      "top10_aciertos_wf": 1.375,
+      "top10_azar": 1.1628,
+      "top10_prediccion": [
+        7,
+        21,
+        11,
+        27,
+        24,
+        5,
+        38,
+        22,
+        40,
+        17
+      ],
+      "probabilidades_top10_pct": {
+        "7": 35.46,
+        "21": 28.98,
+        "11": 27.07,
+        "27": 25.36,
+        "24": 24.14,
+        "5": 22.13,
+        "38": 20.36,
+        "22": 19.78,
+        "40": 19.46,
+        "17": 18.97
+      }
+    },
+    "Revancha": {
+      "arquitectura": "MLPClassifier(32, 16) + L2(0.05)",
+      "muestra_sorteos": 1022,
+      "brier_score": 0.111,
+      "top5_aciertos_wf": 0.65,
+      "top5_azar": 0.5814,
+      "top10_aciertos_wf": 1.375,
+      "top10_azar": 1.1628,
+      "top10_prediccion": [
+        7,
+        21,
+        11,
+        27,
+        24,
+        5,
+        38,
+        22,
+        40,
+        17
+      ],
+      "probabilidades_top10_pct": {
+        "7": 35.46,
+        "21": 28.98,
+        "11": 27.07,
+        "27": 25.36,
+        "24": 24.14,
+        "5": 22.13,
+        "38": 20.36,
+        "22": 19.78,
+        "40": 19.46,
+        "17": 18.97
+      }
+    }
+  }
+}

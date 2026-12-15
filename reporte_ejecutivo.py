@@ -1,3 +1,4 @@
+import json
 import re
 from itertools import combinations
 from pathlib import Path
@@ -77,6 +78,18 @@ def _pintar_lienzo_usd(canvas, doc):
     canvas.restoreState()
 
 
+
+def _cargar_diagnostico_mlp() -> dict:
+    ruta = Path("docs/diagnostico_mlp.json")
+    if not ruta.exists():
+        try:
+            from red_neuronal_mlp import ejecutar_auditoria_mlp
+            return ejecutar_auditoria_mlp()
+        except Exception:
+            return {}
+    return json.loads(ruta.read_text(encoding="utf-8"))
+
+
 def traducir_calibracion(brier: float, ventaja_top10: float) -> tuple[str, str]:
     if brier <= 0.11 and ventaja_top10 > 0.02:
         return (
@@ -146,6 +159,13 @@ def calcular_jugada_unica_definitiva(reporte: dict) -> dict:
     for n in b["racha"][:2] + r["racha"][:2]:
         puntajes[n] = puntajes.get(n, 0.0) + 12.0
 
+    mlp_data = _cargar_diagnostico_mlp().get("juegos", {})
+    for j_nom, peso_base in [("Revancha", 22.0), ("Baloto", 18.0)]:
+        j_mlp = mlp_data.get(j_nom, {})
+        if float(j_mlp.get("brier_score", 1.0)) <= 0.115:
+            for idx, n in enumerate(j_mlp.get("top10_prediccion", [])[:6]):
+                puntajes[int(n)] = puntajes.get(int(n), 0.0) + max(4.0, peso_base - idx * 2.5)
+
     ranking = sorted(puntajes.items(), key=lambda x: x[1], reverse=True)
     candidatos = [n for n, _ in ranking[:12]]
 
@@ -205,6 +225,18 @@ def generar_ficha_html(reporte: dict) -> str:
             f"</div>"
         )
 
+    mlp_juegos = _cargar_diagnostico_mlp().get("juegos", {})
+    if mlp_juegos:
+        b_m = mlp_juegos.get("Baloto", {})
+        r_m = mlp_juegos.get("Revancha", {})
+        bloques.append(
+            f"<div class='conclusion-box conc-neutra' style='margin-top:8px;border-left:4px solid #38bdf8;'>"
+            f"<strong>🧠 Evolución IA — Red Neuronal MLP (32,16) Regularizada L2:</strong><br/>"
+            f"• <strong>Baloto MLP:</strong> Brier <strong>{b_m.get('brier_score')}</strong> | Top-10 WF: <strong>{b_m.get('top10_aciertos_wf')}</strong> (Azar {b_m.get('top10_azar')}) | Top-5 Neuronal: <strong>{b_m.get('top10_prediccion', [])[:5]}</strong><br/>"
+            f"• <strong>Revancha MLP:</strong> Brier <strong>{r_m.get('brier_score')}</strong> | Top-10 WF: <strong>{r_m.get('top10_aciertos_wf')}</strong> (Azar {r_m.get('top10_azar')}) | Top-5 Neuronal: <strong>{r_m.get('top10_prediccion', [])[:5]}</strong>"
+            f"</div>"
+        )
+
     unica = calcular_jugada_unica_definitiva(reporte)
     nums_u = " - ".join(f"{n:02d}" for n in unica["numeros"])
     sb_u = f"{unica['sb']:02d}"
@@ -236,6 +268,16 @@ def generar_ficha_texto(reporte: dict) -> str:
         f"   Auditoría: Suma {unica['suma']} [95-135] | Paridad {unica['paridad']} | Anti-fechas >31: {unica['altos']}",
         "-" * 74,
     ]
+    mlp_txt = _cargar_diagnostico_mlp().get("juegos", {})
+    if mlp_txt:
+        b_m = mlp_txt.get("Baloto", {})
+        r_m = mlp_txt.get("Revancha", {})
+        out.extend([
+            "🧠 RED NEURONAL MLP (32,16) REGULARIZADA L2:",
+            f"   Baloto MLP  : Brier {b_m.get('brier_score')} | Top-10 WF: {b_m.get('top10_aciertos_wf')} | Top-5: {b_m.get('top10_prediccion', [])[:5]}",
+            f"   Revancha MLP: Brier {r_m.get('brier_score')} | Top-10 WF: {r_m.get('top10_aciertos_wf')} | Top-5: {r_m.get('top10_prediccion', [])[:5]}",
+            "-" * 74,
+        ])
     for juego in ["Baloto", "Revancha"]:
         info = _extraer_datos_reales(reporte, juego)
         estado, exp = traducir_calibracion(info["brier"], info["ventaja"])
@@ -507,6 +549,35 @@ def generar_informe_ejecutivo_pdf(
                 st_body,
             )
         )
+
+    mlp_pdf = _cargar_diagnostico_mlp().get("juegos", {})
+    if mlp_pdf:
+        story.append(Spacer(1, 4))
+        story.append(Paragraph("<b>Comparativa Evolutiva IA: Ensamble Estadístico vs. Red Neuronal MLP (32,16)</b>", st_body))
+        filas_mlp = [[
+            Paragraph("<b>Modalidad</b>", st_body),
+            Paragraph("<b>Brier Ensamble vs MLP</b>", st_body),
+            Paragraph("<b>Top-10 WF (MLP vs Azar)</b>", st_body),
+            Paragraph("<b>Top-5 Balotas Neuronales</b>", st_body),
+        ]]
+        for j_nom in ["Baloto", "Revancha"]:
+            inf_e = _extraer_datos_reales(reporte, j_nom)
+            inf_m = mlp_pdf.get(j_nom, {})
+            filas_mlp.append([
+                Paragraph(f"<font color='{TEXT_ESMERALDA}'><b>{j_nom}</b></font>", st_body),
+                Paragraph(f"{inf_e['brier']:.4f}  |  <b>{inf_m.get('brier_score', 0):.4f}</b>", st_body),
+                Paragraph(f"<b>{inf_m.get('top10_aciertos_wf', 0):.3f}</b> vs {inf_m.get('top10_azar', 1.163):.3f}", st_body),
+                Paragraph(f"<font color='{TEXT_DORADO}'><b>{inf_m.get('top10_prediccion', [])[:5]}</b></font>", st_body),
+            ])
+        t_mlp = Table(filas_mlp, colWidths=[1.3 * inch, 1.9 * inch, 2.0 * inch, 2.1 * inch])
+        t_mlp.setStyle(TableStyle([
+            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor(BG_USD_HEADER)),
+            ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor(BG_USD_CARD)),
+            ("GRID", (0, 0), (-1, -1), 0.6, colors.HexColor("#14532d")),
+            ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+            ("PADDING", (0, 0), (-1, -1), 5),
+        ]))
+        story.append(t_mlp)
 
     # BLOQUE IV: CONCLUSIÓN MÉTRICA GLOBAL Y DICTAMEN DEFINITIVO (JUGADA ÚNICA)
     story.append(Paragraph("IV. CONCLUSIÓN MÉTRICA OBJETIVA Y DICTAMEN DE JUGADA ÚNICA DEFINITIVA", st_h2))
