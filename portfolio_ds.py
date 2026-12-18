@@ -1,4 +1,8 @@
-from reporte_ejecutivo import generar_ficha_html, generar_ficha_texto, generar_informe_ejecutivo_pdf
+from reporte_ejecutivo import (
+    generar_ficha_html,
+    generar_ficha_texto,
+    generar_informe_excel_formal,
+)
 import argparse
 from datetime import datetime
 import json
@@ -28,14 +32,29 @@ EXPORT_CSV_PATH = REPORTS_DIR / "bitacora_seguimiento.csv"
 COSTO_JUEGO_COP = {"Baloto": 5700, "Revancha": 2100}
 
 TABLA_PREMIOS = [
-    ("5 + SB", "Gran Acumulado (Premio Mayor)", "1 en 15.401.568", "Objetivo principal sin fechas"),
-    ("5 Balotas", "Segundo Premio (Sin Superbalota)", "1 en 1.026.771", "Alta rentabilidad"),
+    (
+        "5 + SB",
+        "Gran Acumulado (Premio Mayor)",
+        "1 en 15.401.568",
+        "Objetivo principal sin fechas",
+    ),
+    (
+        "5 Balotas",
+        "Segundo Premio (Sin Superbalota)",
+        "1 en 1.026.771",
+        "Alta rentabilidad",
+    ),
     ("4 + SB", "Tercer Premio", "1 en 81.061", "Premio medio-alto"),
     ("4 Balotas", "Cuarto Premio", "1 en 5.404", "Premio medio"),
     ("3 + SB", "Quinto Premio", "1 en 2.191", "Recupera varias jugadas"),
     ("3 Balotas", "Sexto Premio", "1 en 146", "Premio frecuente base"),
     ("2 + SB", "Séptimo Premio", "1 en 172", "Premio frecuente con SB"),
-    ("0 + SB", "Octavo Premio (Reintegro)", "1 en 32", "Devuelve el valor de la apuesta"),
+    (
+        "0 + SB",
+        "Octavo Premio (Reintegro)",
+        "1 en 32",
+        "Devuelve el valor de la apuesta",
+    ),
 ]
 
 GLOSARIO_CONCEPTOS = [
@@ -161,7 +180,11 @@ def construir_conclusion_narrativa(
     sbs = radar["top3_superbalotas"]
 
     coincidencias = sorted(set(top_ml) & (set(calientes) | set(afinidad)))
-    coinc_txt = ", ".join(f"{n:02d}" for n in coincidencias) if coincidencias else "ninguna directa"
+    coinc_txt = (
+        ", ".join(f"{n:02d}" for n in coincidencias)
+        if coincidencias
+        else "ninguna directa"
+    )
 
     ventaja_t10 = ev["promedio_aciertos_top10"] - ev["baseline_azar_top10"]
     estado_modelo = (
@@ -190,8 +213,7 @@ def registrar_pronostico_actual(engine: Engine, reporte: dict):
     dia_obj = reporte["proximo_dia_objetivo"]
     fecha_reg = reporte["fecha_ejecucion"]
 
-    sql = text(
-        """
+    sql = text("""
         INSERT IGNORE INTO seguimiento_sorteos (
             fecha_registro, sorteo_objetivo, dia_objetivo, juego, origen,
             estrategia, numeros, superbalota, suma, paridad, mayores_31,
@@ -201,12 +223,13 @@ def registrar_pronostico_actual(engine: Engine, reporte: dict):
             :estrategia, :numeros, :sb, :suma, :paridad, :altos,
             0, 0, :conclusion, 'PENDIENTE'
         )
-        """
-    )
+        """)
 
     with engine.begin() as conn:
         for juego, data_juego in reporte["juegos"].items():
-            conclusion = construir_conclusion_narrativa(juego, data_juego, dia_obj, sorteo_objetivo)
+            conclusion = construir_conclusion_narrativa(
+                juego, data_juego, dia_obj, sorteo_objetivo
+            )
             for sug in data_juego["jugadas_sugeridas"]:
                 nums_str = "-".join(f"{int(n):02d}" for n in sug["numeros"])
                 conn.execute(
@@ -242,8 +265,7 @@ def auditar_sorteos_pendientes(engine: Engine, df_hist: pd.DataFrame) -> int:
     df_idx = df_hist.set_index("Sorteo_Estimado")
     auditados = 0
 
-    upd_sql = text(
-        """
+    upd_sql = text("""
         UPDATE seguimiento_sorteos
         SET estado = 'AUDITADO',
             fecha_sorteo_real = :f_real,
@@ -256,8 +278,7 @@ def auditar_sorteos_pendientes(engine: Engine, df_hist: pd.DataFrame) -> int:
             premio_cop = :premio,
             diagnostico_post = :diag
         WHERE id = :reg_id
-        """
-    )
+        """)
 
     with engine.begin() as conn:
         for reg_id, sorteo_num, juego, origen, nums_str, sb_jug in pendientes:
@@ -277,7 +298,9 @@ def auditar_sorteos_pendientes(engine: Engine, df_hist: pd.DataFrame) -> int:
 
             aciertos_b = len(reales & jugadas)
             acerto_sb = int(sb_jug == sb_real)
-            cat_premio, nivel, premio_base = clasificar_premio(aciertos_b, bool(acerto_sb))
+            cat_premio, nivel, premio_base = clasificar_premio(
+                aciertos_b, bool(acerto_sb)
+            )
             if aciertos_b == 0 and acerto_sb and juego == "Revancha":
                 premio_base = 2100
             premio_cop = premio_base if origen == "APUESTA_USUARIO" else 0
@@ -288,7 +311,11 @@ def auditar_sorteos_pendientes(engine: Engine, df_hist: pd.DataFrame) -> int:
             ajustes = [
                 f"Suma real: {suma_real} ({en_rango})",
                 f"Altos >31: {altos_real}",
-                "Mantener pesos" if (aciertos_b >= 2 or acerto_sb) else "Ajustar rezagadas/día",
+                (
+                    "Mantener pesos"
+                    if (aciertos_b >= 2 or acerto_sb)
+                    else "Ajustar rezagadas/día"
+                ),
             ]
             diag_post = f"{cat_premio} | " + "; ".join(ajustes)
             res_real_str = "-".join(f"{n:02d}" for n in sorted(reales))
@@ -321,7 +348,9 @@ def registrar_apuesta_manual(
     sb: int,
     sorteo_num: int | None = None,
 ):
-    nums = sorted({int(x.strip()) for x in numeros_txt.replace("-", ",").split(",") if x.strip()})
+    nums = sorted(
+        {int(x.strip()) for x in numeros_txt.replace("-", ",").split(",") if x.strip()}
+    )
     if len(nums) != 5 or any(n < 1 or n > 43 for n in nums) or not (1 <= sb <= 16):
         raise ValueError("Ingresa 5 balotas únicas (1-43) y 1 Superbalota (1-16).")
 
@@ -333,8 +362,7 @@ def registrar_apuesta_manual(
     nums_fmt = "-".join(f"{n:02d}" for n in nums)
     costo = COSTO_JUEGO_COP[juego]
 
-    sql = text(
-        """
+    sql = text("""
         INSERT INTO seguimiento_sorteos (
             fecha_registro, sorteo_objetivo, dia_objetivo, juego, origen,
             estrategia, numeros, superbalota, suma, paridad, mayores_31,
@@ -348,8 +376,7 @@ def registrar_apuesta_manual(
             origen = 'APUESTA_USUARIO',
             costo_cop = VALUES(costo_cop),
             fecha_registro = VALUES(fecha_registro)
-        """
-    )
+        """)
 
     with engine.begin() as conn:
         conn.execute(
@@ -369,7 +396,9 @@ def registrar_apuesta_manual(
     auditar_sorteos_pendientes(engine, df_hist)
 
 
-def calcular_metricas_por_balota(df_hist: pd.DataFrame, juego: str, dia_obj: str) -> pd.DataFrame:
+def calcular_metricas_por_balota(
+    df_hist: pd.DataFrame, juego: str, dia_obj: str
+) -> pd.DataFrame:
     cols_b = [f"{juego}_{i}" for i in range(1, 6)]
     df_v = df_hist.dropna(subset=cols_b).reset_index(drop=True)
     datos = df_v[cols_b].to_numpy(dtype=int)
@@ -410,7 +439,11 @@ def calcular_metricas_por_balota(df_hist: pd.DataFrame, juego: str, dia_obj: str
             zonas.append("Zona Neutra")
 
     segmentos = [
-        "Alta (>31 Anti-Fechas)" if b > 31 else ("Media (16–31)" if b > 15 else "Baja (01–15)")
+        (
+            "Alta (>31 Anti-Fechas)"
+            if b > 31
+            else ("Media (16–31)" if b > 15 else "Baja (01–15)")
+        )
         for b in balotas
     ]
 
@@ -552,10 +585,16 @@ def construir_visuales_plotly_express(
     cols_b = [f"Baloto_{i}" for i in range(1, 6)]
     cols_r = [f"Revancha_{i}" for i in range(1, 6)]
     df_sum_b = pd.DataFrame(
-        {"Juego": "Baloto", "Suma_Balotas": df_hist.dropna(subset=cols_b)[cols_b].sum(axis=1)}
+        {
+            "Juego": "Baloto",
+            "Suma_Balotas": df_hist.dropna(subset=cols_b)[cols_b].sum(axis=1),
+        }
     )
     df_sum_r = pd.DataFrame(
-        {"Juego": "Revancha", "Suma_Balotas": df_hist.dropna(subset=cols_r)[cols_r].sum(axis=1)}
+        {
+            "Juego": "Revancha",
+            "Suma_Balotas": df_hist.dropna(subset=cols_r)[cols_r].sum(axis=1),
+        }
     )
     df_sumas = pd.concat([df_sum_b, df_sum_r], ignore_index=True)
 
@@ -568,7 +607,10 @@ def construir_visuales_plotly_express(
         marginal="box",
         opacity=0.72,
         color_discrete_map={"Baloto": "#00c853", "Revancha": "#ffd700"},
-        labels={"Suma_Balotas": "Suma de las 5 Balotas Ganadoras", "count": "Frecuencia"},
+        labels={
+            "Suma_Balotas": "Suma de las 5 Balotas Ganadoras",
+            "count": "Frecuencia",
+        },
         title="Distribución de Sumas y Campana Óptima [95 – 135]",
     )
     fig_dist.add_vrect(
@@ -647,8 +689,12 @@ def construir_visuales_plotly_express(
         margin=dict(l=54, r=32, t=58, b=42),
         polar=dict(
             bgcolor="rgba(3, 9, 7, 0.50)",
-            radialaxis=dict(gridcolor="rgba(255, 255, 255, 0.18)", tickfont=dict(color="#ffffff")),
-            angularaxis=dict(gridcolor="rgba(255, 255, 255, 0.18)", tickfont=dict(color="#ffffff")),
+            radialaxis=dict(
+                gridcolor="rgba(255, 255, 255, 0.18)", tickfont=dict(color="#ffffff")
+            ),
+            angularaxis=dict(
+                gridcolor="rgba(255, 255, 255, 0.18)", tickfont=dict(color="#ffffff")
+            ),
         ),
     )
 
@@ -685,24 +731,57 @@ def construir_visuales_plotly_express(
         labels={"Max_Aciertos": "Máx. Balotas Acertadas (0–5)"},
         title="Evolución de Auditoría MySQL: Aciertos por Sorteo",
     )
-    fig_trend.update_traces(marker=dict(color="#00e676", size=10, line=dict(width=1.6, color="#ffffff")))
+    fig_trend.update_traces(
+        marker=dict(color="#00e676", size=10, line=dict(width=1.6, color="#ffffff"))
+    )
     fig_trend.update_yaxes(range=[-0.2, 5.2])
     estilizar_figura_glass(fig_trend, height=320)
 
     frags = {
-        "quad": pio.to_html(fig_quad, full_html=False, include_plotlyjs="cdn", div_id="chart-quad", config={"responsive": True}),
-        "heat": pio.to_html(fig_heat, full_html=False, include_plotlyjs=False, div_id="chart-heat", config={"responsive": True}),
-        "dist": pio.to_html(fig_dist, full_html=False, include_plotlyjs=False, div_id="chart-dist", config={"responsive": True}),
-        "wf": pio.to_html(fig_wf, full_html=False, include_plotlyjs=False, div_id="chart-wf", config={"responsive": True}),
+        "quad": pio.to_html(
+            fig_quad,
+            full_html=False,
+            include_plotlyjs="cdn",
+            div_id="chart-quad",
+            config={"responsive": True},
+        ),
+        "heat": pio.to_html(
+            fig_heat,
+            full_html=False,
+            include_plotlyjs=False,
+            div_id="chart-heat",
+            config={"responsive": True},
+        ),
+        "dist": pio.to_html(
+            fig_dist,
+            full_html=False,
+            include_plotlyjs=False,
+            div_id="chart-dist",
+            config={"responsive": True},
+        ),
+        "wf": pio.to_html(
+            fig_wf,
+            full_html=False,
+            include_plotlyjs=False,
+            div_id="chart-wf",
+            config={"responsive": True},
+        ),
         "polar": pio.to_html(
-            fig_polar, full_html=False, include_plotlyjs=False, div_id="chart-polar", config={"responsive": True}
+            fig_polar,
+            full_html=False,
+            include_plotlyjs=False,
+            div_id="chart-polar",
+            config={"responsive": True},
         ),
         "trend": pio.to_html(
-            fig_trend, full_html=False, include_plotlyjs=False, div_id="chart-trend", config={"responsive": True}
+            fig_trend,
+            full_html=False,
+            include_plotlyjs=False,
+            div_id="chart-trend",
+            config={"responsive": True},
         ),
     }
-    figs_obj = {"quad": fig_quad, "dist": fig_dist, "heat": fig_heat, "wf": fig_wf, "polar": fig_polar, "trend": fig_trend}
-    return frags, df_all, figs_obj
+    return frags, df_all
 
 
 def generar_portal_html(engine: Engine, reporte: dict, df_hist: pd.DataFrame):
@@ -736,7 +815,7 @@ def generar_portal_html(engine: Engine, reporte: dict, df_hist: pd.DataFrame):
     cls_baloto = clase_conclusion(reporte["juegos"]["Baloto"])
     cls_revancha = clase_conclusion(reporte["juegos"]["Revancha"])
 
-    frags, df_all, figs_obj = construir_visuales_plotly_express(reporte, df_hist, df_seg)
+    frags, df_all = construir_visuales_plotly_express(reporte, df_hist, df_seg)
 
     filas_glosario = "".join(
         f"<tr><td><strong>{c}</strong></td><td>{q}</td><td>{l}</td><td>{p}</td></tr>"
@@ -772,12 +851,47 @@ def generar_portal_html(engine: Engine, reporte: dict, df_hist: pd.DataFrame):
     payload_json_js = json.dumps(reporte, ensure_ascii=False)
     csv_raw_js = json.dumps(df_seg.to_csv(index=False), ensure_ascii=False)
     metrics_bi_js = df_all.to_json(orient="records", force_ascii=False)
-    wf_data_js = json.dumps([
-        {"m": "Top-5 Baloto", "ml": reporte["juegos"]["Baloto"]["evaluacion_walk_forward"]["promedio_aciertos_top5"], "az": reporte["juegos"]["Baloto"]["evaluacion_walk_forward"]["baseline_azar_top5"]},
-        {"m": "Top-5 Revancha", "ml": reporte["juegos"]["Revancha"]["evaluacion_walk_forward"]["promedio_aciertos_top5"], "az": reporte["juegos"]["Revancha"]["evaluacion_walk_forward"]["baseline_azar_top5"]},
-        {"m": "Top-10 Baloto", "ml": reporte["juegos"]["Baloto"]["evaluacion_walk_forward"]["promedio_aciertos_top10"], "az": reporte["juegos"]["Baloto"]["evaluacion_walk_forward"]["baseline_azar_top10"]},
-        {"m": "Top-10 Revancha", "ml": reporte["juegos"]["Revancha"]["evaluacion_walk_forward"]["promedio_aciertos_top10"], "az": reporte["juegos"]["Revancha"]["evaluacion_walk_forward"]["baseline_azar_top10"]},
-    ], ensure_ascii=False)
+    wf_data_js = json.dumps(
+        [
+            {
+                "m": "Top-5 Baloto",
+                "ml": reporte["juegos"]["Baloto"]["evaluacion_walk_forward"][
+                    "promedio_aciertos_top5"
+                ],
+                "az": reporte["juegos"]["Baloto"]["evaluacion_walk_forward"][
+                    "baseline_azar_top5"
+                ],
+            },
+            {
+                "m": "Top-5 Revancha",
+                "ml": reporte["juegos"]["Revancha"]["evaluacion_walk_forward"][
+                    "promedio_aciertos_top5"
+                ],
+                "az": reporte["juegos"]["Revancha"]["evaluacion_walk_forward"][
+                    "baseline_azar_top5"
+                ],
+            },
+            {
+                "m": "Top-10 Baloto",
+                "ml": reporte["juegos"]["Baloto"]["evaluacion_walk_forward"][
+                    "promedio_aciertos_top10"
+                ],
+                "az": reporte["juegos"]["Baloto"]["evaluacion_walk_forward"][
+                    "baseline_azar_top10"
+                ],
+            },
+            {
+                "m": "Top-10 Revancha",
+                "ml": reporte["juegos"]["Revancha"]["evaluacion_walk_forward"][
+                    "promedio_aciertos_top10"
+                ],
+                "az": reporte["juegos"]["Revancha"]["evaluacion_walk_forward"][
+                    "baseline_azar_top10"
+                ],
+            },
+        ],
+        ensure_ascii=False,
+    )
 
     html = f"""<!DOCTYPE html>
 <html lang="es">
@@ -1022,7 +1136,7 @@ def generar_portal_html(engine: Engine, reporte: dict, df_hist: pd.DataFrame):
     <div class="btn-group">
       <button onclick="descargarCSV()">⬇️ Exportar MySQL (.CSV)</button>
       <button onclick="descargarJSON()">⬇️ Exportar Diagnóstico (.JSON)</button>
-      <a href="informe_ejecutivo_ml.pdf" target="_blank" download style="text-decoration:none;"><button type="button" style="border-bottom-color:#ffd700;color:#ffd700;">📄 Informe Ejecutivo PDF (Con Gráficas)</button></a>
+      <a href="informe_formal_ml.xlsx" download style="text-decoration:none;"><button type="button" style="border-bottom-color:#ffd700;color:#ffd700;">📊 Informe Formal Imprimible (.XLSX)</button></a>
     </div>
   </header>
 
@@ -1398,7 +1512,7 @@ def generar_portal_html(engine: Engine, reporte: dict, df_hist: pd.DataFrame):
   }}
 
   function descargarCSV() {{
-    const blob = new Blob(["\uFEFF" + csvContent], {{ type: "text/csv;charset=utf-8;" }});
+    const blob = new Blob(["\ufeff" + csvContent], {{ type: "text/csv;charset=utf-8;" }});
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
     a.download = "bitacora_baloto_mysql.csv";
@@ -1426,13 +1540,15 @@ def generar_portal_html(engine: Engine, reporte: dict, df_hist: pd.DataFrame):
     INDEX_HTML_PATH.write_text(html, encoding="utf-8")
     rep_txt = generar_ficha_texto(reporte)
     (DOCS_DIR / "reporte_trabajo.txt").write_text(rep_txt, encoding="utf-8")
-    generar_informe_ejecutivo_pdf(reporte, df_seg, DOCS_DIR / "informe_ejecutivo_ml.pdf", figs_obj)
+    generar_informe_excel_formal(reporte, df_seg, DOCS_DIR / "informe_formal_ml.xlsx")
     print("\n" + rep_txt)
 
 
 def main():
     parser = argparse.ArgumentParser(description="Portafolio BI Plotly Express + MySQL")
-    parser.add_argument("--apostar", choices=["Baloto", "Revancha"], help="Registrar apuesta")
+    parser.add_argument(
+        "--apostar", choices=["Baloto", "Revancha"], help="Registrar apuesta"
+    )
     parser.add_argument("--numeros", type=str, help="5 balotas separadas por guion")
     parser.add_argument("--sb", type=int, help="Superbalota (1-16)")
     parser.add_argument("--sorteo", type=int, default=None, help="Sorteo objetivo")
@@ -1451,13 +1567,19 @@ def main():
     if args.apostar:
         if not args.numeros or args.sb is None:
             raise ValueError("Debes indicar --numeros y --sb.")
-        registrar_apuesta_manual(engine, df_hist, args.apostar, args.numeros, args.sb, args.sorteo)
-        print(f"✅ Apuesta registrada en MySQL: {args.apostar} {args.numeros} | SB {args.sb:02d}")
+        registrar_apuesta_manual(
+            engine, df_hist, args.apostar, args.numeros, args.sb, args.sorteo
+        )
+        print(
+            f"✅ Apuesta registrada en MySQL: {args.apostar} {args.numeros} | SB {args.sb:02d}"
+        )
 
     registrar_pronostico_actual(engine, reporte)
     auditados = auditar_sorteos_pendientes(engine, df_hist)
     generar_portal_html(engine, reporte, df_hist)
-    print(f"✅ Tablero BI Plotly Express generado en {DOCS_DIR}/ | Auditados: {auditados}")
+    print(
+        f"✅ Tablero BI Plotly Express generado en {DOCS_DIR}/ | Auditados: {auditados}"
+    )
     engine.dispose()
 
 
