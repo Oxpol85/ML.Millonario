@@ -9,7 +9,11 @@ certifi==2026.11.20
 cffi==2.1.1 ; platform_python_implementation != 'PyPy'
     # via cryptography
 charset-normalizer==3.5.3
-    # via requests
+    # via
+    #   reportlab
+    #   requests
+choreographer==1.4.0
+    # via kaleido
 cloudpickle==3.1.3
     # via joblib
 contourpy==1.4.0
@@ -18,6 +22,8 @@ cryptography==51.0.1
     # via ml-millonario
 cycler==0.12.1
     # via matplotlib
+et-xmlfile==2.0.0
+    # via openpyxl
 fonttools==4.69.1
     # via matplotlib
 formulaic==1.2.2
@@ -30,8 +36,14 @@ jinja2==3.1.6
     # via bokeh
 joblib==1.6.0
     # via scikit-learn
+kaleido==1.5.2
+    # via ml-millonario
 kiwisolver==1.5.1
     # via matplotlib
+logistro==2.0.1
+    # via
+    #   choreographer
+    #   kaleido
 markupsafe==3.0.4
     # via jinja2
 matplotlib==3.11.2
@@ -58,9 +70,12 @@ numpy==2.5.5
     #   scikit-learn
     #   scipy
     #   statsmodels
+openpyxl==3.1.5
+    # via ml-millonario
 packaging==26.4
     # via
     #   bokeh
+    #   kaleido
     #   matplotlib
     #   patsy
     #   plotly
@@ -78,6 +93,9 @@ pillow==13.0.0
     # via
     #   bokeh
     #   matplotlib
+    #   reportlab
+platformdirs==4.15.1
+    # via choreographer
 plotly==7.2.0
     # via ml-millonario
 plotnine==0.15.9
@@ -96,6 +114,8 @@ python-dotenv==1.2.4
     # via ml-millonario
 pyyaml==6.0.4
     # via bokeh
+reportlab==5.1.3
+    # via ml-millonario
 requests==2.34.2
     # via ml-millonario
 scikit-learn==1.10.0
@@ -107,6 +127,8 @@ scipy==1.18.1
     #   plotnine
     #   scikit-learn
     #   statsmodels
+simplejson==4.3.0
+    # via choreographer
 soupsieve==4.1.5
     # via beautifulsoup4
 sqlalchemy==2.1.10

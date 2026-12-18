@@ -10,6 +10,7 @@ echo "\n[2/5] 📊 Ejecutando ensamble estadístico y validación Walk-Forward..
 uv run python analizar_ml.py
 echo "\n[3/5] 🧠 Entrenando Red Neuronal MLP (32,16) y auditoría fuera de muestra..."
 uv run python red_neuronal_mlp.py
+uv run python motor_estandar_loteria.py
 echo "\n[4/5] 📄 Generando Dashboard Web, Reporte TXT y Boletín Editorial PDF..."
 if ! nc -z 127.0.0.1 3306 >/dev/null 2>&1; then
   echo "🔌 Iniciando servidor local MySQL..."
@@ -18,7 +19,7 @@ if ! nc -z 127.0.0.1 3306 >/dev/null 2>&1; then
 fi
 uv run python portfolio_ds.py
 echo "\n[5/5] 🌐 Publicando actualización en GitHub Pages..."
-git add descarga_historial_baloto.py analizar_ml.py red_neuronal_mlp.py portfolio_ds.py reporte_ejecutivo.py run.sh pyproject.toml uv.lock docs/
+git add descarga_historial_baloto.py analizar_ml.py red_neuronal_mlp.py motor_estandar_loteria.py portfolio_ds.py reporte_ejecutivo.py run.sh pyproject.toml uv.lock docs/
 if git diff --cached --quiet; then
   echo "ℹ️  Sin cambios nuevos que subir a GitHub."
 else

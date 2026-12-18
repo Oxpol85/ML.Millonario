@@ -1,21 +1,21 @@
 {
-  "fecha_ejecucion": "2026-12-13 14:11:11",
-  "ultimo_sorteo_base": 2747,
-  "fecha_ultimo_sorteo": "2026-12-12",
-  "proximo_dia_objetivo": "Lunes",
+  "fecha_ejecucion": "2026-12-15 01:58:44",
+  "ultimo_sorteo_base": 2748,
+  "fecha_ultimo_sorteo": "2026-12-14",
+  "proximo_dia_objetivo": "Miércoles",
   "juegos": {
     "Baloto": {
       "evaluacion_walk_forward": {
         "sorteos_evaluados": 30,
-        "promedio_aciertos_top5": 0.367,
+        "promedio_aciertos_top5": 0.533,
         "baseline_azar_top5": 0.581,
-        "promedio_aciertos_top10": 1.067,
+        "promedio_aciertos_top10": 1.1,
         "baseline_azar_top10": 1.163,
-        "brier_score": 0.1031,
+        "brier_score": 0.1033,
         "distribucion_aciertos_top5": {
-          "0": 20,
-          "1": 9,
-          "2": 1,
+          "0": 19,
+          "1": 6,
+          "2": 5,
           "3": 0,
           "4": 0,
           "5": 0
@@ -25,19 +25,19 @@
       },
       "radar_estadistico": {
         "top6_radar_ml": [
-          25,
-          2,
-          20,
-          14,
-          11,
-          35
+          4,
+          35,
+          3,
+          12,
+          42,
+          25
         ],
         "top5_calientes_20": [
           42,
-          11,
           39,
-          19,
-          21
+          30,
+          24,
+          11
         ],
         "top5_rezagadas_gap": [
           32,
@@ -48,28 +48,28 @@
         ],
         "top5_afinidad_dia": [
           20,
-          11,
-          35,
-          25,
-          22
+          36,
+          43,
+          37,
+          25
         ],
         "top3_superbalotas": [
-          10,
-          7,
-          15
+          13,
+          11,
+          7
         ]
       },
       "jugadas_sugeridas": [
         {
           "estrategia": "A - Consenso ML Equilibrada",
           "numeros": [
-            2,
-            14,
+            4,
+            12,
             25,
             35,
             42
           ],
-          "superbalota": 10,
+          "superbalota": 13,
           "suma": 118,
           "pares_impares": "3P/2I",
           "mayores_31": 2
@@ -78,28 +78,28 @@
           "estrategia": "B - Momentum & Día Objetivo",
           "numeros": [
             4,
-            11,
-            21,
-            33,
+            19,
+            30,
+            39,
             42
           ],
-          "superbalota": 7,
-          "suma": 111,
-          "pares_impares": "2P/3I",
+          "superbalota": 11,
+          "suma": 134,
+          "pares_impares": "3P/2I",
           "mayores_31": 2
         },
         {
           "estrategia": "C - Rezagadas & Altos (>31)",
           "numeros": [
             14,
-            18,
+            17,
             25,
             32,
             43
           ],
-          "superbalota": 15,
-          "suma": 132,
-          "pares_impares": "3P/2I",
+          "superbalota": 7,
+          "suma": 131,
+          "pares_impares": "2P/3I",
           "mayores_31": 2
         }
       ]
@@ -107,16 +107,16 @@
     "Revancha": {
       "evaluacion_walk_forward": {
         "sorteos_evaluados": 30,
-        "promedio_aciertos_top5": 0.567,
+        "promedio_aciertos_top5": 0.533,
         "baseline_azar_top5": 0.581,
         "promedio_aciertos_top10": 1.267,
         "baseline_azar_top10": 1.163,
-        "brier_score": 0.103,
+        "brier_score": 0.1031,
         "distribucion_aciertos_top5": {
-          "0": 16,
+          "0": 17,
           "1": 11,
-          "2": 3,
-          "3": 0,
+          "2": 1,
+          "3": 1,
           "4": 0,
           "5": 0
         },
@@ -125,18 +125,18 @@
       },
       "radar_estadistico": {
         "top6_radar_ml": [
-          33,
-          37,
-          8,
+          31,
+          15,
           29,
           23,
-          31
+          35,
+          33
         ],
         "top5_calientes_20": [
           37,
-          33,
-          23,
           15,
+          23,
+          31,
           14
         ],
         "top5_rezagadas_gap": [
@@ -147,44 +147,44 @@
           19
         ],
         "top5_afinidad_dia": [
-          15,
-          33,
-          42,
-          30,
-          12
+          23,
+          32,
+          7,
+          3,
+          37
         ],
         "top3_superbalotas": [
           3,
           9,
-          16
+          10
         ]
       },
       "jugadas_sugeridas": [
         {
           "estrategia": "A - Consenso ML Equilibrada",
           "numeros": [
-            8,
+            2,
             14,
             31,
             33,
-            37
+            35
           ],
           "superbalota": 3,
-          "suma": 123,
+          "suma": 115,
           "pares_impares": "2P/3I",
           "mayores_31": 2
         },
         {
           "estrategia": "B - Momentum & Día Objetivo",
           "numeros": [
-            8,
             14,
             23,
+            26,
             33,
             37
           ],
           "superbalota": 9,
-          "suma": 115,
+          "suma": 133,
           "pares_impares": "2P/3I",
           "mayores_31": 2
         },
@@ -193,14 +193,14 @@
           "numeros": [
             6,
             19,
-            32,
+            21,
             36,
             41
           ],
-          "superbalota": 16,
-          "suma": 134,
-          "pares_impares": "3P/2I",
-          "mayores_31": 3
+          "superbalota": 10,
+          "suma": 123,
+          "pares_impares": "2P/3I",
+          "mayores_31": 2
         }
       ]
     }
