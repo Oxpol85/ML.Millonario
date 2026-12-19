@@ -1,11 +1,17 @@
 ==========================================================================
- FICHA TÉCNICA EXHAUSTIVA POSICIONAL — SORTEO #2750 (SÁBADO)
+ INFORME TECNICO EJECUTIVO — SORTEO #2750 (SÁBADO)
  Base auditada: Sorteo #2749 (2026-12-16)
 ==========================================================================
-🏆 JUGADA MAESTRA FIJADA: 04 - 12 - 15 - 33 - 42 | SB 16 (Suma 106, 3P/2I)
-  • Posición #1 (Ordenada) [03 – 10] -> Fijada #04 (46.7 pts, Prob Pos: 9.86%) | Op.2: #15 | Op.3: #01
-  • Posición #2 (Ordenada) [09 – 20] -> Fijada #12 (48.4 pts, Prob Pos: 5.49%) | Op.2: #15 | Op.3: #23
-  • Posición #3 (Ordenada) [16 – 28] -> Fijada #15 (99.7 pts, Prob Pos: 5.33%) | Op.2: #23 | Op.3: #33
-  • Posición #4 (Ordenada) [24 – 35] -> Fijada #33 (63.7 pts, Prob Pos: 4.42%) | Op.2: #23 | Op.3: #15
-  • Posición #5 (Ordenada) [33 – 41] -> Fijada #42 (43.5 pts, Prob Pos: 12.01%) | Op.2: #33 | Op.3: #40
-  • Posición #6 — Superbalota (Control Máximo 01–16) -> Fijada #16 (84.5 pts) | Op.2: #07 | Op.3: #06
+JUGADA MAESTRA FIJADA: 04 - 12 - 15 - 33 - 42 | SB 16 (Suma 106, 3P/2I)
+  - Posición #1 (Ordenada) [03 – 10] -> Fijada #04 (46.7 pts, Prob Pos: 9.86%) | Op.2: #15 | Op.3: #01
+  - Posición #2 (Ordenada) [09 – 20] -> Fijada #12 (48.4 pts, Prob Pos: 5.49%) | Op.2: #15 | Op.3: #23
+  - Posición #3 (Ordenada) [16 – 28] -> Fijada #15 (99.7 pts, Prob Pos: 5.33%) | Op.2: #23 | Op.3: #33
+  - Posición #4 (Ordenada) [24 – 35] -> Fijada #33 (63.7 pts, Prob Pos: 4.42%) | Op.2: #23 | Op.3: #15
+  - Posición #5 (Ordenada) [33 – 41] -> Fijada #42 (43.5 pts, Prob Pos: 12.01%) | Op.2: #33 | Op.3: #40
+  - Posición #6 — Superbalota (Control Máximo 01–16) -> Fijada #16 (84.5 pts) | Op.2: #07 | Op.3: #06
+--------------------------------------------------------------------------
+BENCHMARK ESTRICTO (LAGS < t) — GANADOR BRIER FUERA DE MUESTRA:
+  - Baloto balotas: Ganador=Azar_Uniforme | Brier Azar=0.10276
+  - Baloto superbalota: Ganador=RandomForest | Brier Azar=0.05859
+  - Revancha balotas: Ganador=Azar_Uniforme | Brier Azar=0.10276
+  - Revancha superbalota: Ganador=Azar_Uniforme | Brier Azar=0.05859
