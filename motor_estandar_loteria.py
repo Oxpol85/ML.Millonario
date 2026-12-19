@@ -13,8 +13,8 @@ def detectar_esquema_loteria(df: pd.DataFrame, nombre_archivo: str = "Baloto & R
         if pd.api.types.is_numeric_dtype(df[c])
         and not any(k in c.lower() for k in ("sorteo", "pos", "ano", "year", "mes", "dia"))
     ]
-    bal_all = [c for c in num_cols if 1 <= df[c].min() and 25 <= df[c].max() <= 99]
-    sb_all = [c for c in num_cols if 1 <= df[c].min() and 5 <= df[c].max() <= 30 and c not in bal_all]
+    bal_all = [c for c in num_cols if "sb" not in c.lower() and 1 <= df[c].min() and 18 <= df[c].max() <= 99]
+    sb_all = [c for c in num_cols if ("sb" in c.lower() or (1 <= df[c].min() and 5 <= df[c].max() <= 17)) and c not in bal_all]
 
     bal_cols = [c for c in bal_all if not re.search(r"(^r\d|rev)", c.lower())][:5]
     if len(bal_cols) < 5:
@@ -130,7 +130,7 @@ def ejecutar_motor_estandar(reporte_ml: dict | None = None) -> dict:
         if pd.api.types.is_numeric_dtype(df[c])
         and not any(k in c.lower() for k in ("sorteo", "pos", "ano", "year", "mes", "dia"))
     ]
-    bal_all = [c for c in num_cols if 1 <= df[c].min() and 35 <= df[c].max() <= 43]
+    bal_all = [c for c in num_cols if "sb" not in c.lower() and 1 <= df[c].min() and 18 <= df[c].max() <= 45]
     cols_bal = [c for c in bal_all if not re.search(r"(^r\d|rev)", c.lower())][:5] or bal_all[:5]
     cols_rev = [c for c in bal_all if re.search(r"(^r\d|rev)", c.lower())][:5] or (bal_all[5:10] if len(bal_all) >= 10 else cols_bal)
 
@@ -156,8 +156,8 @@ def ejecutar_motor_estandar(reporte_ml: dict | None = None) -> dict:
     rez_r = _buscar_lista_recursiva(r_rep, ("rezag", "atras", "gap"))
     afi_b = _buscar_lista_recursiva(b_rep, ("afinidad", "dia_objetivo"))
     afi_r = _buscar_lista_recursiva(r_rep, ("afinidad", "dia_objetivo"))
-    sb_top_b = _buscar_lista_recursiva(b_rep, ("sb_top", "superbalota_top", "top_sb")) or [13, 11, 7]
-    sb_top_r = _buscar_lista_recursiva(r_rep, ("sb_top", "superbalota_top", "top_sb")) or [3, 9, 10]
+    sb_top_b = _buscar_lista_recursiva(b_rep, ("sb_top", "superbalota_top", "top_sb")) or []
+    sb_top_r = _buscar_lista_recursiva(r_rep, ("sb_top", "superbalota_top", "top_sb")) or []
 
     universo_3d = []
     puntaje_global: dict[int, float] = {}

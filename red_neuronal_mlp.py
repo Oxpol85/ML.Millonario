@@ -24,24 +24,16 @@ def _cargar_sorteos_y_sb(juego: str) -> tuple[list[set[int]], list[int], list[st
         and not any(k in c.lower() for k in ("sorteo", "pos", "ano", "year", "mes", "dia"))
     ]
 
-    # Clasificar columnas de balotas (max 35..43) y superbalotas (max 15..16)
-    bal_all = [c for c in num_cols if 1 <= df[c].min() and 35 <= df[c].max() <= 43]
-    sb_all = [c for c in num_cols if 1 <= df[c].min() and 14 <= df[c].max() <= 16]
+    pref = "Revancha_" if es_rev else "Baloto_"
+    bal_cols = [f"{pref}{i}" for i in range(1, 6) if f"{pref}{i}" in df.columns]
+    sb_cols = [f"{pref}SB"] if f"{pref}SB" in df.columns else []
 
-    if es_rev:
-        bal_cols = [c for c in bal_all if re.search(r"(^r\d|rev)", c.lower())]
-        sb_cols = [c for c in sb_all if re.search(r"(^rsb|rev)", c.lower())]
-        if len(bal_cols) < 5 and len(bal_all) >= 10:
-            bal_cols = bal_all[5:10]
-        if not sb_cols and len(sb_all) >= 2:
-            sb_cols = [sb_all[1]]
-    else:
-        bal_cols = [c for c in bal_all if not re.search(r"(^r\d|rev)", c.lower())]
-        sb_cols = [c for c in sb_all if not re.search(r"(^rsb|rev)", c.lower())]
-        if len(bal_cols) < 5 and len(bal_all) >= 5:
-            bal_cols = bal_all[:5]
-        if not sb_cols and sb_all:
-            sb_cols = [sb_all[0]]
+    if len(bal_cols) < 5:
+        bal_all = [c for c in num_cols if "sb" not in c.lower() and 1 <= df[c].min() and 18 <= df[c].max() <= 45]
+        bal_cols = bal_all[5:10] if (es_rev and len(bal_all) >= 10) else bal_all[:5]
+    if not sb_cols:
+        sb_all = [c for c in num_cols if "sb" in c.lower() or (1 <= df[c].min() and 14 <= df[c].max() <= 16)]
+        sb_cols = [sb_all[1]] if (es_rev and len(sb_all) >= 2) else [sb_all[0]]
 
     bal_cols = bal_cols[:5]
     sb_col = sb_cols[0]
