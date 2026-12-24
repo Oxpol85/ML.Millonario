@@ -1,0 +1,683 @@
+=== RAIZ: /Users/oxpol/DevLab.nosync/GitHub/Git.WorkFolio/ML.Millonario ===
+
+=== 1. ESTRUCTURA DE ARCHIVOS ===
+  analizar_ml.py  (13.2 KB, 379 lineas)
+  auditoria_profunda.py  (14.5 KB, 363 lineas)
+  comparar_rf_vs_mlp.py  (17.8 KB, 464 lineas)
+  descarga_historial_baloto.py  (6.7 KB, 218 lineas)
+  motor_estandar_loteria.py  (18.3 KB, 421 lineas)
+  portfolio_ds.py  (57.2 KB, 1587 lineas)
+  pull.sh  (8.9 KB, 271 lineas)
+  push.sh  (7.4 KB, 255 lineas)
+  red_neuronal_mlp.py  (8.9 KB, 210 lineas)
+  reporte_ejecutivo.py  (102.5 KB, 1835 lineas)
+  requirements.txt  (3.1 KB, 157 lineas)
+  run.sh  (1.8 KB, 34 lineas)
+  .vscode/settings.json  (0.3 KB, ? lineas)
+  data/bitacora_predicciones.json  (0.1 KB, ? lineas)
+  data/historico_baloto.csv  (81.9 KB, 1082 lineas)
+  docs/auditoria_profunda.json  (89.4 KB, ? lineas)
+  docs/comparativa_rf_mlp.json  (19.0 KB, ? lineas)
+  docs/diagnostico_estandar.json  (28.1 KB, ? lineas)
+  docs/diagnostico_mlp.json  (3.7 KB, ? lineas)
+  docs/index.html  (207.5 KB, 643 lineas)
+  docs/reporte_trabajo.txt  (1.3 KB, 17 lineas)
+  reports/bitacora_seguimiento.csv  (27.6 KB, 36 lineas)
+  reports/diagnostico_ml.json  (4.1 KB, ? lineas)
+
+=== 2. IMPORTS, FUNCIONES, CLASES Y PUNTOS CLAVE (.PY) ===
+
+--- analizar_ml.py (379 lineas) ---
+  [Imports / Defs / Clases]:
+    L1: from datetime import datetime
+    L2: import json
+    L3: from pathlib import Path
+    L5: import numpy as np
+    L6: import pandas as pd
+    L7: from sklearn.ensemble import ExtraTreesClassifier, RandomForestClassifier
+    L14: def obtener_proximo_dia_sorteo():
+    L24: def extraer_matrices(
+    L85: def entrenar_y_predecir_probs(X_train: np.ndarray, Y_train: np.ndarray, x_pred: np.ndarray):
+    L107: def evaluar_walk_forward(
+    L179: def generar_portafolio_sugerencias(
+    L273: def ejecutar_diagnostico_completo():
+  [Coincidencias (37, max 60)]:
+    L7: from sklearn.ensemble import ExtraTreesClassifier, RandomForestClassifier
+    L10: CSV_PATH = BASE_DIR / "data" / "historico_baloto.csv"
+    L86: rf = RandomForestClassifier(
+    L107: def evaluar_walk_forward(
+    L117: aciertos_top5 = []
+    L118: aciertos_top10 = []
+    L119: brier_scores = []
+    L124: rf = RandomForestClassifier(
+    L151: aciertos_top5.append(int(y_t[top5_idx].sum()))
+    L152: aciertos_top10.append(int(y_t[top10_idx].sum()))
+    L153: brier_scores.append(float(np.mean((probs - y_t) ** 2)))
+    L157: aciertos_sb_top3 = 0
+    L163: aciertos_sb_top3 += 1
+    L165: dist = {str(h): aciertos_top5.count(h) for h in range(6)}
+    L167: "sorteos_evaluados": len(aciertos_top5),
+    L168: "promedio_aciertos_top5": round(float(np.mean(aciertos_top5)), 3),
+    L170: "promedio_aciertos_top10": round(float(np.mean(aciertos_top10)), 3),
+    L172: "brier_score": round(float(np.mean(brier_scores)), 4),
+    L173: "distribucion_aciertos_top5": dist,
+    L174: "tasa_sb_top3_pct": round(100.0 * aciertos_sb_top3 / max(1, eval_sb), 1),
+    L256: "superbalota": int(sb_sugerida),
+    L258: "pares_impares": f"{elegida[3]}P/{5 - elegida[3]}I",
+    L266: "top5_rezagadas_gap": (np.argsort(retraso)[::-1][:5] + 1).tolist(),
+    L268: "top3_superbalotas": top3_sb,
+    L316: metricas_eval = evaluar_walk_forward(df, prefijo, X, Y, n_eval=30, paso_reentreno=6)
+    L330: "evaluacion_walk_forward": metricas_eval,
+    L336: print(f"\n>>> [{prefijo.upper()}] EVALUACIÓN WALK-FORWARD (ÚLTIMOS {n_eval_res} SORTEOS)")
+    L338: f"  Aciertos Top-5 : {metricas_eval['promedio_aciertos_top5']} balotas/sorteo "
+    L342: f"  Aciertos Top-10: {metricas_eval['promedio_aciertos_top10']} balotas/sorteo "
+    L346: f"  Superbalota T-3: {metricas_eval['tasa_sb_top3_pct']}% "
+    L348: f"Brier Score: {metricas_eval['brier_score']}"
+    L350: print(f"  Distribución aciertos Top-5: {metricas_eval['distribucion_aciertos_top5']}")
+    L353: print(f"  Top 6 Ensamble ML : {radar['top6_radar_ml']}")
+    L355: print(f"  Top 5 Rezagadas   : {radar['top5_rezagadas_gap']}")
+    L358: f"| SB Top-3: {radar['top3_superbalotas']}"
+    L365: f"  {s['estrategia']:<30} -> {nums_fmt} | SB: {s['superbalota']:02d} "
+    L366: f"(Suma:{s['suma']}, {s['pares_impares']}, >31:{s['mayores_31']})"
+
+--- auditoria_profunda.py (363 lineas) ---
+  [Imports / Defs / Clases]:
+    L1: import json
+    L2: import math
+    L3: from pathlib import Path
+    L4: import numpy as np
+    L5: import pandas as pd
+    L6: from sklearn.linear_model import LogisticRegression
+    L7: from sklearn.preprocessing import StandardScaler
+    L14: def wilson_ci(k: int, n: int, z: float = 1.959964) -> tuple[float, float]:
+    L25: def ols_pendiente(y: np.ndarray) -> tuple[float, float]:
+    L44: def calibracion_shrinkage_brier(probs_raw: np.ndarray, y_true: np.ndarray, p0: float) -> float:
+    L57: def chi2_uniformidad(conteos: np.ndarray, esperado: float) -> dict:
+    L63: from scipy.stats import chi2
+    L79: def _tramo_gap(g: int) -> str:
+    L89: def _construir_matriz_presencia(mat_sorteos: np.ndarray, universo: int) -> np.ndarray:
+    L100: def _logreg_walk_forward_calibrada(
+    L168: def auditar_grupo(mat_sorteos: np.ndarray, universo: int, k_por_sorteo: int) -> dict:
+    L272: def evaluar_bitacora_feedback(df: pd.DataFrame) -> dict:
+    L321: def main() -> None:
+  [Coincidencias (81, max 60)]:
+    L6: from sklearn.linear_model import LogisticRegression
+    L9: BITACORA_PATH = Path("data/bitacora_predicciones.json")
+    L11: CSV_PATH = Path("data/historico_baloto.csv")
+    L14: def wilson_ci(k: int, n: int, z: float = 1.959964) -> tuple[float, float]:
+    L15: """Intervalo de confianza de Wilson al 95% para una proporción binomial."""
+    L44: def calibracion_shrinkage_brier(probs_raw: np.ndarray, y_true: np.ndarray, p0: float) -> float:
+    L46: Factor alpha* que minimiza el Brier Score: d/d(alpha) sum((p0 + alpha*(p - p0) - y)^2) = 0.
+    L47: Evita picos sobreajustados como 38% en Superbalota cuando el modelo no supera al azar.
+    L53: alpha = float(np.dot(diff, y_true - p0) / denom)
+    L54: return float(np.clip(alpha, 0.0, 1.0))
+    L57: def chi2_uniformidad(conteos: np.ndarray, esperado: float) -> dict:
+    L63: from scipy.stats import chi2
+    L64: p_val = round(float(chi2.sf(stat, df_g)), 4)
+    L68: "chi2_stat": round(stat, 2),
+    L79: def _tramo_gap(g: int) -> str:
+    L100: def _logreg_walk_forward_calibrada(
+    L107: Devuelve: (probs_proximo_sorteo, alpha_shrinkage, brier_raw, brier_calibrado).
+    L113: gaps = np.zeros(u, dtype=float)
+    L115: # Inicializar gaps hasta t = inicio - 1
+    L117: gaps = np.where(bin_mat[t] > 0.5, 1.0, gaps + 1.0)
+    L125: x_rows.append([gaps[b], f10[b], f30[b], f60[b], vel[b]])
+    L129: gaps = np.where(bin_mat[t] > 0.5, 1.0, gaps + 1.0)
+    L135: x_next = np.column_stack([gaps, f10_now, f30_now, f60_now, f10_now - f30_now])
+    L150: clf = LogisticRegression(C=0.05, max_iter=300)
+    L154: alpha = calibracion_shrinkage_brier(p_val, y_val, p0)
+    L155: p_val_cal = p0 + alpha * (p_val - p0)
+    L156: brier_raw = float(np.mean((p_val - y_val) ** 2))
+    L157: brier_cal = float(np.mean((p_val_cal - y_val) ** 2))
+    L164: p_next_cal = p0 + alpha * (p_next_raw - p0)
+    L165: return p_next_cal, round(alpha, 4), round(brier_raw, 5), round(brier_cal, 5)
+    L169: """Calcula el expediente matemático completo por bola para Balotas (43) o Superbalota (16)."""
+    L173: brier_base = round(p0 * (1.0 - p0), 5)
+    L176: test_unif = chi2_uniformidad(conteos, t_len * p0)
+    L178: # Regresión logística calibrada (sin fuga)
+    L179: p_logreg, alpha_lr, brier_raw, brier_cal = _logreg_walk_forward_calibrada(bin_mat, p0)
+    L181: # Hazard rate empírico global por tramo de gap
+    L182: hazard_num = {"0-3": 0, "4-8": 0, "9-15": 0, "16+": 0}
+    L183: hazard_den = {"0-3": 0, "4-8": 0, "9-15": 0, "16+": 0}
+    L187: tr = _tramo_gap(int(g_run[b]))
+    L188: hazard_den[tr] += 1
+    L190: hazard_num[tr] += 1
+    L193: hazard_pct = {
+    L194: tr: round((hazard_num[tr] / hazard_den[tr]) * 100, 2) if hazard_den[tr] > 0 else round(p0 * 100, 2)
+    L195: for tr in hazard_num
+    L213: ci_lo, ci_hi = wilson_ci(k_hits, t_len)
+    L217: # Gap actual
+    L219: gap_actual = int((t_len - 1) - idx_hits[-1]) if len(idx_hits) > 0 else t_len
+    L244: "wilson_95_pct": [ci_lo, ci_hi],
+    L246: "gap_actual": gap_actual,
+    L247: "hazard_tramo_pct": hazard_pct[_tramo_gap(gap_actual)],
+    L253: "prob_logreg_calibrada_pct": round(float(p_logreg[b - 1]) * 100, 2),
+    L262: "brier_baseline_azar": brier_base,
+    L263: "brier_logreg_sin_calibrar": brier_raw,
+    L264: "brier_logreg_calibrado": brier_cal,
+    L265: "alpha_shrinkage_optimo": alpha_lr,
+    L266: "test_uniformidad_chi2": test_unif,
+    L267: "hazard_global_por_gap_pct": hazard_pct,
+    L272: def evaluar_bitacora_feedback(df: pd.DataFrame) -> dict:
+    L274: if not BITACORA_PATH.exists():
+    L279: BITACORA_PATH.parent.mkdir(parents=True, exist_ok=True)
+
+--- comparar_rf_vs_mlp.py (464 lineas) ---
+  [Imports / Defs / Clases]:
+    L1: import json
+    L2: from pathlib import Path
+    L3: import numpy as np
+    L4: import pandas as pd
+    L5: from sklearn.ensemble import RandomForestClassifier
+    L6: from sklearn.linear_model import LogisticRegression
+    L7: from sklearn.metrics import log_loss
+    L8: from sklearn.neural_network import MLPClassifier
+    L9: from sklearn.preprocessing import StandardScaler
+    L28: def calibracion_shrinkage_brier(probs_raw: np.ndarray, y_true: np.ndarray, p0: float) -> float:
+    L38: def _resolver_fecha_objetivo(ultima_fecha: pd.Timestamp) -> pd.Timestamp:
+    L55: def _stats_sorteo_previo(prev_row: np.ndarray, k_por_sorteo: int) -> list[float]:
+    L74: def _construir_tensor_estricto(
+    L182: def _metricas(
+    L226: def _evaluar_grupo(
+    L256: def crear_modelos():
+    L389: def _imprimir_tabla(titulo: str, grupo: dict, es_balotas: bool) -> None:
+    L421: def main() -> None:
+  [Coincidencias (84, max 60)]:
+    L5: from sklearn.ensemble import RandomForestClassifier
+    L6: from sklearn.linear_model import LogisticRegression
+    L8: from sklearn.neural_network import MLPClassifier
+    L11: CSV_PATH = Path("data/historico_baloto.csv")
+    L13: OUT_PATH = Path("docs/comparativa_rf_mlp.json")
+    L28: def calibracion_shrinkage_brier(probs_raw: np.ndarray, y_true: np.ndarray, p0: float) -> float:
+    L29: """Factor alpha* en [0, 1] que minimiza el Brier Score contrayendo hacia p0."""
+    L34: alpha = float(np.dot(diff, y_true - p0) / denom)
+    L35: return float(np.clip(alpha, 0.0, 1.0))
+    L97: b_norm = b_vals / float(universo)
+    L108: "gap_cap60", "f10", "f30", "f60", "f_hist",
+    L109: "vel_1_deriv", "acel_2_deriv", "paridad", "zona_alta", "b_norm",
+    L114: gaps = np.zeros(universo, dtype=float)
+    L116: gaps = np.where(bin_mat[t] > 0.5, 1.0, gaps + 1.0)
+    L131: f_hist = cum_hits / float(t)
+    L132: gap_feat = np.minimum(gaps, 60.0)
+    L140: gap_feat, f10, f30, f60, f_hist,
+    L141: vel_1, acel_2, b_par, b_alta, b_norm,
+    L148: gaps = np.where(bin_mat[t] > 0.5, 1.0, gaps + 1.0)
+    L159: f_hist_n = cum_hits / float(t_len)
+    L160: gap_n = np.minimum(gaps, 60.0)
+    L164: cal_n = [float(dt_next.day_of_week), float(dt_next.month), float(dt_next.year)]
+    L165: rep_ctx_n = np.tile(np.array(ctx_n + cal_n, dtype=np.float32), (universo, 1))
+    L168: gap_n, f10_n, f30_n, f60_n, f_hist_n,
+    L169: vel_n, acel_n, b_par, b_alta, b_norm,
+    L190: brier_base = p0 * (1.0 - p0)
+    L191: brier_raw = float(np.mean((probs_raw - y_true) ** 2))
+    L192: brier_cal = float(np.mean((probs_cal - y_true) ** 2))
+    L201: "brier_azar": round(brier_base, 5),
+    L202: "brier_raw": round(brier_raw, 5),
+    L203: "brier_calibrado": round(brier_cal, 5),
+    L204: "delta_brier_cal_vs_azar": round(brier_cal - brier_base, 5),
+    L205: "logloss_raw": round(ll_raw, 5),
+    L206: "logloss_calibrado": round(ll_cal, 5),
+    L257: rf = RandomForestClassifier(
+    L265: mlp = MLPClassifier(
+    L268: alpha=0.06 if universo == 43 else 0.08,
+    L276: lr = LogisticRegression(alpha=20.0, max_iter=300)
+    L277: return {"RandomForest": rf, "MLP": mlp, "LogReg": lr}
+    L286: for nombre in ("RandomForest", "MLP", "LogReg"):
+    L287: usa_scaler = nombre in ("MLP", "LogReg")
+    L289: # 1. Calibración alpha* strictly out-of-sample (antes de test)
+    L298: p_cal = m1.predict_proba(x_c1)[:, 1]
+    L299: alpha_opt = calibracion_shrinkage_brier(p_cal, y_all[m_cal], p0)
+    L301: # 2. Evaluación final Walk-Forward en test intocable
+    L311: p_test_cal = p0 + alpha_opt * (p_test_raw - p0)
+    L317: met["alpha_shrinkage"] = round(alpha_opt, 4)
+    L329: p_next_cal = p0 + alpha_opt * (p_next_raw - p0)
+    L334: met["empate_con_azar"] = alpha_opt == 0.0
+    L335: met["prob_calibrada_top_pct"] = {
+    L344: if nombre == "RandomForest":
+    L357: # Ensamble 50/50 RF + MLP (calibrado)
+    L358: p_ens_raw = 0.5 * preds_test_raw["RandomForest"] + 0.5 * preds_test_raw["MLP"]
+    L359: p_ens_cal = 0.5 * preds_test_cal["RandomForest"] + 0.5 * preds_test_cal["MLP"]
+    L360: resultados_modelos["Ensamble_RF_MLP"] = _metricas(
+    L364: # Ganador estricto en Brier Calibrado (incluyendo Azar Uniforme como competidor)
+    L365: candidatos_brier = {
+    L367: "RandomForest": resultados_modelos["RandomForest"]["brier_calibrado"],
+    L368: "MLP": resultados_modelos["MLP"]["brier_calibrado"],
+    L369: "LogReg": resultados_modelos["LogReg"]["brier_calibrado"],
+
+--- descarga_historial_baloto.py (218 lineas) ---
+  [Imports / Defs / Clases]:
+    L1: import re
+    L2: import time
+    L3: from datetime import datetime
+    L4: from pathlib import Path
+    L6: import pandas as pd
+    L7: import requests
+    L8: from bs4 import BeautifulSoup
+    L54: def parsear_fecha(texto_fecha: str):
+    L69: def actualizar_historial():
+  [Coincidencias (1, max 60)]:
+    L12: CSV_PATH = DATA_DIR / "historico_baloto.csv"
+
+--- motor_estandar_loteria.py (421 lineas) ---
+  [Imports / Defs / Clases]:
+    L1: import json
+    L2: import re
+    L3: from itertools import combinations
+    L4: from pathlib import Path
+    L5: import numpy as np
+    L6: import pandas as pd
+    L9: def detectar_esquema_loteria(df: pd.DataFrame, nombre_archivo: str = "Baloto & Revancha") -> dict:
+    L44: def _calcular_estadisticas_orden_posicional(
+    L90: def _buscar_lista_recursiva(nodo, claves: tuple[str, ...]) -> list[int]:
+    L107: def ejecutar_motor_estandar(reporte_ml: dict | None = None) -> dict:
+    L114: from red_neuronal_mlp import ejecutar_auditoria_mlp
+  [Coincidencias (71, max 60)]:
+    L108: """Ejecuta el estándar comercial completo: esquema + orden posicional + MLP + espacio 3D."""
+    L112: ruta_mlp = Path("docs/diagnostico_mlp.json")
+    L113: if not ruta_mlp.exists():
+    L114: from red_neuronal_mlp import ejecutar_auditoria_mlp
+    L115: diag_mlp = ejecutar_auditoria_mlp()
+    L117: diag_mlp = json.loads(ruta_mlp.read_text(encoding="utf-8"))
+    L119: df = pd.read_csv("data/historico_baloto.csv", sep=None, engine="python")
+    L141: # Métricas directas por balota (Racha 30s, Rezago Gap, Frecuencia 15s) desde el histórico real
+    L148: b_mlp = diag_mlp["juegos"]["Baloto"]
+    L149: r_mlp = diag_mlp["juegos"]["Revancha"]
+    L151: ens_b = _buscar_lista_recursiva(b_rep, ("ensamble", "convergencia", "top6", "top_6"))
+    L152: ens_r = _buscar_lista_recursiva(r_rep, ("ensamble", "convergencia", "top6", "top_6"))
+    L155: rez_b = _buscar_lista_recursiva(b_rep, ("rezag", "atras", "gap"))
+    L156: rez_r = _buscar_lista_recursiva(r_rep, ("rezag", "atras", "gap"))
+    L159: sb_top_b = _buscar_lista_recursiva(b_rep, ("sb_top", "superbalota_top", "top_sb")) or []
+    L160: sb_top_r = _buscar_lista_recursiva(r_rep, ("sb_top", "superbalota_top", "top_sb")) or []
+    L168: gap_b = next((bk for bk in range(1, min(n_hist, 60) + 1) if b in mat_b[-bk]), 60)
+    L169: gap_r = next((bk for bk in range(1, min(n_hist, 60) + 1) if b in mat_r[-bk]), 60)
+    L170: gap_prom = round((gap_b + gap_r) / 2.0, 1)
+    L172: p_mlp_b = float(b_mlp.get("probabilidades_balotas_pct", {}).get(str(b), 11.6))
+    L173: p_mlp_r = float(r_mlp.get("probabilidades_balotas_pct", {}).get(str(b), 11.6))
+    L174: p_mlp_media = round(0.55 * p_mlp_r + 0.45 * p_mlp_b, 2)
+    L182: razones.append(f"Ensamble Revancha #{idx+1} (+{pts:.0f})")
+    L187: razones.append(f"Ensamble Baloto #{idx+1} (+{pts:.0f})")
+    L189: sc_mlp = round(p_mlp_media * 2.1, 1)
+    L190: if b in b_mlp.get("top10_prediccion", [])[:6] or b in r_mlp.get("top10_prediccion", [])[:6]:
+    L191: razones.append(f"Top Neuronal MLP ({p_mlp_media}% prob)")
+    L199: razones.append("Presión Rezago (+10)")
+    L206: total_b = round(sc_ens + sc_mlp + sc_rr + sc_afi, 1)
+    L218: "vectores": {"mlp": sc_mlp, "ensamble": sc_ens, "racha_rezago": sc_rr, "afinidad": sc_afi},
+    L219: "prob_mlp_bal": p_mlp_b,
+    L220: "prob_mlp_rev": p_mlp_r,
+    L221: "prob_mlp_media": p_mlp_media,
+    L223: "gap_prom": gap_prom,
+    L231: "x_rezago": gap_prom,
+    L233: "z_prob_mlp": p_mlp_media,
+    L250: score_posicional = round(puntaje_global[b] * (0.55 + 0.45 * afi_pos), 1)
+    L253: "score_posicional": score_posicional,
+    L257: "prob_mlp_bal": desglose_vectores[b]["prob_mlp_bal"],
+    L258: "prob_mlp_rev": desglose_vectores[b]["prob_mlp_rev"],
+    L259: "gap_prom": desglose_vectores[b]["gap_prom"],
+    L264: lista_k.sort(key=lambda item: item["score_posicional"], reverse=True)
+    L293: next(c["score_posicional"] for c in candidatos_por_pos[idx + 1] if c["numero"] == val)
+    L326: "score_posicional": titular["score_posicional"],
+    L328: "prob_mlp_bal": titular["prob_mlp_bal"],
+    L329: "prob_mlp_rev": titular["prob_mlp_rev"],
+    L330: "gap_prom": titular["gap_prom"],
+    L337: # Expediente #6: Superbalota (01..16)
+    L346: raz_sb.append(f"Ensamble SB Revancha #{idx+1} (+{pts:.0f})")
+    L351: raz_sb.append(f"Ensamble SB Baloto #{idx+1} (+{pts:.0f})")
+    L353: p_sb_r = float(r_mlp.get("probabilidades_sb_pct", {}).get(str(sb), 6.25))
+    L354: p_sb_b = float(b_mlp.get("probabilidades_sb_pct", {}).get(str(sb), 6.25))
+    L355: sc_mlp_sb = round((0.55 * p_sb_r + 0.45 * p_sb_b) * 3.2, 1)
+    L356: sc_sb += sc_mlp_sb
+    L357: if sb in r_mlp.get("sb_top4_prediccion", [])[:3] or sb in b_mlp.get("sb_top4_prediccion", [])[:3]:
+    L358: raz_sb.append(f"MLP SB (Rev {p_sb_r}% / Bal {p_sb_b}%)")
+    L362: "score_posicional": round(sc_sb, 1),
+    L363: "prob_mlp_bal": p_sb_b,
+    L364: "prob_mlp_rev": p_sb_r,
+    L368: cands_sb.sort(key=lambda x: x["score_posicional"], reverse=True)
+
+--- portfolio_ds.py (1587 lineas) ---
+  [Imports / Defs / Clases]:
+    L1: from reporte_ejecutivo import (
+    L6: import argparse
+    L7: from datetime import datetime
+    L8: import json
+    L9: import os
+    L10: from pathlib import Path
+    L11: from urllib.parse import quote_plus
+    L13: from dotenv import load_dotenv
+    L14: import numpy as np
+    L15: import pandas as pd
+    L16: import plotly.express as px
+    L17: import plotly.io as pio
+    L18: from sqlalchemy import create_engine, text
+    L19: from sqlalchemy.engine import Engine
+    L100: def obtener_engine_mysql() -> Engine:
+    L112: def inicializar_mysql(engine: Engine):
+    L146: def clasificar_premio(aciertos_bolas: int, acerto_sb: bool) -> tuple[str, int, int]:
+    L166: def construir_conclusion_narrativa(
+    L211: def registrar_pronostico_actual(engine: Engine, reporte: dict):
+    L253: def auditar_sorteos_pendientes(engine: Engine, df_hist: pd.DataFrame) -> int:
+    L343: def registrar_apuesta_manual(
+    L399: def calcular_metricas_por_balota(
+    L465: def estilizar_figura_glass(fig, height: int = 350):
+    L497: def construir_visuales_plotly_express(
+    L787: def generar_portal_html(engine: Engine, reporte: dict, df_hist: pd.DataFrame):
+    L805: def clase_conclusion(data_juego: dict) -> str:
+    L1547: def main():
+  [Coincidencias (181, max 60)]:
+    L24: CSV_PATH = BASE_DIR / "data" / "historico_baloto.csv"
+    L30: EXPORT_CSV_PATH = REPORTS_DIR / "bitacora_seguimiento.csv"
+    L34: TABLA_PREMIOS = [
+    L37: "Gran Acumulado (Premio Mayor)",
+    L43: "Segundo Premio (Sin Superbalota)",
+    L47: ("4 + SB", "Tercer Premio", "1 en 81.061", "Premio medio-alto"),
+    L48: ("4 Balotas", "Cuarto Premio", "1 en 5.404", "Premio medio"),
+    L49: ("3 + SB", "Quinto Premio", "1 en 2.191", "Recupera varias jugadas"),
+    L50: ("3 Balotas", "Sexto Premio", "1 en 146", "Premio frecuente base"),
+    L51: ("2 + SB", "Séptimo Premio", "1 en 172", "Premio frecuente con SB"),
+    L54: "Octavo Premio (Reintegro)",
+    L62: "Ensamble ML (RF + ET)",
+    L68: "Walk-Forward (30 sorteos)",
+    L74: "Brier Score",
+    L75: "Error cuadrático de calibración probabilística (0 = perfecto, 0,25 = azar).",
+    L86: "Rezagadas (Gap / Retraso)",
+    L88: "Ciclo teórico medio ~8,6 sorteos; gaps >15 marcan alta ausencia.",
+    L94: "Más del 70% de ganadores cae en esta campana estructural.",
+    L123: superbalota INT NOT NULL,
+    L125: paridad VARCHAR(15) NOT NULL,
+    L128: premio_cop BIGINT NOT NULL DEFAULT 0,
+    L134: aciertos_balotas INT NULL,
+    L136: categoria_premio VARCHAR(60) NULL,
+    L137: nivel_premio INT NOT NULL DEFAULT 0,
+    L139: UNIQUE KEY uq_jugada (sorteo_objetivo, juego, estrategia, numeros, superbalota)
+    L146: def clasificar_premio(aciertos_bolas: int, acerto_sb: bool) -> tuple[str, int, int]:
+    L147: if aciertos_bolas == 5 and acerto_sb:
+    L149: if aciertos_bolas == 5:
+    L150: return "5 Balotas (2do Premio)", 7, 35000000
+    L151: if aciertos_bolas == 4 and acerto_sb:
+    L152: return "4 + SB (3er Premio)", 6, 1800000
+    L153: if aciertos_bolas == 4:
+    L154: return "4 Balotas (4to Premio)", 5, 120000
+    L155: if aciertos_bolas == 3 and acerto_sb:
+    L156: return "3 + SB (5to Premio)", 4, 45000
+    L157: if aciertos_bolas == 3:
+    L158: return "3 Balotas (6to Premio)", 3, 12000
+    L159: if aciertos_bolas == 2 and acerto_sb:
+    L160: return "2 + SB (7mo Premio)", 2, 10000
+    L161: if aciertos_bolas == 0 and acerto_sb:
+    L163: return f"Sin premio ({aciertos_bolas}B{' + SB' if acerto_sb else ''})", 0, 0
+    L172: ev = data_juego["evaluacion_walk_forward"]
+    L178: rezagadas = radar["top5_rezagadas_gap"]
+    L180: sbs = radar["top3_superbalotas"]
+    L189: ventaja_t10 = ev["promedio_aciertos_top10"] - ev["baseline_azar_top10"]
+    L193: else "se mantiene calibrado frente a la varianza aleatoria del balotero"
+    L200: f"Para el sorteo #{sorteo_obj} ({dia_obj}) en {juego}, el ensamble evaluó ventanas "
+    L201: f"de 15 y 40 sorteos junto al retraso (gap) de cada balota. En validación Walk-Forward, "
+    L202: f"el modelo {estado_modelo} (Brier Score: {ev['brier_score']}). "
+    L205: f"Se sugiere como línea base la Estrategia A ({nums_a} | SB {jug_a['superbalota']:02d}) "
+    L206: f"por su suma central ({jug_a['suma']}), paridad ({jug_a['pares_impares']}) y "
+    L207: f"{jug_a['mayores_31']} balotas >31 con Superbalota #{sbs[0]:02d}."
+    L219: estrategia, numeros, superbalota, suma, paridad, mayores_31,
+    L220: costo_cop, premio_cop, conclusion_modelo, estado
+    L223: :estrategia, :numeros, :sb, :suma, :paridad, :altos,
+    L244: "sb": int(sug["superbalota"]),
+    L246: "paridad": sug["pares_impares"],
+    L253: def auditar_sorteos_pendientes(engine: Engine, df_hist: pd.DataFrame) -> int:
+    L257: "SELECT id, sorteo_objetivo, juego, origen, numeros, superbalota "
+    L265: df_idx = df_hist.set_index("Sorteo_Estimado")
+
+--- red_neuronal_mlp.py (210 lineas) ---
+  [Imports / Defs / Clases]:
+    L1: import json
+    L2: import re
+    L3: from pathlib import Path
+    L4: import numpy as np
+    L5: import pandas as pd
+    L6: from sklearn.metrics import brier_score_loss
+    L7: from sklearn.neural_network import MLPClassifier
+    L8: from sklearn.preprocessing import StandardScaler
+    L11: def _cargar_sorteos_y_sb(juego: str) -> tuple[list[set[int]], list[int], list[str]]:
+    L47: def _matriz_balotas(sorteos: list[set[int]], ini: int, fin: int) -> tuple[np.ndarray, np.ndarray]:
+    L67: def _matriz_sb(sbs: list[int], ini: int, fin: int) -> tuple[np.ndarray, np.ndarray]:
+    L87: def entrenar_y_evaluar_mlp(juego: str) -> dict:
+    L189: def ejecutar_auditoria_mlp() -> dict:
+  [Coincidencias (49, max 60)]:
+    L6: from sklearn.metrics import brier_score_loss
+    L7: from sklearn.neural_network import MLPClassifier
+    L12: """Separa estrictamente las 5 balotas y la Superbalota de Baloto o Revancha."""
+    L13: archivo = Path("data/historico_baloto.csv")
+    L56: gap = 50
+    L59: gap = back
+    L61: f_hist = sum(1 for s in sorteos[:t] if b in s) / float(t)
+    L62: X_rows.append([f15, f40, gap / 50.0, f_hist, float(b % 2), 1.0 if b > 31 else 0.0, b / 43.0])
+    L76: gap = 35
+    L79: gap = back
+    L81: f_hist = sum(1 for x in sbs[:t] if x == sb) / float(t)
+    L82: X_rows.append([f20, f50, gap / 35.0, f_hist, float(sb % 2), sb / 16.0])
+    L87: def entrenar_y_evaluar_mlp(juego: str) -> dict:
+    L99: mlp_wf = MLPClassifier(
+    L100: hidden_layer_sizes=(32, 16), activation="relu", alpha=0.06,
+    L103: mlp_wf.fit(sc_wf.fit_transform(X_tr), y_tr)
+    L104: probs_wf = mlp_wf.predict_proba(sc_wf.transform(X_te))[:, 1]
+    L105: brier_mlp = float(brier_score_loss(y_te, probs_wf))
+    L117: mlp_full = MLPClassifier(
+    L118: hidden_layer_sizes=(32, 16), activation="relu", alpha=0.06,
+    L121: mlp_full.fit(sc_full.fit_transform(X_full), y_full)
+    L128: gap = next((bk for bk in range(1, min(n_total, 50) + 1) if b in sorteos[n_total - bk]), 50)
+    L129: f_hist = sum(1 for s in sorteos if b in s) / float(n_total)
+    L130: X_next.append([f15, f40, gap / 50.0, f_hist, float(b % 2), 1.0 if b > 31 else 0.0, b / 43.0])
+    L132: probs_next = mlp_full.predict_proba(sc_full.transform(np.array(X_next, dtype=np.float32)))[:, 1]
+    L137: # 2. Red Neuronal Superbalota (01..16)
+    L141: mlps_wf = MLPClassifier(
+    L142: hidden_layer_sizes=(16, 8), activation="relu", alpha=0.08,
+    L145: mlps_wf.fit(scs_wf.fit_transform(Xs_tr), ys_tr)
+    L146: probs_sb_wf = mlps_wf.predict_proba(scs_wf.transform(Xs_te))[:, 1]
+    L155: mlps_full = MLPClassifier(
+    L156: hidden_layer_sizes=(16, 8), activation="relu", alpha=0.08,
+    L159: mlps_full.fit(scs_full.fit_transform(Xs_full), ys_full)
+    L166: gap_s = next((bk for bk in range(1, min(n_total, 35) + 1) if sbs[n_total - bk] == sb), 35)
+    L168: Xs_next.append([f20, f50, gap_s / 35.0, f_h, float(sb % 2), sb / 16.0])
+    L170: probs_sb_next = mlps_full.predict_proba(scs_full.transform(np.array(Xs_next, dtype=np.float32)))[:, 1]
+    L177: "brier_score": round(brier_mlp, 4),
+    L178: "top5_aciertos_wf": round(float(np.mean(ac_t5)), 4),
+    L179: "top10_aciertos_wf": round(float(np.mean(ac_t10)), 4),
+    L183: "sb_top3_acierto_wf_pct": round(float(np.mean(ac_sb_t3)) * 100, 1),
+    L189: def ejecutar_auditoria_mlp() -> dict:
+    L191: "modelo": "Red Neuronal Dual (Balotas 32x16 + Superbalota 16x8)",
+    L193: "Baloto": entrenar_y_evaluar_mlp("Baloto"),
+    L194: "Revancha": entrenar_y_evaluar_mlp("Revancha"),
+    L197: out_path = Path("docs/diagnostico_mlp.json")
+    L204: res = ejecutar_auditoria_mlp()
+    L207: f"🧠 [{j}] Cols: {d['columnas_auditadas']} | Brier: {d['brier_score']} | "
+    L208: f"Top-10 WF: {d['top10_aciertos_wf']} | Top-5 MLP: {d['top10_prediccion'][:5]} | "
+    L209: f"SB MLP Top-3: {d['sb_top4_prediccion'][:3]} (Acierto SB T3: {d['sb_top3_acierto_wf_pct']}%)"
+
+--- reporte_ejecutivo.py (1835 lineas) ---
+  [Imports / Defs / Clases]:
+    L1: import json
+    L2: import math
+    L3: from html import escape as html_esc
+    L4: from pathlib import Path
+    L5: from xml.sax.saxutils import escape as xml_esc
+    L7: import numpy as np
+    L8: import pandas as pd
+    L9: import plotly.graph_objects as go
+    L10: from plotly.subplots import make_subplots
+    L11: from reportlab.lib import colors
+    L12: from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
+    L13: from reportlab.lib.pagesizes import letter
+    L14: from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+    L15: from reportlab.lib.units import inch
+    L16: from reportlab.pdfbase import pdfmetrics
+    L17: from reportlab.pdfbase.ttfonts import TTFont
+    L18: from reportlab.platypus import (
+    L30: from motor_estandar_loteria import ejecutar_motor_estandar
+    L62: def _registrar_fuente_editorial() -> None:
+    L132: def _esc(val: object) -> str:
+    L136: def _cargar_json_con_respaldo(ruta: Path, modulo_fallback: str | None = None) -> dict | None:
+    L152: def _cargar_auditoria_profunda() -> dict | None:
+    L156: def _cargar_comparativa_rf_mlp() -> dict | None:
+    L160: def _aplicar_estilo_plotly(fig: go.Figure, titulo: str = "", h: int = 300, margins: dict | None = None) -> go.Figure:
+    L180: def _repeler_etiquetas(puntos: list[tuple[float, float, str]], xmin: float, xmax: float, ymin: float, ymax: float) -> li
+    L214: def graficar_benchmark_brier_2x2(comp: dict) -> go.Figure:
+    L305: def graficar_importancia_rf(comp: dict) -> go.Figure:
+    L349: def graficar_hazard_rate(aud: dict) -> go.Figure:
+    L399: def graficar_cuadrante_dinamica(aud: dict, estandar: dict) -> go.Figure:
+    L496: def graficar_wilson_bandas(aud: dict, estandar: dict) -> go.Figure:
+    L555: def graficar_cdf_posicional(aud: dict, estandar: dict) -> go.Figure:
+    L604: def graficar_superbalota_completa(aud: dict, estandar: dict) -> go.Figure:
+    L646: def graficar_micro_posicion(exp: dict) -> go.Figure:
+    L678: def construir_figura_3d_web(estandar: dict) -> go.Figure:
+    L762: def generar_ficha_html(reporte: dict) -> str:
+    L841: def generar_ficha_texto(reporte: dict) -> str:
+    L880: def _pintar_lienzo_editorial(canvas, doc) -> None:
+    L914: def _construir_estilos() -> dict[str, ParagraphStyle]:
+    L938: def _bloque_titulo_seccion(st: dict, numero: str, titulo: str, subtitulo: str) -> Table:
+    L957: def _caja_explicacion(st: dict, titulo: str, html_cuerpo: str, color_borde: str = C_BLUE, color_bg: str = C_BLUE_BG) -> 
+    L974: def _explicar_seleccion_posicion(exp: dict, estandar: dict) -> str:
+    L1003: def _construir_tarjeta_posicion(st: dict, exp: dict, aud: dict | None, estandar: dict, ruta_png: Path) -> KeepTogether:
+    L1093: def generar_informe_ejecutivo_pdf(
+    L1118: def _exportar_png(fig: go.Figure, nombre: str, w: int, h: int) -> Path:
+  [Coincidencias (218, max 60)]:
+    L11: from reportlab.lib import colors
+    L12: from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
+    L13: from reportlab.lib.pagesizes import letter
+    L14: from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+    L15: from reportlab.lib.units import inch
+    L16: from reportlab.pdfbase import pdfmetrics
+    L17: from reportlab.pdfbase.ttfonts import TTFont
+    L18: from reportlab.platypus import (
+    L39: C_TEAL = "#0F766E"        # Revancha / calibrado positivo
+    L107: "f_hist": "Frecuencia acumulada (f_hist)",
+    L108: "b_norm": "Número normalizado (b_norm)",
+    L109: "gap_cap60": "Rezago tope 60s (gap)",
+    L119: "prev_sb": "Superbalota anterior",
+    L120: "prev_sb_par": "Paridad SB anterior",
+    L127: "paridad": "Paridad de la balota",
+    L156: def _cargar_comparativa_rf_mlp() -> dict | None:
+    L157: return _cargar_json_con_respaldo(Path("docs/comparativa_rf_mlp.json"), "comparar_rf_vs_mlp")
+    L214: def graficar_benchmark_brier_2x2(comp: dict) -> go.Figure:
+    L215: """Matriz 2x2: Brier Crudo vs Brier Calibrado vs Azar Puro (Baloto y Revancha)."""
+    L218: ("Baloto", "superbalota", "Baloto — Superbalota (01-16)", 1, 2),
+    L220: ("Revancha", "superbalota", "Revancha — Superbalota (01-16)", 2, 2),
+    L228: etiquetas_x = ["RF", "MLP", "LogReg", "RF+MLP"]
+    L229: claves_m = ["RandomForest", "MLP", "LogReg", "Ensamble_RF_MLP"]
+    L233: base = float(g["brier_baseline_azar"])
+    L234: raws = [float(g["modelos"][k]["brier_raw"]) for k in claves_m]
+    L235: cals = [float(g["modelos"][k]["brier_calibrado"]) for k in claves_m]
+    L240: name="Brier Crudo (rojo = sobreajuste)" if (r == 1 and c == 1) else "Brier Crudo",
+    L254: name="Brier Calibrado (con alpha*)",
+    L277: if grupo == "superbalota" and y_max - y_min < 0.0015:
+    L294: bargap=0.28,
+    L299: "Comparativa de Error Brier fuera de muestra (menor barra = mejor calibración)",
+    L312: estaticas = {"f_hist", "b_norm"}
+    L349: def graficar_hazard_rate(aud: dict) -> go.Figure:
+    L355: subplot_titles=["Balotas 01-43 (Azar: 11.63%)", "Superbalota 01-16 (Azar: 6.25%)"],
+    L358: for col_idx, (grupo, base) in enumerate([("balotas", 11.63), ("superbalota", 6.25)], 1):
+    L359: v_bal = [float(aud["juegos"]["Baloto"][grupo]["hazard_global_por_gap_pct"][t]) for t in tramos]
+    L360: v_rev = [float(aud["juegos"]["Revancha"][grupo]["hazard_global_por_gap_pct"][t]) for t in tramos]
+    L388: bargap=0.25,
+    L393: "Hazard Rate: Probabilidad real de salir según cuántos sorteos lleva atrasada",
+    L496: def graficar_wilson_bandas(aud: dict, estandar: dict) -> go.Figure:
+    L497: """Intervalos de confianza de Wilson 95% para Baloto y Revancha (01-43)."""
+    L503: subplot_titles=["Baloto — Frecuencia Observada e IC Wilson 95%", "Revancha — Frecuencia Observada e IC Wilson 95%"],
+    L513: lo, hi = float(e["wilson_95_pct"][0]), float(e["wilson_95_pct"][1])
+    L549: "Auditoría de Frecuencia Histórica con Intervalos de Wilson 95%",
+    L604: def graficar_superbalota_completa(aud: dict, estandar: dict) -> go.Figure:
+    L605: """Comparativa completa de las 16 Superbalotas (Baloto vs Revancha vs Azar 6.25%)."""
+    L606: sb_e = estandar["expediente_superbalota"]
+    L615: y_b = [float(aud["juegos"]["Baloto"]["superbalota"]["expedientes_por_numero"][str(b)]["frec_pct"]) for b in nums]
+    L616: y_r = [float(aud["juegos"]["Revancha"]["superbalota"]["expedientes_por_numero"][str(b)]["frec_pct"]) for b in nums]
+    L635: fig.update_xaxes(title="Número de Superbalota", tickfont=dict(size=8.2, color=C_INK), title_font=dict(size=8.5))
+    L637: fig.update_layout(barmode="group", bargap=0.22, legend=dict(orientation="h", yanchor="top", y=-0.22, xanchor="center", x
+    L640: f"Auditoría Completa Superbalota (01-{max_sb:02d}): Frecuencia Observada vs. Azar Puro",
+    L651: vals = [float(c["score_posicional"]) for c in cands]
+    L690: x=[u["x_rezago"] for u in otros],
+    L692: z=[u["z_prob_mlp"] for u in otros],
+    L701: x=[u["x_rezago"] for u in fijadas],
+    L703: z=[u["z_prob_mlp"] for u in fijadas],
+    L716: x=[u["x_rezago"] for u in pts_pos],
+    L718: z=[u["z_prob_mlp"] for u in pts_pos],
+    L740: title=dict(text="Espacio 3D Interactivo: Rezago (X) x Racha 30s (Y) x Prob. MLP % (Z)", font=dict(family=FONT_FAMILY_PLO
+
+=== 3. ESQUEMA Y ULTIMAS FILAS DE CSV ===
+
+--- data/historico_baloto.csv (1082 filas incl. cabecera) ---
+  Cabecera (17 cols): ['\ufeffSorteo_Estimado', 'Fecha', 'Dia_Semana', 'Posicion_Semana', 'Esquema_Semanal', 'Baloto_1', 'Baloto_2', 'Baloto_3', 'Baloto_4', 'Baloto_5', 'Baloto_SB', 'Revancha_1', 'Revancha_2', 'Revancha_3', 'Revancha_4', 'Revancha_5', 'Revancha_SB']
+  Primeras 3 filas:
+    ['1671', '2017-04-22', 'Sábado', '3', '2_Dias (Mie-Sab)', '15', '28', '36', '37', '41', '10', '', '', '', '', '', '']
+    ['1672', '2017-04-26', 'Miércoles', '2', '2_Dias (Mie-Sab)', '1', '2', '25', '31', '33', '14', '', '', '', '', '', '']
+    ['1673', '2017-04-29', 'Sábado', '3', '2_Dias (Mie-Sab)', '6', '19', '25', '28', '36', '1', '', '', '', '', '', '']
+  Ultimas 8 filas:
+    ['2744', '2026-12-05', 'Sábado', '3', '3_Dias (Lun-Mie-Sab)', '3', '4', '19', '23', '30', '10', '15', '20', '23', '28', '37', '13']
+    ['2745', '2026-12-07', 'Lunes', '1', '3_Dias (Lun-Mie-Sab)', '2', '7', '11', '34', '40', '15', '8', '9', '24', '29', '37', '8']
+    ['2746', '2026-12-09', 'Miércoles', '2', '3_Dias (Lun-Mie-Sab)', '1', '7', '24', '30', '38', '8', '2', '23', '29', '31', '43', '14']
+    ['2747', '2026-12-12', 'Sábado', '3', '3_Dias (Lun-Mie-Sab)', '12', '13', '22', '29', '42', '10', '11', '14', '17', '23', '33', '4']
+    ['2748', '2026-12-14', 'Lunes', '1', '3_Dias (Lun-Mie-Sab)', '3', '4', '12', '15', '35', '14', '13', '15', '29', '31', '35', '4']
+    ['2749', '2026-12-16', 'Miércoles', '2', '3_Dias (Lun-Mie-Sab)', '6', '8', '15', '23', '33', '9', '6', '19', '33', '34', '39', '6']
+    ['2750', '2026-12-19', 'Sábado', '3', '3_Dias (Lun-Mie-Sab)', '12', '16', '18', '21', '29', '14', '3', '5', '14', '30', '37', '11']
+    ['2751', '2026-12-21', 'Lunes', '1', '3_Dias (Lun-Mie-Sab)', '6', '10', '13', '26', '39', '6', '16', '23', '25', '26', '27', '12']
+
+--- reports/bitacora_seguimiento.csv (36 filas incl. cabecera) ---
+  Cabecera (24 cols): ['\ufeffid', 'fecha_registro', 'sorteo_objetivo', 'dia_objetivo', 'juego', 'origen', 'estrategia', 'numeros', 'superbalota', 'suma', 'paridad', 'mayores_31', 'costo_cop', 'premio_cop', 'conclusion_modelo', 'estado', 'fecha_sorteo_real', 'resultado_real', 'sb_real', 'aciertos_balotas', 'acerto_sb', 'categoria_premio', 'nivel_premio', 'diagnostico_post']
+  Primeras 3 filas:
+    ['229', '2026-12-21 14:17:22', '2751', 'Lunes', 'Baloto', 'ML_AUTO', 'A - Consenso ML Equilibrada', '03-12-20-35-43', '10', '113', '2P/3I', '2', '0', '0', 'Para el sorteo #2751 (Lunes) en Baloto, el ensamble evaluó ventanas de 15 y 40 sorteos junto al retraso (gap) de cada balota. En validación Walk-Forward, el modelo se mantiene calibrado frente a la varianza aleatoria del balotero (Brier Score: 0.1031). Las balotas de mayor convergencia estadística son [20, 25, 35], respaldadas por la racha reciente [42, 6, 33] y la presión por retraso [32, 17, 31]. Se sugiere como línea base la Estrategia A (03 - 12 - 20 - 35 - 43 | SB 10) por su suma central (113), paridad (2P/3I) y 2 balotas >31 con Superbalota #10.', 'PENDIENTE', '', '', '', '', '', '', '0', '']
+    ['230', '2026-12-21 14:17:22', '2751', 'Lunes', 'Baloto', 'ML_AUTO', 'B - Momentum & Día Objetivo', '04-11-12-33-35', '7', '95', '2P/3I', '2', '0', '0', 'Para el sorteo #2751 (Lunes) en Baloto, el ensamble evaluó ventanas de 15 y 40 sorteos junto al retraso (gap) de cada balota. En validación Walk-Forward, el modelo se mantiene calibrado frente a la varianza aleatoria del balotero (Brier Score: 0.1031). Las balotas de mayor convergencia estadística son [20, 25, 35], respaldadas por la racha reciente [42, 6, 33] y la presión por retraso [32, 17, 31]. Se sugiere como línea base la Estrategia A (03 - 12 - 20 - 35 - 43 | SB 10) por su suma central (113), paridad (2P/3I) y 2 balotas >31 con Superbalota #10.', 'PENDIENTE', '', '', '', '', '', '', '0', '']
+    ['231', '2026-12-21 14:17:22', '2751', 'Lunes', 'Baloto', 'ML_AUTO', 'C - Rezagadas & Altos (>31)', '14-17-25-32-43', '15', '131', '2P/3I', '2', '0', '0', 'Para el sorteo #2751 (Lunes) en Baloto, el ensamble evaluó ventanas de 15 y 40 sorteos junto al retraso (gap) de cada balota. En validación Walk-Forward, el modelo se mantiene calibrado frente a la varianza aleatoria del balotero (Brier Score: 0.1031). Las balotas de mayor convergencia estadística son [20, 25, 35], respaldadas por la racha reciente [42, 6, 33] y la presión por retraso [32, 17, 31]. Se sugiere como línea base la Estrategia A (03 - 12 - 20 - 35 - 43 | SB 10) por su suma central (113), paridad (2P/3I) y 2 balotas >31 con Superbalota #10.', 'PENDIENTE', '', '', '', '', '', '', '0', '']
+  Ultimas 8 filas:
+    ['4', '2026-12-13 14:11:11', '2748', 'Lunes', 'Revancha', 'ML_AUTO', 'A - Consenso ML Equilibrada', '08-14-31-33-37', '3', '123', '2P/3I', '2', '0', '0', 'Para el sorteo #2748 (Lunes) en Revancha, el ensamble evaluó ventanas de 15 y 40 sorteos junto al retraso (gap) de cada balota. En validación Walk-Forward, el modelo supera al azar en Top-10 (+0.104 balotas/sorteo) (Brier Score: 0.103). Las balotas de mayor convergencia estadística son [23, 33, 37], respaldadas por la racha reciente [37, 33, 23] y la presión por retraso [41, 36, 32]. Se sugiere como línea base la Estrategia A (08 - 14 - 31 - 33 - 37 | SB 03) por su suma central (123), paridad (2P/3I) y 2 balotas >31 con Superbalota #03.', 'AUDITADO', '2026-12-14', '13-15-29-31-35', '4.0', '1.0', '0.0', 'Sin premio (1B)', '0', 'Sin premio (1B) | Suma real: 123 (en rango); Altos >31: 1; Ajustar rezagadas/día']
+    ['5', '2026-12-13 14:11:11', '2748', 'Lunes', 'Revancha', 'ML_AUTO', 'B - Momentum & Día Objetivo', '08-14-23-33-37', '9', '115', '2P/3I', '2', '0', '0', 'Para el sorteo #2748 (Lunes) en Revancha, el ensamble evaluó ventanas de 15 y 40 sorteos junto al retraso (gap) de cada balota. En validación Walk-Forward, el modelo supera al azar en Top-10 (+0.104 balotas/sorteo) (Brier Score: 0.103). Las balotas de mayor convergencia estadística son [23, 33, 37], respaldadas por la racha reciente [37, 33, 23] y la presión por retraso [41, 36, 32]. Se sugiere como línea base la Estrategia A (08 - 14 - 31 - 33 - 37 | SB 03) por su suma central (123), paridad (2P/3I) y 2 balotas >31 con Superbalota #03.', 'AUDITADO', '2026-12-14', '13-15-29-31-35', '4.0', '0.0', '0.0', 'Sin premio (0B)', '0', 'Sin premio (0B) | Suma real: 123 (en rango); Altos >31: 1; Ajustar rezagadas/día']
+    ['6', '2026-12-13 14:11:11', '2748', 'Lunes', 'Revancha', 'ML_AUTO', 'C - Rezagadas & Altos (>31)', '06-19-32-36-41', '16', '134', '3P/2I', '3', '0', '0', 'Para el sorteo #2748 (Lunes) en Revancha, el ensamble evaluó ventanas de 15 y 40 sorteos junto al retraso (gap) de cada balota. En validación Walk-Forward, el modelo supera al azar en Top-10 (+0.104 balotas/sorteo) (Brier Score: 0.103). Las balotas de mayor convergencia estadística son [23, 33, 37], respaldadas por la racha reciente [37, 33, 23] y la presión por retraso [41, 36, 32]. Se sugiere como línea base la Estrategia A (08 - 14 - 31 - 33 - 37 | SB 03) por su suma central (123), paridad (2P/3I) y 2 balotas >31 con Superbalota #03.', 'AUDITADO', '2026-12-14', '13-15-29-31-35', '4.0', '0.0', '0.0', 'Sin premio (0B)', '0', 'Sin premio (0B) | Suma real: 123 (en rango); Altos >31: 1; Ajustar rezagadas/día']
+    ['172', '2026-12-14 21:42:50', '2748', 'Lunes', 'Revancha', 'ML_AUTO', 'A - Consenso ML Equilibrada', '08-14-29-33-37', '3', '121', '2P/3I', '2', '0', '0', 'Para el sorteo #2748 (Lunes) en Revancha, el ensamble evaluó ventanas de 15 y 40 sorteos junto al retraso (gap) de cada balota. En validación Walk-Forward, el modelo supera al azar en Top-10 (+0.104 balotas/sorteo) (Brier Score: 0.103). Las balotas de mayor convergencia estadística son [23, 33, 37], respaldadas por la racha reciente [37, 33, 23] y la presión por retraso [41, 36, 32]. Se sugiere como línea base la Estrategia A (08 - 14 - 29 - 33 - 37 | SB 03) por su suma central (121), paridad (2P/3I) y 2 balotas >31 con Superbalota #03.', 'AUDITADO', '2026-12-14', '13-15-29-31-35', '4.0', '1.0', '0.0', 'Sin premio (1B)', '0', 'Sin premio (1B) | Suma real: 123 (en rango); Altos >31: 1; Ajustar rezagadas/día']
+    ['173', '2026-12-14 21:42:50', '2748', 'Lunes', 'Revancha', 'ML_AUTO', 'B - Momentum & Día Objetivo', '14-23-26-33-37', '9', '133', '2P/3I', '2', '0', '0', 'Para el sorteo #2748 (Lunes) en Revancha, el ensamble evaluó ventanas de 15 y 40 sorteos junto al retraso (gap) de cada balota. En validación Walk-Forward, el modelo supera al azar en Top-10 (+0.104 balotas/sorteo) (Brier Score: 0.103). Las balotas de mayor convergencia estadística son [23, 33, 37], respaldadas por la racha reciente [37, 33, 23] y la presión por retraso [41, 36, 32]. Se sugiere como línea base la Estrategia A (08 - 14 - 29 - 33 - 37 | SB 03) por su suma central (121), paridad (2P/3I) y 2 balotas >31 con Superbalota #03.', 'AUDITADO', '2026-12-14', '13-15-29-31-35', '4.0', '0.0', '0.0', 'Sin premio (0B)', '0', 'Sin premio (0B) | Suma real: 123 (en rango); Altos >31: 1; Ajustar rezagadas/día']
+    ['174', '2026-12-14 21:42:50', '2748', 'Lunes', 'Revancha', 'ML_AUTO', 'C - Rezagadas & Altos (>31)', '03-19-32-36-41', '16', '131', '2P/3I', '3', '0', '0', 'Para el sorteo #2748 (Lunes) en Revancha, el ensamble evaluó ventanas de 15 y 40 sorteos junto al retraso (gap) de cada balota. En validación Walk-Forward, el modelo supera al azar en Top-10 (+0.104 balotas/sorteo) (Brier Score: 0.103). Las balotas de mayor convergencia estadística son [23, 33, 37], respaldadas por la racha reciente [37, 33, 23] y la presión por retraso [41, 36, 32]. Se sugiere como línea base la Estrategia A (08 - 14 - 29 - 33 - 37 | SB 03) por su suma central (121), paridad (2P/3I) y 2 balotas >31 con Superbalota #03.', 'AUDITADO', '2026-12-14', '13-15-29-31-35', '4.0', '0.0', '0.0', 'Sin premio (0B)', '0', 'Sin premio (0B) | Suma real: 123 (en rango); Altos >31: 1; Ajustar rezagadas/día']
+    ['184', '2026-12-15 00:33:10', '2748', 'Miércoles', 'Revancha', 'ML_AUTO', 'A - Consenso ML Equilibrada', '02-08-23-33-37', '3', '103', '2P/3I', '2', '0', '0', 'Para el sorteo #2748 (Miércoles) en Revancha, el ensamble evaluó ventanas de 15 y 40 sorteos junto al retraso (gap) de cada balota. En validación Walk-Forward, el modelo supera al azar en Top-10 (+0.104 balotas/sorteo) (Brier Score: 0.103). Las balotas de mayor convergencia estadística son [23, 33, 37], respaldadas por la racha reciente [37, 33, 23] y la presión por retraso [41, 36, 32]. Se sugiere como línea base la Estrategia A (02 - 08 - 23 - 33 - 37 | SB 03) por su suma central (103), paridad (2P/3I) y 2 balotas >31 con Superbalota #03.', 'AUDITADO', '2026-12-14', '13-15-29-31-35', '4.0', '0.0', '0.0', 'Sin premio (0B)', '0', 'Sin premio (0B) | Suma real: 123 (en rango); Altos >31: 1; Ajustar rezagadas/día']
+    ['186', '2026-12-15 00:33:10', '2748', 'Miércoles', 'Revancha', 'ML_AUTO', 'C - Rezagadas & Altos (>31)', '06-19-21-36-41', '10', '123', '2P/3I', '2', '0', '0', 'Para el sorteo #2748 (Miércoles) en Revancha, el ensamble evaluó ventanas de 15 y 40 sorteos junto al retraso (gap) de cada balota. En validación Walk-Forward, el modelo supera al azar en Top-10 (+0.104 balotas/sorteo) (Brier Score: 0.103). Las balotas de mayor convergencia estadística son [23, 33, 37], respaldadas por la racha reciente [37, 33, 23] y la presión por retraso [41, 36, 32]. Se sugiere como línea base la Estrategia A (02 - 08 - 23 - 33 - 37 | SB 03) por su suma central (103), paridad (2P/3I) y 2 balotas >31 con Superbalota #03.', 'AUDITADO', '2026-12-14', '13-15-29-31-35', '4.0', '0.0', '0.0', 'Sin premio (0B)', '0', 'Sin premio (0B) | Suma real: 123 (en rango); Altos >31: 1; Ajustar rezagadas/día']
+
+=== 4. RESUMEN DE JSON (claves y bitacora) ===
+
+--- .vscode/settings.json (0.3 KB) ---
+  Claves raiz: ['python.defaultInterpreterPath', 'python.terminal.activateEnvironment', 'python.analysis.extraPaths', 'ruff.enable', 'black-formatter.importStrategy', 'isort.importStrategy']
+    python.defaultInterpreterPath: /Users/oxpol/DevLab.nosync/GitHub/Git.WorkFolio/ML.Millonario/.venv/bin/python
+    python.terminal.activateEnvironment: True
+    python.analysis.extraPaths: list (1 items)
+    ruff.enable: False
+    black-formatter.importStrategy: fromEnvironment
+    isort.importStrategy: fromEnvironment
+
+--- data/bitacora_predicciones.json (0.1 KB) ---
+{
+  "nota": "Registra aquí tus predicciones ejecutadas antes de cada sorteo.",
+  "predicciones": []
+}
+
+--- docs/auditoria_profunda.json (89.4 KB) ---
+  Claves raiz: ['juegos', 'bitacora_feedback']
+    juegos: dict (2 claves) -> ['Baloto', 'Revancha']
+    bitacora_feedback: dict (4 claves) -> ['total_registradas', 'evaluadas', 'detalle', 'peso_adaptativo_nota']
+
+--- docs/comparativa_rf_mlp.json (19.0 KB) ---
+  Claves raiz: ['juegos', 'nota']
+    juegos: dict (2 claves) -> ['Baloto', 'Revancha']
+    nota: * = alpha*==0.0 (modelo contraido al prior uniforme; sin senal calibrable sobre 
+
+--- docs/diagnostico_estandar.json (28.1 KB) ---
+  Claves raiz: ['esquema_estandar', 'jugada_maestra', 'expedientes_6_posiciones', 'expediente_superbalota', 'universo_3d']
+    esquema_estandar: dict (8 claves) -> ['nombre_estandar', 'num_balotas', 'rango_balota', 'rango_sb', 'campana_suma', 'mediana_suma', 'umbral_anti_fechas', 'muestra_auditada']
+    jugada_maestra: dict (9 claves) -> ['numeros', 'sb', 'sb_alt1', 'sb_alt2', 'sb_score', 'sb_justificacion', 'suma', 'paridad', 'altos']
+    expedientes_6_posiciones: list (5 items)
+    expediente_superbalota: dict (9 claves) -> ['titulo', 'numero_fijado', 'opcion_2', 'opcion_3', 'score_posicional', 'prob_mlp_bal', 'prob_mlp_rev', 'justificacion', 'top5_candidatos_sb']
+    universo_3d: list (43 items)
+
+--- docs/diagnostico_mlp.json (3.7 KB) ---
+  Claves raiz: ['modelo', 'juegos']
+    modelo: Red Neuronal Dual (Balotas 32x16 + Superbalota 16x8)
+    juegos: dict (2 claves) -> ['Baloto', 'Revancha']
+
+--- reports/diagnostico_ml.json (4.1 KB) ---
+  Claves raiz: ['fecha_ejecucion', 'ultimo_sorteo_base', 'fecha_ultimo_sorteo', 'proximo_dia_objetivo', 'juegos']
+    fecha_ejecucion: 2026-12-21 14:17:22
+    ultimo_sorteo_base: 2750
+    fecha_ultimo_sorteo: 2026-12-19
+    proximo_dia_objetivo: Lunes
+    juegos: dict (2 claves) -> ['Baloto', 'Revancha']
+
+=== FIN ===
