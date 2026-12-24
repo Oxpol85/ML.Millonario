@@ -1,0 +1,19 @@
+{
+  "sorteo_objetivo": 2744,
+  "modo": "BACKTEST",
+  "fecha_sorteo": "2026-12-05",
+  "semana_iso": "2026-W49",
+  "sorteo_base": 2743,
+  "jugada_maestra": "01-14-21-37-42",
+  "superbalota": 11,
+  "suma": 115,
+  "paridad": "2P/3I",
+  "altos_gt31": 2,
+  "ruta_carpeta": "archivo/2026/2026-W49/S2744_2026-12-05_W49_BACKTEST",
+  "ruta_pdf": "archivo/2026/2026-W49/S2744_2026-12-05_W49_BACKTEST/informe_S2744_2026-12-05.pdf",
+  "ruta_json": "archivo/2026/2026-W49/S2744_2026-12-05_W49_BACKTEST/diagnostico_S2744.json",
+  "ruta_csv_jugadas": "archivo/2026/2026-W49/S2744_2026-12-05_W49_BACKTEST/jugadas_S2744.csv",
+  "pdf_disponible": 1,
+  "sha256_csv": "e1214cbc68bd47292893a952b542999c60a6cdea4969b56c0cc485f4230a06cb",
+  "generado_en": "2026-12-23 23:11:48"
+}

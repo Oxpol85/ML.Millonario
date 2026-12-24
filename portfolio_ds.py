@@ -193,6 +193,10 @@ def construir_conclusion_narrativa(
 
 
 def registrar_pronostico_actual(engine: Engine, reporte: dict):
+    import os as _os
+    if _os.environ.get("MLM_NO_DB_WRITE") == "1":
+        print("[BACKTEST] MLM_NO_DB_WRITE=1 -> escritura MySQL omitida en registrar_pronostico_actual")
+        return
     sorteo_objetivo = int(reporte["ultimo_sorteo_base"]) + 1
     dia_obj = reporte["proximo_dia_objetivo"]
     fecha_reg = reporte["fecha_ejecucion"]
@@ -250,6 +254,10 @@ def registrar_pronostico_actual(engine: Engine, reporte: dict):
 
 
 def auditar_sorteos_pendientes(engine: Engine, df_hist: pd.DataFrame) -> int:
+    import os as _os
+    if _os.environ.get("MLM_NO_DB_WRITE") == "1":
+        print("[BACKTEST] MLM_NO_DB_WRITE=1 -> escritura MySQL omitida en auditar_sorteos_pendientes")
+        return 0
     with engine.connect() as conn:
         pendientes = conn.execute(
             text(
@@ -345,6 +353,10 @@ def registrar_apuesta_manual(
     sb: int,
     sorteo_num: int | None = None,
 ):
+    import os as _os
+    if _os.environ.get("MLM_NO_DB_WRITE") == "1":
+        print("[BACKTEST] MLM_NO_DB_WRITE=1 -> escritura MySQL omitida en registrar_apuesta_manual")
+        return
     nums = sorted(
         {int(x.strip()) for x in numeros_txt.replace("-", ",").split(",") if x.strip()}
     )

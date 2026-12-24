@@ -20,8 +20,9 @@ if ! nc -z 127.0.0.1 3306 >/dev/null 2>&1; then
   sleep 3
 fi
 uv run python portfolio_ds.py
+uv run python archivar_historico.py --modo live --zip
 echo "\n[5/5] 🌐 Publicando actualización en GitHub Pages..."
-git add descarga_historial_baloto.py pagos_baloto.py analizar_ml.py red_neuronal_mlp.py comparar_rf_vs_mlp.py auditoria_profunda.py motor_estandar_loteria.py portfolio_ds.py reporte_ejecutivo.py run.sh pyproject.toml uv.lock docs/
+git add descarga_historial_baloto.py pagos_baloto.py analizar_ml.py red_neuronal_mlp.py comparar_rf_vs_mlp.py auditoria_profunda.py motor_estandar_loteria.py portfolio_ds.py reporte_ejecutivo.py archivar_historico.py run.sh pyproject.toml uv.lock docs/
 if git diff --cached --quiet; then
   echo "ℹ️  Sin cambios nuevos que subir a GitHub."
 else

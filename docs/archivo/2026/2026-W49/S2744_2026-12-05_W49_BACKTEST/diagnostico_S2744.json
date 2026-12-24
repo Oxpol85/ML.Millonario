@@ -1,0 +1,1096 @@
+{
+  "fecha_ejecucion": "2026-12-23 23:10:37",
+  "ultimo_sorteo_base": 2743,
+  "ultima_fecha_base": "2026-12-02",
+  "pesos_modalidad": {
+    "Baloto": 0.7,
+    "Revancha": 0.3
+  },
+  "esquema_estandar": {
+    "nombre_estandar": "Baloto & Revancha Colombia (Estándar Multi-Lotería)",
+    "num_balotas": 5,
+    "rango_balota": [
+      1,
+      43
+    ],
+    "rango_sb": [
+      1,
+      16
+    ],
+    "campana_suma": [
+      82,
+      137
+    ],
+    "mediana_suma": 110,
+    "umbral_anti_fechas": 31,
+    "muestra_auditada": 1073
+  },
+  "jugada_maestra": {
+    "numeros": [
+      1,
+      14,
+      21,
+      37,
+      42
+    ],
+    "sb": 11,
+    "sb_alt1": 10,
+    "sb_alt2": 4,
+    "sb_score": 65.7,
+    "sb_justificacion": "Ensamble SB Baloto #1 (+45) | MLP SB (Bal 6.5246% / Rev 6.3774%)",
+    "suma": 115,
+    "paridad": "2P/3I",
+    "altos": 2
+  },
+  "expedientes_6_posiciones": [
+    {
+      "posicion_num": 1,
+      "titulo": "Posición #1 (Ordenada)",
+      "rango_cuartil_p25_p75": "[03 – 10]",
+      "mediana_historica": 6,
+      "numero_fijado": 1,
+      "opcion_2": 9,
+      "opcion_3": 4,
+      "score_posicional": 63.2,
+      "prob_ocupar_posicion_pct": 10.03,
+      "prob_mlp_bal": 10.9635,
+      "prob_mlp_rev": 11.6279,
+      "gap_prom": 5.5,
+      "racha_30": 4,
+      "vectores": {
+        "mlp": 23.4,
+        "ensamble": 26.5,
+        "racha_rezago": 0.0,
+        "afinidad": 16.0
+      },
+      "justificacion": "Ensamble Revancha #2 (+26) | Afinidad Sábado (+16)",
+      "top5_candidatos_posicion": [
+        {
+          "numero": 1,
+          "score_posicional": 63.2,
+          "score_base": 65.9,
+          "prob_ocupar_posicion_pct": 10.03,
+          "afinidad_posicional": 94.1,
+          "prob_mlp_bal": 10.9635,
+          "prob_mlp_rev": 11.6279,
+          "gap_prom": 5.5,
+          "racha_30": 4,
+          "vectores": {
+            "mlp": 23.4,
+            "ensamble": 26.5,
+            "racha_rezago": 0.0,
+            "afinidad": 16.0
+          },
+          "justificacion": "Ensamble Revancha #2 (+26) | Afinidad Sábado (+16)"
+        },
+        {
+          "numero": 9,
+          "score_posicional": 44.2,
+          "score_base": 68.2,
+          "prob_ocupar_posicion_pct": 5.19,
+          "afinidad_posicional": 49.6,
+          "prob_mlp_bal": 11.4463,
+          "prob_mlp_rev": 11.6279,
+          "gap_prom": 1.5,
+          "racha_30": 6,
+          "vectores": {
+            "mlp": 24.2,
+            "ensamble": 44.0,
+            "racha_rezago": 0.0,
+            "afinidad": 0.0
+          },
+          "justificacion": "Ensamble Baloto #1 (+44)"
+        },
+        {
+          "numero": 4,
+          "score_posicional": 39.4,
+          "score_base": 40.4,
+          "prob_ocupar_posicion_pct": 10.23,
+          "afinidad_posicional": 96.6,
+          "prob_mlp_bal": 11.5879,
+          "prob_mlp_rev": 11.6279,
+          "gap_prom": 3.5,
+          "racha_30": 6,
+          "vectores": {
+            "mlp": 24.4,
+            "ensamble": 0.0,
+            "racha_rezago": 0.0,
+            "afinidad": 16.0
+          },
+          "justificacion": "Afinidad Sábado (+16)"
+        },
+        {
+          "numero": 6,
+          "score_posicional": 28.9,
+          "score_base": 37.9,
+          "prob_ocupar_posicion_pct": 6.96,
+          "afinidad_posicional": 66.1,
+          "prob_mlp_bal": 11.2554,
+          "prob_mlp_rev": 11.6279,
+          "gap_prom": 9.5,
+          "racha_30": 10,
+          "vectores": {
+            "mlp": 23.9,
+            "ensamble": 0.0,
+            "racha_rezago": 14.0,
+            "afinidad": 0.0
+          },
+          "justificacion": "Racha Caliente 30s (+14)"
+        },
+        {
+          "numero": 10,
+          "score_posicional": 23.6,
+          "score_base": 40.8,
+          "prob_ocupar_posicion_pct": 4.15,
+          "afinidad_posicional": 39.8,
+          "prob_mlp_bal": 11.8845,
+          "prob_mlp_rev": 11.6279,
+          "gap_prom": 4.0,
+          "racha_30": 8,
+          "vectores": {
+            "mlp": 24.8,
+            "ensamble": 0.0,
+            "racha_rezago": 0.0,
+            "afinidad": 16.0
+          },
+          "justificacion": "Afinidad Sábado (+16)"
+        }
+      ]
+    },
+    {
+      "posicion_num": 2,
+      "titulo": "Posición #2 (Ordenada)",
+      "rango_cuartil_p25_p75": "[09 – 20]",
+      "mediana_historica": 14,
+      "numero_fijado": 14,
+      "opcion_2": 9,
+      "opcion_3": 21,
+      "score_posicional": 42.0,
+      "prob_ocupar_posicion_pct": 5.19,
+      "prob_mlp_bal": 11.6355,
+      "prob_mlp_rev": 11.6279,
+      "gap_prom": 5.5,
+      "racha_30": 10,
+      "vectores": {
+        "mlp": 24.4,
+        "ensamble": 12.5,
+        "racha_rezago": 14.0,
+        "afinidad": 0.0
+      },
+      "justificacion": "Ensamble Revancha #6 (+12) | Racha Caliente 30s (+14)",
+      "top5_candidatos_posicion": [
+        {
+          "numero": 9,
+          "score_posicional": 53.7,
+          "score_base": 68.2,
+          "prob_ocupar_posicion_pct": 4.83,
+          "afinidad_posicional": 69.7,
+          "prob_mlp_bal": 11.4463,
+          "prob_mlp_rev": 11.6279,
+          "gap_prom": 1.5,
+          "racha_30": 6,
+          "vectores": {
+            "mlp": 24.2,
+            "ensamble": 44.0,
+            "racha_rezago": 0.0,
+            "afinidad": 0.0
+          },
+          "justificacion": "Ensamble Baloto #1 (+44)"
+        },
+        {
+          "numero": 21,
+          "score_posicional": 43.4,
+          "score_base": 80.3,
+          "prob_ocupar_posicion_pct": 2.39,
+          "afinidad_posicional": 34.4,
+          "prob_mlp_bal": 11.5527,
+          "prob_mlp_rev": 11.6279,
+          "gap_prom": 9.5,
+          "racha_30": 7,
+          "vectores": {
+            "mlp": 24.3,
+            "ensamble": 26.0,
+            "racha_rezago": 14.0,
+            "afinidad": 16.0
+          },
+          "justificacion": "Ensamble Baloto #5 (+26) | Top Neuronal MLP (11.58% prob) | Racha Caliente 30s (+14)"
+        },
+        {
+          "numero": 14,
+          "score_posicional": 42.0,
+          "score_base": 50.9,
+          "prob_ocupar_posicion_pct": 5.19,
+          "afinidad_posicional": 74.9,
+          "prob_mlp_bal": 11.6355,
+          "prob_mlp_rev": 11.6279,
+          "gap_prom": 5.5,
+          "racha_30": 10,
+          "vectores": {
+            "mlp": 24.4,
+            "ensamble": 12.5,
+            "racha_rezago": 14.0,
+            "afinidad": 0.0
+          },
+          "justificacion": "Ensamble Revancha #6 (+12) | Racha Caliente 30s (+14)"
+        },
+        {
+          "numero": 25,
+          "score_posicional": 41.6,
+          "score_base": 80.0,
+          "prob_ocupar_posicion_pct": 2.18,
+          "afinidad_posicional": 31.5,
+          "prob_mlp_bal": 11.6841,
+          "prob_mlp_rev": 11.6279,
+          "gap_prom": 4.5,
+          "racha_30": 10,
+          "vectores": {
+            "mlp": 24.5,
+            "ensamble": 39.5,
+            "racha_rezago": 0.0,
+            "afinidad": 16.0
+          },
+          "justificacion": "Ensamble Baloto #2 (+40) | Afinidad Sábado (+16)"
+        },
+        {
+          "numero": 11,
+          "score_posicional": 35.0,
+          "score_base": 38.3,
+          "prob_ocupar_posicion_pct": 6.08,
+          "afinidad_posicional": 87.7,
+          "prob_mlp_bal": 11.5547,
+          "prob_mlp_rev": 11.6279,
+          "gap_prom": 9.0,
+          "racha_30": 9,
+          "vectores": {
+            "mlp": 24.3,
+            "ensamble": 0.0,
+            "racha_rezago": 14.0,
+            "afinidad": 0.0
+          },
+          "justificacion": "Top Neuronal MLP (11.58% prob) | Racha Caliente 30s (+14)"
+        }
+      ]
+    },
+    {
+      "posicion_num": 3,
+      "titulo": "Posición #3 (Ordenada)",
+      "rango_cuartil_p25_p75": "[16 – 28]",
+      "mediana_historica": 22,
+      "numero_fijado": 21,
+      "opcion_2": 25,
+      "opcion_3": 26,
+      "score_posicional": 73.2,
+      "prob_ocupar_posicion_pct": 5.39,
+      "prob_mlp_bal": 11.5527,
+      "prob_mlp_rev": 11.6279,
+      "gap_prom": 9.5,
+      "racha_30": 7,
+      "vectores": {
+        "mlp": 24.3,
+        "ensamble": 26.0,
+        "racha_rezago": 14.0,
+        "afinidad": 16.0
+      },
+      "justificacion": "Ensamble Baloto #5 (+26) | Top Neuronal MLP (11.58% prob) | Racha Caliente 30s (+14)",
+      "top5_candidatos_posicion": [
+        {
+          "numero": 21,
+          "score_posicional": 73.2,
+          "score_base": 80.3,
+          "prob_ocupar_posicion_pct": 5.39,
+          "afinidad_posicional": 87.4,
+          "prob_mlp_bal": 11.5527,
+          "prob_mlp_rev": 11.6279,
+          "gap_prom": 9.5,
+          "racha_30": 7,
+          "vectores": {
+            "mlp": 24.3,
+            "ensamble": 26.0,
+            "racha_rezago": 14.0,
+            "afinidad": 16.0
+          },
+          "justificacion": "Ensamble Baloto #5 (+26) | Top Neuronal MLP (11.58% prob) | Racha Caliente 30s (+14)"
+        },
+        {
+          "numero": 25,
+          "score_posicional": 66.4,
+          "score_base": 80.0,
+          "prob_ocupar_posicion_pct": 4.68,
+          "afinidad_posicional": 75.7,
+          "prob_mlp_bal": 11.6841,
+          "prob_mlp_rev": 11.6279,
+          "gap_prom": 4.5,
+          "racha_30": 10,
+          "vectores": {
+            "mlp": 24.5,
+            "ensamble": 39.5,
+            "racha_rezago": 0.0,
+            "afinidad": 16.0
+          },
+          "justificacion": "Ensamble Baloto #2 (+40) | Afinidad Sábado (+16)"
+        },
+        {
+          "numero": 26,
+          "score_posicional": 52.3,
+          "score_base": 70.2,
+          "prob_ocupar_posicion_pct": 3.91,
+          "afinidad_posicional": 63.6,
+          "prob_mlp_bal": 11.5069,
+          "prob_mlp_rev": 11.6279,
+          "gap_prom": 3.0,
+          "racha_30": 9,
+          "vectores": {
+            "mlp": 24.2,
+            "ensamble": 30.0,
+            "racha_rezago": 0.0,
+            "afinidad": 16.0
+          },
+          "justificacion": "Ensamble Revancha #1 (+30) | Afinidad Sábado (+16)"
+        },
+        {
+          "numero": 27,
+          "score_posicional": 47.9,
+          "score_base": 69.9,
+          "prob_ocupar_posicion_pct": 3.35,
+          "afinidad_posicional": 55.1,
+          "prob_mlp_bal": 10.9585,
+          "prob_mlp_rev": 11.6279,
+          "gap_prom": 3.5,
+          "racha_30": 5,
+          "vectores": {
+            "mlp": 23.4,
+            "ensamble": 30.5,
+            "racha_rezago": 0.0,
+            "afinidad": 16.0
+          },
+          "justificacion": "Ensamble Baloto #4 (+30) | Afinidad Sábado (+16)"
+        },
+        {
+          "numero": 14,
+          "score_posicional": 37.5,
+          "score_base": 50.9,
+          "prob_ocupar_posicion_pct": 3.83,
+          "afinidad_posicional": 62.3,
+          "prob_mlp_bal": 11.6355,
+          "prob_mlp_rev": 11.6279,
+          "gap_prom": 5.5,
+          "racha_30": 10,
+          "vectores": {
+            "mlp": 24.4,
+            "ensamble": 12.5,
+            "racha_rezago": 14.0,
+            "afinidad": 0.0
+          },
+          "justificacion": "Ensamble Revancha #6 (+12) | Racha Caliente 30s (+14)"
+        }
+      ]
+    },
+    {
+      "posicion_num": 4,
+      "titulo": "Posición #4 (Ordenada)",
+      "rango_cuartil_p25_p75": "[24 – 35]",
+      "mediana_historica": 30,
+      "numero_fijado": 37,
+      "opcion_2": 25,
+      "opcion_3": 27,
+      "score_posicional": 44.0,
+      "prob_ocupar_posicion_pct": 4.37,
+      "prob_mlp_bal": 12.0683,
+      "prob_mlp_rev": 11.6279,
+      "gap_prom": 4.5,
+      "racha_30": 8,
+      "vectores": {
+        "mlp": 25.1,
+        "ensamble": 16.0,
+        "racha_rezago": 14.0,
+        "afinidad": 0.0
+      },
+      "justificacion": "Ensamble Revancha #5 (+16) | Top Neuronal MLP (11.94% prob) | Racha Caliente 30s (+14)",
+      "top5_candidatos_posicion": [
+        {
+          "numero": 25,
+          "score_posicional": 67.0,
+          "score_base": 80.0,
+          "prob_ocupar_posicion_pct": 4.64,
+          "afinidad_posicional": 76.7,
+          "prob_mlp_bal": 11.6841,
+          "prob_mlp_rev": 11.6279,
+          "gap_prom": 4.5,
+          "racha_30": 10,
+          "vectores": {
+            "mlp": 24.5,
+            "ensamble": 39.5,
+            "racha_rezago": 0.0,
+            "afinidad": 16.0
+          },
+          "justificacion": "Ensamble Baloto #2 (+40) | Afinidad Sábado (+16)"
+        },
+        {
+          "numero": 27,
+          "score_posicional": 63.5,
+          "score_base": 69.9,
+          "prob_ocupar_posicion_pct": 5.29,
+          "afinidad_posicional": 87.0,
+          "prob_mlp_bal": 10.9585,
+          "prob_mlp_rev": 11.6279,
+          "gap_prom": 3.5,
+          "racha_30": 5,
+          "vectores": {
+            "mlp": 23.4,
+            "ensamble": 30.5,
+            "racha_rezago": 0.0,
+            "afinidad": 16.0
+          },
+          "justificacion": "Ensamble Baloto #4 (+30) | Afinidad Sábado (+16)"
+        },
+        {
+          "numero": 26,
+          "score_posicional": 48.7,
+          "score_base": 70.2,
+          "prob_ocupar_posicion_pct": 3.48,
+          "afinidad_posicional": 56.2,
+          "prob_mlp_bal": 11.5069,
+          "prob_mlp_rev": 11.6279,
+          "gap_prom": 3.0,
+          "racha_30": 9,
+          "vectores": {
+            "mlp": 24.2,
+            "ensamble": 30.0,
+            "racha_rezago": 0.0,
+            "afinidad": 16.0
+          },
+          "justificacion": "Ensamble Revancha #1 (+30) | Afinidad Sábado (+16)"
+        },
+        {
+          "numero": 21,
+          "score_posicional": 48.4,
+          "score_base": 80.3,
+          "prob_ocupar_posicion_pct": 2.64,
+          "afinidad_posicional": 43.2,
+          "prob_mlp_bal": 11.5527,
+          "prob_mlp_rev": 11.6279,
+          "gap_prom": 9.5,
+          "racha_30": 7,
+          "vectores": {
+            "mlp": 24.3,
+            "ensamble": 26.0,
+            "racha_rezago": 14.0,
+            "afinidad": 16.0
+          },
+          "justificacion": "Ensamble Baloto #5 (+26) | Top Neuronal MLP (11.58% prob) | Racha Caliente 30s (+14)"
+        },
+        {
+          "numero": 37,
+          "score_posicional": 44.0,
+          "score_base": 55.1,
+          "prob_ocupar_posicion_pct": 4.37,
+          "afinidad_posicional": 71.2,
+          "prob_mlp_bal": 12.0683,
+          "prob_mlp_rev": 11.6279,
+          "gap_prom": 4.5,
+          "racha_30": 8,
+          "vectores": {
+            "mlp": 25.1,
+            "ensamble": 16.0,
+            "racha_rezago": 14.0,
+            "afinidad": 0.0
+          },
+          "justificacion": "Ensamble Revancha #5 (+16) | Top Neuronal MLP (11.94% prob) | Racha Caliente 30s (+14)"
+        }
+      ]
+    },
+    {
+      "posicion_num": 5,
+      "titulo": "Posición #5 (Ordenada)",
+      "rango_cuartil_p25_p75": "[33 – 41]",
+      "mediana_historica": 39,
+      "numero_fijado": 42,
+      "opcion_2": 43,
+      "opcion_3": 35,
+      "score_posicional": 73.2,
+      "prob_ocupar_posicion_pct": 12.05,
+      "prob_mlp_bal": 11.4577,
+      "prob_mlp_rev": 11.6279,
+      "gap_prom": 8.0,
+      "racha_30": 9,
+      "vectores": {
+        "mlp": 24.2,
+        "ensamble": 35.0,
+        "racha_rezago": 14.0,
+        "afinidad": 0.0
+      },
+      "justificacion": "Ensamble Baloto #3 (+35) | Racha Caliente 30s (+14)",
+      "top5_candidatos_posicion": [
+        {
+          "numero": 42,
+          "score_posicional": 73.2,
+          "score_base": 73.2,
+          "prob_ocupar_posicion_pct": 12.05,
+          "afinidad_posicional": 100.0,
+          "prob_mlp_bal": 11.4577,
+          "prob_mlp_rev": 11.6279,
+          "gap_prom": 8.0,
+          "racha_30": 9,
+          "vectores": {
+            "mlp": 24.2,
+            "ensamble": 35.0,
+            "racha_rezago": 14.0,
+            "afinidad": 0.0
+          },
+          "justificacion": "Ensamble Baloto #3 (+35) | Racha Caliente 30s (+14)"
+        },
+        {
+          "numero": 43,
+          "score_posicional": 55.8,
+          "score_base": 62.5,
+          "prob_ocupar_posicion_pct": 10.16,
+          "afinidad_posicional": 84.7,
+          "prob_mlp_bal": 12.0155,
+          "prob_mlp_rev": 11.6279,
+          "gap_prom": 11.0,
+          "racha_30": 4,
+          "vectores": {
+            "mlp": 25.0,
+            "ensamble": 21.5,
+            "racha_rezago": 0.0,
+            "afinidad": 16.0
+          },
+          "justificacion": "Ensamble Baloto #6 (+22) | Afinidad Sábado (+16)"
+        },
+        {
+          "numero": 35,
+          "score_posicional": 34.0,
+          "score_base": 47.7,
+          "prob_ocupar_posicion_pct": 7.1,
+          "afinidad_posicional": 59.1,
+          "prob_mlp_bal": 11.8447,
+          "prob_mlp_rev": 11.6279,
+          "gap_prom": 2.0,
+          "racha_30": 5,
+          "vectores": {
+            "mlp": 24.7,
+            "ensamble": 23.0,
+            "racha_rezago": 0.0,
+            "afinidad": 0.0
+          },
+          "justificacion": "Ensamble Revancha #3 (+23)"
+        },
+        {
+          "numero": 40,
+          "score_posicional": 33.3,
+          "score_base": 40.7,
+          "prob_ocupar_posicion_pct": 8.86,
+          "afinidad_posicional": 73.9,
+          "prob_mlp_bal": 11.8506,
+          "prob_mlp_rev": 11.6279,
+          "gap_prom": 5.5,
+          "racha_30": 10,
+          "vectores": {
+            "mlp": 24.7,
+            "ensamble": 0.0,
+            "racha_rezago": 0.0,
+            "afinidad": 16.0
+          },
+          "justificacion": "Afinidad Sábado (+16)"
+        },
+        {
+          "numero": 41,
+          "score_posicional": 31.4,
+          "score_base": 35.4,
+          "prob_ocupar_posicion_pct": 10.02,
+          "afinidad_posicional": 83.8,
+          "prob_mlp_bal": 12.2937,
+          "prob_mlp_rev": 11.6279,
+          "gap_prom": 15.0,
+          "racha_30": 4,
+          "vectores": {
+            "mlp": 25.4,
+            "ensamble": 0.0,
+            "racha_rezago": 10.0,
+            "afinidad": 0.0
+          },
+          "justificacion": "Top Neuronal MLP (12.09% prob) | Presión Rezago (+10)"
+        }
+      ]
+    }
+  ],
+  "expediente_superbalota": {
+    "titulo": "Posición #6 — Superbalota (Control Máximo 01–16)",
+    "numero_fijado": 11,
+    "opcion_2": 10,
+    "opcion_3": 4,
+    "score_posicional": 65.7,
+    "prob_mlp_bal": 6.5246,
+    "prob_mlp_rev": 6.3774,
+    "justificacion": "Ensamble SB Baloto #1 (+45) | MLP SB (Bal 6.5246% / Rev 6.3774%)",
+    "top5_candidatos_sb": [
+      {
+        "numero": 11,
+        "score_posicional": 65.7,
+        "prob_mlp_bal": 6.5246,
+        "prob_mlp_rev": 6.3774,
+        "justificacion": "Ensamble SB Baloto #1 (+45) | MLP SB (Bal 6.5246% / Rev 6.3774%)"
+      },
+      {
+        "numero": 10,
+        "score_posicional": 55.3,
+        "prob_mlp_bal": 6.2797,
+        "prob_mlp_rev": 6.4567,
+        "justificacion": "Ensamble SB Baloto #2 (+35) | MLP SB (Bal 6.2797% / Rev 6.4567%)"
+      },
+      {
+        "numero": 4,
+        "score_posicional": 49.9,
+        "prob_mlp_bal": 6.2507,
+        "prob_mlp_rev": 6.1727,
+        "justificacion": "Ensamble SB Revancha #1 (+30)"
+      },
+      {
+        "numero": 9,
+        "score_posicional": 45.8,
+        "prob_mlp_bal": 6.3944,
+        "prob_mlp_rev": 6.7318,
+        "justificacion": "Ensamble SB Baloto #3 (+25) | MLP SB (Bal 6.3944% / Rev 6.7318%)"
+      },
+      {
+        "numero": 8,
+        "score_posicional": 42.5,
+        "prob_mlp_bal": 6.0027,
+        "prob_mlp_rev": 6.3438,
+        "justificacion": "Ensamble SB Revancha #2 (+23)"
+      }
+    ]
+  },
+  "universo_3d": [
+    {
+      "balota": 1,
+      "etiqueta": "#01",
+      "x_rezago": 5.5,
+      "y_racha30": 4,
+      "z_prob_mlp": 11.16,
+      "score_total": 65.9,
+      "posicion_natural": 1,
+      "zona": "Central/Baja (01-31)"
+    },
+    {
+      "balota": 2,
+      "etiqueta": "#02",
+      "x_rezago": 3.5,
+      "y_racha30": 5,
+      "z_prob_mlp": 11.32,
+      "score_total": 23.8,
+      "posicion_natural": 1,
+      "zona": "Central/Baja (01-31)"
+    },
+    {
+      "balota": 3,
+      "etiqueta": "#03",
+      "x_rezago": 6.0,
+      "y_racha30": 4,
+      "z_prob_mlp": 11.31,
+      "score_total": 23.8,
+      "posicion_natural": 1,
+      "zona": "Central/Baja (01-31)"
+    },
+    {
+      "balota": 4,
+      "etiqueta": "#04",
+      "x_rezago": 3.5,
+      "y_racha30": 6,
+      "z_prob_mlp": 11.6,
+      "score_total": 40.4,
+      "posicion_natural": 1,
+      "zona": "Central/Baja (01-31)"
+    },
+    {
+      "balota": 5,
+      "etiqueta": "#05",
+      "x_rezago": 4.0,
+      "y_racha30": 6,
+      "z_prob_mlp": 11.83,
+      "score_total": 24.8,
+      "posicion_natural": 1,
+      "zona": "Central/Baja (01-31)"
+    },
+    {
+      "balota": 6,
+      "etiqueta": "#06",
+      "x_rezago": 9.5,
+      "y_racha30": 10,
+      "z_prob_mlp": 11.37,
+      "score_total": 37.9,
+      "posicion_natural": 1,
+      "zona": "Central/Baja (01-31)"
+    },
+    {
+      "balota": 7,
+      "etiqueta": "#07",
+      "x_rezago": 5.5,
+      "y_racha30": 4,
+      "z_prob_mlp": 11.27,
+      "score_total": 23.7,
+      "posicion_natural": 1,
+      "zona": "Central/Baja (01-31)"
+    },
+    {
+      "balota": 8,
+      "etiqueta": "#08",
+      "x_rezago": 0.5,
+      "y_racha30": 4,
+      "z_prob_mlp": 11.29,
+      "score_total": 23.7,
+      "posicion_natural": 2,
+      "zona": "Central/Baja (01-31)"
+    },
+    {
+      "balota": 9,
+      "etiqueta": "#09",
+      "x_rezago": 1.5,
+      "y_racha30": 6,
+      "z_prob_mlp": 11.5,
+      "score_total": 68.2,
+      "posicion_natural": 2,
+      "zona": "Central/Baja (01-31)"
+    },
+    {
+      "balota": 10,
+      "etiqueta": "#10",
+      "x_rezago": 4.0,
+      "y_racha30": 8,
+      "z_prob_mlp": 11.81,
+      "score_total": 40.8,
+      "posicion_natural": 2,
+      "zona": "Central/Baja (01-31)"
+    },
+    {
+      "balota": 11,
+      "etiqueta": "#11",
+      "x_rezago": 9.0,
+      "y_racha30": 9,
+      "z_prob_mlp": 11.58,
+      "score_total": 38.3,
+      "posicion_natural": 2,
+      "zona": "Central/Baja (01-31)"
+    },
+    {
+      "balota": 12,
+      "etiqueta": "#12",
+      "x_rezago": 8.5,
+      "y_racha30": 5,
+      "z_prob_mlp": 11.58,
+      "score_total": 24.3,
+      "posicion_natural": 2,
+      "zona": "Central/Baja (01-31)"
+    },
+    {
+      "balota": 13,
+      "etiqueta": "#13",
+      "x_rezago": 5.0,
+      "y_racha30": 9,
+      "z_prob_mlp": 11.75,
+      "score_total": 24.7,
+      "posicion_natural": 2,
+      "zona": "Central/Baja (01-31)"
+    },
+    {
+      "balota": 14,
+      "etiqueta": "#14",
+      "x_rezago": 5.5,
+      "y_racha30": 10,
+      "z_prob_mlp": 11.63,
+      "score_total": 50.9,
+      "posicion_natural": 2,
+      "zona": "Central/Baja (01-31)"
+    },
+    {
+      "balota": 15,
+      "etiqueta": "#15",
+      "x_rezago": 3.5,
+      "y_racha30": 12,
+      "z_prob_mlp": 11.86,
+      "score_total": 38.9,
+      "posicion_natural": 3,
+      "zona": "Central/Baja (01-31)"
+    },
+    {
+      "balota": 16,
+      "etiqueta": "#16",
+      "x_rezago": 2.5,
+      "y_racha30": 8,
+      "z_prob_mlp": 11.36,
+      "score_total": 23.9,
+      "posicion_natural": 3,
+      "zona": "Central/Baja (01-31)"
+    },
+    {
+      "balota": 17,
+      "etiqueta": "#17",
+      "x_rezago": 11.5,
+      "y_racha30": 6,
+      "z_prob_mlp": 11.51,
+      "score_total": 34.2,
+      "posicion_natural": 2,
+      "zona": "Central/Baja (01-31)"
+    },
+    {
+      "balota": 18,
+      "etiqueta": "#18",
+      "x_rezago": 9.5,
+      "y_racha30": 7,
+      "z_prob_mlp": 11.76,
+      "score_total": 24.7,
+      "posicion_natural": 3,
+      "zona": "Central/Baja (01-31)"
+    },
+    {
+      "balota": 19,
+      "etiqueta": "#19",
+      "x_rezago": 12.5,
+      "y_racha30": 9,
+      "z_prob_mlp": 11.96,
+      "score_total": 41.1,
+      "posicion_natural": 3,
+      "zona": "Central/Baja (01-31)"
+    },
+    {
+      "balota": 20,
+      "etiqueta": "#20",
+      "x_rezago": 5.0,
+      "y_racha30": 6,
+      "z_prob_mlp": 11.75,
+      "score_total": 24.7,
+      "posicion_natural": 3,
+      "zona": "Central/Baja (01-31)"
+    },
+    {
+      "balota": 21,
+      "etiqueta": "#21",
+      "x_rezago": 9.5,
+      "y_racha30": 7,
+      "z_prob_mlp": 11.58,
+      "score_total": 80.3,
+      "posicion_natural": 3,
+      "zona": "Central/Baja (01-31)"
+    },
+    {
+      "balota": 22,
+      "etiqueta": "#22",
+      "x_rezago": 10.5,
+      "y_racha30": 4,
+      "z_prob_mlp": 11.64,
+      "score_total": 24.4,
+      "posicion_natural": 3,
+      "zona": "Central/Baja (01-31)"
+    },
+    {
+      "balota": 23,
+      "etiqueta": "#23",
+      "x_rezago": 7.0,
+      "y_racha30": 9,
+      "z_prob_mlp": 11.74,
+      "score_total": 24.7,
+      "posicion_natural": 4,
+      "zona": "Central/Baja (01-31)"
+    },
+    {
+      "balota": 24,
+      "etiqueta": "#24",
+      "x_rezago": 8.5,
+      "y_racha30": 8,
+      "z_prob_mlp": 11.74,
+      "score_total": 24.7,
+      "posicion_natural": 3,
+      "zona": "Central/Baja (01-31)"
+    },
+    {
+      "balota": 25,
+      "etiqueta": "#25",
+      "x_rezago": 4.5,
+      "y_racha30": 10,
+      "z_prob_mlp": 11.67,
+      "score_total": 80.0,
+      "posicion_natural": 4,
+      "zona": "Central/Baja (01-31)"
+    },
+    {
+      "balota": 26,
+      "etiqueta": "#26",
+      "x_rezago": 3.0,
+      "y_racha30": 9,
+      "z_prob_mlp": 11.54,
+      "score_total": 70.2,
+      "posicion_natural": 3,
+      "zona": "Central/Baja (01-31)"
+    },
+    {
+      "balota": 27,
+      "etiqueta": "#27",
+      "x_rezago": 3.5,
+      "y_racha30": 5,
+      "z_prob_mlp": 11.16,
+      "score_total": 69.9,
+      "posicion_natural": 4,
+      "zona": "Central/Baja (01-31)"
+    },
+    {
+      "balota": 28,
+      "etiqueta": "#28",
+      "x_rezago": 4.0,
+      "y_racha30": 10,
+      "z_prob_mlp": 11.62,
+      "score_total": 24.4,
+      "posicion_natural": 4,
+      "zona": "Central/Baja (01-31)"
+    },
+    {
+      "balota": 29,
+      "etiqueta": "#29",
+      "x_rezago": 12.5,
+      "y_racha30": 6,
+      "z_prob_mlp": 12.12,
+      "score_total": 25.5,
+      "posicion_natural": 4,
+      "zona": "Central/Baja (01-31)"
+    },
+    {
+      "balota": 30,
+      "etiqueta": "#30",
+      "x_rezago": 1.5,
+      "y_racha30": 10,
+      "z_prob_mlp": 11.4,
+      "score_total": 23.9,
+      "posicion_natural": 4,
+      "zona": "Central/Baja (01-31)"
+    },
+    {
+      "balota": 31,
+      "etiqueta": "#31",
+      "x_rezago": 6.5,
+      "y_racha30": 6,
+      "z_prob_mlp": 11.92,
+      "score_total": 44.5,
+      "posicion_natural": 4,
+      "zona": "Central/Baja (01-31)"
+    },
+    {
+      "balota": 32,
+      "etiqueta": "#32",
+      "x_rezago": 23.5,
+      "y_racha30": 3,
+      "z_prob_mlp": 11.21,
+      "score_total": 33.5,
+      "posicion_natural": 4,
+      "zona": "Alta (>31 Anti-Fechas)"
+    },
+    {
+      "balota": 33,
+      "etiqueta": "#33",
+      "x_rezago": 1.5,
+      "y_racha30": 10,
+      "z_prob_mlp": 12.58,
+      "score_total": 40.4,
+      "posicion_natural": 4,
+      "zona": "Alta (>31 Anti-Fechas)"
+    },
+    {
+      "balota": 34,
+      "etiqueta": "#34",
+      "x_rezago": 33.0,
+      "y_racha30": 4,
+      "z_prob_mlp": 10.63,
+      "score_total": 32.3,
+      "posicion_natural": 4,
+      "zona": "Alta (>31 Anti-Fechas)"
+    },
+    {
+      "balota": 35,
+      "etiqueta": "#35",
+      "x_rezago": 2.0,
+      "y_racha30": 5,
+      "z_prob_mlp": 11.78,
+      "score_total": 47.7,
+      "posicion_natural": 4,
+      "zona": "Alta (>31 Anti-Fechas)"
+    },
+    {
+      "balota": 36,
+      "etiqueta": "#36",
+      "x_rezago": 11.5,
+      "y_racha30": 6,
+      "z_prob_mlp": 11.88,
+      "score_total": 34.9,
+      "posicion_natural": 4,
+      "zona": "Alta (>31 Anti-Fechas)"
+    },
+    {
+      "balota": 37,
+      "etiqueta": "#37",
+      "x_rezago": 4.5,
+      "y_racha30": 8,
+      "z_prob_mlp": 11.94,
+      "score_total": 55.1,
+      "posicion_natural": 4,
+      "zona": "Alta (>31 Anti-Fechas)"
+    },
+    {
+      "balota": 38,
+      "etiqueta": "#38",
+      "x_rezago": 6.5,
+      "y_racha30": 7,
+      "z_prob_mlp": 11.7,
+      "score_total": 24.6,
+      "posicion_natural": 4,
+      "zona": "Alta (>31 Anti-Fechas)"
+    },
+    {
+      "balota": 39,
+      "etiqueta": "#39",
+      "x_rezago": 2.5,
+      "y_racha30": 8,
+      "z_prob_mlp": 11.69,
+      "score_total": 24.5,
+      "posicion_natural": 5,
+      "zona": "Alta (>31 Anti-Fechas)"
+    },
+    {
+      "balota": 40,
+      "etiqueta": "#40",
+      "x_rezago": 5.5,
+      "y_racha30": 10,
+      "z_prob_mlp": 11.78,
+      "score_total": 40.7,
+      "posicion_natural": 5,
+      "zona": "Alta (>31 Anti-Fechas)"
+    },
+    {
+      "balota": 41,
+      "etiqueta": "#41",
+      "x_rezago": 15.0,
+      "y_racha30": 4,
+      "z_prob_mlp": 12.09,
+      "score_total": 35.4,
+      "posicion_natural": 5,
+      "zona": "Alta (>31 Anti-Fechas)"
+    },
+    {
+      "balota": 42,
+      "etiqueta": "#42",
+      "x_rezago": 8.0,
+      "y_racha30": 9,
+      "z_prob_mlp": 11.51,
+      "score_total": 73.2,
+      "posicion_natural": 5,
+      "zona": "Alta (>31 Anti-Fechas)"
+    },
+    {
+      "balota": 43,
+      "etiqueta": "#43",
+      "x_rezago": 11.0,
+      "y_racha30": 4,
+      "z_prob_mlp": 11.9,
+      "score_total": 62.5,
+      "posicion_natural": 5,
+      "zona": "Alta (>31 Anti-Fechas)"
+    }
+  ]
+}

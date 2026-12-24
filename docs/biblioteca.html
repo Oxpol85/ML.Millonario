@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ML.Millonario — Biblioteca Histórica de Predicciones</title>
+  <style>
+    :root {
+      --navy: #0f172a;
+      --navy-soft: #1e293b;
+      --teal: #0f766e;
+      --teal-bg: #ccfbf1;
+      --amber: #b45309;
+      --amber-bg: #fef3c7;
+      --blue-bg: #dbeafe;
+      --blue: #1d4ed8;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --border: #cbd5e1;
+      --muted: #475569;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--navy);
+    }
+    header {
+      background: var(--navy);
+      color: #fff;
+      padding: 24px 20px;
+      border-bottom: 4px solid var(--amber);
+    }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 0 16px; }
+    header h1 { margin: 0 0 6px; font-size: 1.55rem; }
+    header p { margin: 0; color: #cbd5e1; font-size: 0.94rem; }
+    .nav-links { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 10px; }
+    .nav-links a {
+      color: #fef3c7;
+      text-decoration: none;
+      font-size: 0.85rem;
+      padding: 5px 10px;
+      border: 1px solid #334155;
+      border-radius: 6px;
+      background: #1e293b;
+    }
+    .nav-links a:hover { border-color: #f59e0b; }
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin: 18px 0;
+    }
+    .kpi {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--navy);
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+    .kpi .lbl { font-size: 0.72rem; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+    .kpi .val { font-size: 1.4rem; font-weight: 800; margin-top: 4px; }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    input, select {
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.9rem;
+      background: #fff;
+      color: var(--navy);
+    }
+    input[type="search"] { min-width: 240px; flex: 1; }
+    .zips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .zip-btn {
+      display: inline-block;
+      background: var(--navy-soft);
+      color: #fff;
+      text-decoration: none;
+      padding: 6px 11px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+    .zip-btn:hover { background: var(--teal); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th {
+      background: var(--navy);
+      color: #fff;
+      text-align: left;
+      padding: 9px 10px;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    td { padding: 9px 10px; border-bottom: 1px solid #e2e8f0; vertical-align: middle; }
+    tr:nth-child(even) td { background: #f8fafc; }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.73rem;
+      font-weight: 700;
+    }
+    .badge-live { background: var(--teal-bg); color: var(--teal); }
+    .badge-backtest { background: var(--blue-bg); color: var(--blue); }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .dl a {
+      display: inline-block;
+      margin-right: 5px;
+      margin-bottom: 3px;
+      padding: 3px 8px;
+      border-radius: 5px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-decoration: none;
+      border: 1px solid var(--border);
+      color: var(--navy);
+      background: #fff;
+    }
+    .dl a.pdf { background: var(--amber-bg); border-color: #f59e0b; color: var(--amber); }
+    .dl a:hover { border-color: var(--navy); }
+    .nota { font-size: 0.8rem; color: var(--muted); margin-top: 8px; }
+    .scroll-x { overflow-x: auto; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <h1>ML.Millonario — Biblioteca Histórica de Predicciones</h1>
+      <p>Archivo reproducible por semana ISO, sorteo objetivo y modalidad (<strong>LIVE</strong> vs. <strong>BACKTEST</strong> sin fuga de datos).</p>
+      <div class="nav-links">
+        <a href="index.html">← Dashboard principal</a>
+        <a href="informe_ejecutivo_ml.pdf" target="_blank">Informe vigente (PDF)</a>
+        <a href="archivo/catalogo_predicciones.csv" download>Catálogo maestro (CSV)</a>
+        <a href="archivo/catalogo_predicciones.json" download>Catálogo maestro (JSON)</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="kpis">
+      <div class="kpi"><div class="lbl">Registros archivados</div><div class="val" id="k-total">—</div></div>
+      <div class="kpi"><div class="lbl">Predicciones LIVE</div><div class="val" id="k-live">—</div></div>
+      <div class="kpi"><div class="lbl">Backtests sin fuga</div><div class="val" id="k-bt">—</div></div>
+      <div class="kpi"><div class="lbl">Semanas ISO cubiertas</div><div class="val" id="k-sem">—</div></div>
+    </section>
+
+    <section class="panel">
+      <div class="filters">
+        <input id="f-q" type="search" placeholder="Buscar por sorteo (#2752), fecha (2026-12) o balota (25)..." />
+        <select id="f-sem"><option value="">Todas las semanas</option></select>
+        <select id="f-modo">
+          <option value="">Todos los modos</option>
+          <option value="LIVE">Solo LIVE</option>
+          <option value="BACKTEST">Solo BACKTEST</option>
+        </select>
+      </div>
+      <div id="zips" class="zips"></div>
+      <p class="nota" id="meta-info">Cargando catálogo...</p>
+    </section>
+
+    <section class="panel scroll-x">
+      <table>
+        <thead>
+          <tr>
+            <th>Sorteo</th>
+            <th>Fecha</th>
+            <th>Semana</th>
+            <th>Modo</th>
+            <th>Jugada Maestra</th>
+            <th>Base</th>
+            <th>Descargas</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script>
+    let DATA = [];
+
+    function renderTabla() {
+      const q = document.getElementById("f-q").value.trim().toLowerCase();
+      const sem = document.getElementById("f-sem").value;
+      const modo = document.getElementById("f-modo").value;
+      const tbody = document.getElementById("tbody");
+
+      const filtrado = DATA.filter(r => {
+        if (sem && r.semana_iso !== sem) return false;
+        if (modo && r.modo !== modo) return false;
+        if (q) {
+          const hay = `${r.sorteo_objetivo} ${r.fecha_sorteo || ""} ${r.semana_iso} ${r.jugada_maestra || ""} ${r.superbalota ?? ""} ${r.modo}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (!filtrado.length) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#64748b;padding:20px;">Sin resultados para el filtro actual.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtrado.map(r => {
+        const badgeCls = r.modo === "LIVE" ? "badge-live" : "badge-backtest";
+        const jugada = r.jugada_maestra
+          ? `<span class="mono"><strong>${r.jugada_maestra}</strong> | SB ${String(r.superbalota ?? "—").padStart(2, "0")}</span>`
+          : "—";
+        const base = r.sorteo_base ? `#${r.sorteo_base}` : "—";
+        const links = [];
+        if (r.ruta_pdf && r.pdf_disponible) {
+          links.push(`<a class="pdf" href="${r.ruta_pdf}" target="_blank">PDF</a>`);
+        }
+        if (r.ruta_json) {
+          links.push(`<a href="${r.ruta_json}" download>JSON</a>`);
+        }
+        if (r.ruta_csv_jugadas) {
+          links.push(`<a href="${r.ruta_csv_jugadas}" download>CSV</a>`);
+        }
+        return `<tr>
+          <td class="mono"><strong>#${r.sorteo_objetivo}</strong></td>
+          <td class="mono">${r.fecha_sorteo || "—"}</td>
+          <td class="mono">${r.semana_iso}</td>
+          <td><span class="badge ${badgeCls}">${r.modo}</span></td>
+          <td>${jugada}</td>
+          <td class="mono">${base}</td>
+          <td class="dl">${links.join("") || "—"}</td>
+        </tr>`;
+      }).join("");
+    }
+
+    async function cargar() {
+      try {
+        const resp = await fetch("archivo/catalogo_predicciones.json", { cache: "no-store" });
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const payload = await resp.json();
+        DATA = payload.registros || [];
+
+        const liveN = DATA.filter(r => r.modo === "LIVE").length;
+        const btN = DATA.filter(r => r.modo === "BACKTEST").length;
+        const semanas = [...new Set(DATA.map(r => r.semana_iso))].sort().reverse();
+
+        document.getElementById("k-total").textContent = DATA.length;
+        document.getElementById("k-live").textContent = liveN;
+        document.getElementById("k-bt").textContent = btN;
+        document.getElementById("k-sem").textContent = semanas.length;
+
+        const selSem = document.getElementById("f-sem");
+        semanas.forEach(s => {
+          const opt = document.createElement("option");
+          opt.value = s; opt.textContent = s;
+          selSem.appendChild(opt);
+        });
+
+        const zipsDiv = document.getElementById("zips");
+        (payload.paquetes || []).forEach(p => {
+          const a = document.createElement("a");
+          a.className = "zip-btn";
+          a.href = p.ruta;
+          a.setAttribute("download", "");
+          a.textContent = `Descargar paquete ${p.mes} (${p.tamano_mb} MB)`;
+          zipsDiv.appendChild(a);
+        });
+
+        document.getElementById("meta-info").textContent =
+          `Actualizado: ${payload.generado_en || "N/D"} · LIVE = emitido antes del sorteo oficial · BACKTEST = recalculado con datos estrictamente < t.`;
+
+        renderTabla();
+      } catch (err) {
+        document.getElementById("meta-info").textContent =
+          "No se pudo cargar catalogo_predicciones.json (abre esta página vía GitHub Pages o servidor local http.server).";
+      }
+    }
+
+    document.getElementById("f-q").addEventListener("input", renderTabla);
+    document.getElementById("f-sem").addEventListener("change", renderTabla);
+    document.getElementById("f-modo").addEventListener("change", renderTabla);
+    cargar();
+  </script>
+</body>
+</html>

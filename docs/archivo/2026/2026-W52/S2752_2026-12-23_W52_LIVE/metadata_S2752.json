@@ -1,0 +1,19 @@
+{
+  "sorteo_objetivo": 2752,
+  "modo": "LIVE",
+  "fecha_sorteo": "2026-12-23",
+  "semana_iso": "2026-W52",
+  "sorteo_base": 2751,
+  "jugada_maestra": "06-12-25-37-39",
+  "superbalota": 13,
+  "suma": 119,
+  "paridad": "2P/3I",
+  "altos_gt31": 2,
+  "ruta_carpeta": "archivo/2026/2026-W52/S2752_2026-12-23_W52_LIVE",
+  "ruta_pdf": "archivo/2026/2026-W52/S2752_2026-12-23_W52_LIVE/informe_S2752_2026-12-23.pdf",
+  "ruta_json": "archivo/2026/2026-W52/S2752_2026-12-23_W52_LIVE/diagnostico_S2752.json",
+  "ruta_csv_jugadas": "archivo/2026/2026-W52/S2752_2026-12-23_W52_LIVE/jugadas_S2752.csv",
+  "pdf_disponible": 1,
+  "sha256_csv": "fba54f86dad4efe46345a3e4b7af4f08d42bfc351717f539b2e1a32ce38671d8",
+  "generado_en": "2026-12-23 23:03:13"
+}
