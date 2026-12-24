@@ -431,7 +431,16 @@ def main() -> None:
         df["_fecha_dt"] = pd.date_range(end=pd.Timestamp.today().normalize(), periods=len(df), freq="3D")
     df["_fecha_dt"] = df["_fecha_dt"].ffill().bfill()
 
-    resultado = {"juegos": {}, "nota": "* = alpha*==0.0 (modelo contraido al prior uniforme; sin senal calibrable sobre el azar)"}
+    from datetime import datetime as _dt
+    ultimo_s = int(df[col_s].dropna().max()) if col_s and len(df[col_s].dropna()) > 0 else None
+    ultima_f = str(df["_fecha_dt"].max().date()) if len(df) > 0 else None
+    resultado = {
+        "fecha_ejecucion": _dt.now().strftime("%Y-%m-%d %H:%M:%S"),
+        "ultimo_sorteo_base": ultimo_s,
+        "ultima_fecha_base": ultima_f,
+        "juegos": {},
+        "nota": "* = alpha*==0.0 (modelo contraido al prior uniforme; sin senal calibrable sobre el azar)",
+    }
     print("=" * 92)
     print("BENCHMARK ESTRICTO CON LAGS (< t): RANDOM FOREST vs MLP vs LOGREG vs AZAR PURO")
     print("=" * 92)

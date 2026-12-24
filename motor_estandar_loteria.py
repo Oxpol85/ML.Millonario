@@ -130,7 +130,7 @@ def ejecutar_motor_estandar(reporte_ml: dict | None = None) -> dict:
         if pd.api.types.is_numeric_dtype(df[c])
         and not any(k in c.lower() for k in ("sorteo", "pos", "ano", "year", "mes", "dia"))
     ]
-    bal_all = [c for c in num_cols if "sb" not in c.lower() and 1 <= df[c].min() and 18 <= df[c].max() <= 45]
+    bal_all = [c for c in num_cols if "sb" not in c.lower() and 1 <= df[c].min() and 18 <= df[c].max() <= 99]
     cols_bal = [c for c in bal_all if not re.search(r"(^r\d|rev)", c.lower())][:5] or bal_all[:5]
     cols_rev = [c for c in bal_all if re.search(r"(^r\d|rev)", c.lower())][:5] or (bal_all[5:10] if len(bal_all) >= 10 else cols_bal)
 
@@ -156,35 +156,37 @@ def ejecutar_motor_estandar(reporte_ml: dict | None = None) -> dict:
     rez_r = _buscar_lista_recursiva(r_rep, ("rezag", "atras", "gap"))
     afi_b = _buscar_lista_recursiva(b_rep, ("afinidad", "dia_objetivo"))
     afi_r = _buscar_lista_recursiva(r_rep, ("afinidad", "dia_objetivo"))
-    sb_top_b = _buscar_lista_recursiva(b_rep, ("sb_top", "superbalota_top", "top_sb")) or []
-    sb_top_r = _buscar_lista_recursiva(r_rep, ("sb_top", "superbalota_top", "top_sb")) or []
+    sb_top_b = _buscar_lista_recursiva(b_rep, ("top3_superbalotas", "sb_top", "superbalota_top", "top_sb")) or []
+    sb_top_r = _buscar_lista_recursiva(r_rep, ("top3_superbalotas", "sb_top", "superbalota_top", "top_sb")) or []
 
     universo_3d = []
+    PESO_BALOTO = 0.70
+    PESO_REVANCHA = 0.30
     puntaje_global: dict[int, float] = {}
     desglose_vectores: dict[int, dict] = {}
 
     for b in range(1, max_b + 1):
         racha_30 = sum(1 for s in mat_b[-30:] if b in s) + sum(1 for s in mat_r[-30:] if b in s)
-        gap_b = next((bk for bk in range(1, min(n_hist, 60) + 1) if b in mat_b[-bk]), 60)
-        gap_r = next((bk for bk in range(1, min(n_hist, 60) + 1) if b in mat_r[-bk]), 60)
+        gap_b = next((bk - 1 for bk in range(1, min(n_hist, 60) + 1) if b in mat_b[-bk]), 60)
+        gap_r = next((bk - 1 for bk in range(1, min(n_hist, 60) + 1) if b in mat_r[-bk]), 60)
         gap_prom = round((gap_b + gap_r) / 2.0, 1)
 
         p_mlp_b = float(b_mlp.get("probabilidades_balotas_pct", {}).get(str(b), 11.6))
         p_mlp_r = float(r_mlp.get("probabilidades_balotas_pct", {}).get(str(b), 11.6))
-        p_mlp_media = round(0.55 * p_mlp_r + 0.45 * p_mlp_b, 2)
+        p_mlp_media = round(PESO_BALOTO * p_mlp_b + PESO_REVANCHA * p_mlp_r, 2)
 
         sc_ens = 0.0
         razones = []
-        if b in ens_r:
-            idx = ens_r.index(b)
-            pts = max(10.0, 44.0 - idx * 4.5)
-            sc_ens += pts
-            razones.append(f"Ensamble Revancha #{idx+1} (+{pts:.0f})")
         if b in ens_b:
             idx = ens_b.index(b)
-            pts = max(10.0, 36.0 - idx * 4.0)
+            pts = max(10.0, 44.0 - idx * 4.5)
             sc_ens += pts
             razones.append(f"Ensamble Baloto #{idx+1} (+{pts:.0f})")
+        if b in ens_r:
+            idx = ens_r.index(b)
+            pts = max(8.0, 30.0 - idx * 3.5)
+            sc_ens += pts
+            razones.append(f"Ensamble Revancha #{idx+1} (+{pts:.0f})")
 
         sc_mlp = round(p_mlp_media * 2.1, 1)
         if b in b_mlp.get("top10_prediccion", [])[:6] or b in r_mlp.get("top10_prediccion", [])[:6]:
@@ -209,7 +211,7 @@ def ejecutar_motor_estandar(reporte_ml: dict | None = None) -> dict:
         # Determinar cuál de las 5 posiciones ordenadas es la más natural para la balota b
         mejor_pos = max(
             range(1, 6),
-            key=lambda k: 0.55 * pos_rev[k]["afinidad_normalizada"][b] + 0.45 * pos_bal[k]["afinidad_normalizada"][b],
+            key=lambda k: PESO_BALOTO * pos_bal[k]["afinidad_normalizada"][b] + PESO_REVANCHA * pos_rev[k]["afinidad_normalizada"][b],
         )
 
         desglose_vectores[b] = {
@@ -236,19 +238,22 @@ def ejecutar_motor_estandar(reporte_ml: dict | None = None) -> dict:
             "zona": "Alta (>31 Anti-Fechas)" if b > 31 else "Central/Baja (01-31)",
         })
 
-    # Evaluar candidatos específicos por cada Posición Ordenada k = 1..5
+    # Evaluar candidatos específicos por cada Posición Ordenada k = 1..5 con banda P10-P90 real
+    mat_b_ord = np.sort(df[cols_bal].dropna().to_numpy(dtype=int), axis=1)
+    mat_r_ord = np.sort(df[cols_rev].dropna().to_numpy(dtype=int), axis=1)
     candidatos_por_pos: dict[int, list[dict]] = {}
     for k in range(1, 6):
         p_info_r = pos_rev[k]
         p_info_b = pos_bal[k]
+        p10_k = PESO_BALOTO * float(np.percentile(mat_b_ord[:, k - 1], 10)) + PESO_REVANCHA * float(np.percentile(mat_r_ord[:, k - 1], 10))
+        p90_k = PESO_BALOTO * float(np.percentile(mat_b_ord[:, k - 1], 90)) + PESO_REVANCHA * float(np.percentile(mat_r_ord[:, k - 1], 90))
         lista_k = []
+        lista_k_respaldo = []
         for b in range(1, max_b + 1):
-            afi_pos = 0.55 * p_info_r["afinidad_normalizada"][b] + 0.45 * p_info_b["afinidad_normalizada"][b]
-            prob_pos_pct = round(0.55 * p_info_r["prob_posicion_pct"][b] + 0.45 * p_info_b["prob_posicion_pct"][b], 2)
-            if afi_pos < 0.08:
-                continue
-            score_posicional = round(puntaje_global[b] * (0.55 + 0.45 * afi_pos), 1)
-            lista_k.append({
+            afi_pos = PESO_BALOTO * p_info_b["afinidad_normalizada"][b] + PESO_REVANCHA * p_info_r["afinidad_normalizada"][b]
+            prob_pos_pct = round(PESO_BALOTO * p_info_b["prob_posicion_pct"][b] + PESO_REVANCHA * p_info_r["prob_posicion_pct"][b], 2)
+            score_posicional = round(puntaje_global[b] * (0.30 + 0.70 * afi_pos), 1)
+            item = {
                 "numero": b,
                 "score_posicional": score_posicional,
                 "score_base": puntaje_global[b],
@@ -260,8 +265,14 @@ def ejecutar_motor_estandar(reporte_ml: dict | None = None) -> dict:
                 "racha_30": desglose_vectores[b]["racha_30"],
                 "vectores": desglose_vectores[b]["vectores"],
                 "justificacion": " | ".join(desglose_vectores[b]["razones"][:3]),
-            })
-        lista_k.sort(key=lambda item: item["score_posicional"], reverse=True)
+            }
+            if afi_pos >= 0.08:
+                lista_k_respaldo.append(item)
+            if p10_k <= b <= p90_k and afi_pos >= 0.25:
+                lista_k.append(item)
+        if len(lista_k) < 4:
+            lista_k = lista_k_respaldo
+        lista_k.sort(key=lambda it: it["score_posicional"], reverse=True)
         candidatos_por_pos[k] = lista_k[:6]
 
     # Optimizar la combinación estrictamente creciente b1 < b2 < b3 < b4 < b5
@@ -313,7 +324,7 @@ def ejecutar_motor_estandar(reporte_ml: dict | None = None) -> dict:
 
         p_r, p_b = pos_rev[k], pos_bal[k]
         rango_q = f"[{min(p_r['p25'], p_b['p25']):02d} – {max(p_r['p75'], p_b['p75']):02d}]"
-        mediana_k = int(round(0.55 * p_r["mediana"] + 0.45 * p_b["mediana"]))
+        mediana_k = int(round(PESO_BALOTO * p_b["mediana"] + PESO_REVANCHA * p_r["mediana"]))
 
         expedientes_posiciones.append({
             "posicion_num": k,
@@ -339,23 +350,23 @@ def ejecutar_motor_estandar(reporte_ml: dict | None = None) -> dict:
     for sb in range(1, max_sb + 1):
         sc_sb = 0.0
         raz_sb = []
-        if sb in sb_top_r:
-            idx = sb_top_r.index(sb)
-            pts = 45.0 - idx * 10.0
-            sc_sb += pts
-            raz_sb.append(f"Ensamble SB Revancha #{idx+1} (+{pts:.0f})")
         if sb in sb_top_b:
             idx = sb_top_b.index(sb)
-            pts = 38.0 - idx * 9.0
+            pts = 45.0 - idx * 10.0
             sc_sb += pts
             raz_sb.append(f"Ensamble SB Baloto #{idx+1} (+{pts:.0f})")
+        if sb in sb_top_r:
+            idx = sb_top_r.index(sb)
+            pts = 30.0 - idx * 7.0
+            sc_sb += pts
+            raz_sb.append(f"Ensamble SB Revancha #{idx+1} (+{pts:.0f})")
 
         p_sb_r = float(r_mlp.get("probabilidades_sb_pct", {}).get(str(sb), 6.25))
         p_sb_b = float(b_mlp.get("probabilidades_sb_pct", {}).get(str(sb), 6.25))
-        sc_mlp_sb = round((0.55 * p_sb_r + 0.45 * p_sb_b) * 3.2, 1)
+        sc_mlp_sb = round((PESO_BALOTO * p_sb_b + PESO_REVANCHA * p_sb_r) * 3.2, 1)
         sc_sb += sc_mlp_sb
-        if sb in r_mlp.get("sb_top4_prediccion", [])[:3] or sb in b_mlp.get("sb_top4_prediccion", [])[:3]:
-            raz_sb.append(f"MLP SB (Rev {p_sb_r}% / Bal {p_sb_b}%)")
+        if sb in b_mlp.get("sb_top4_prediccion", [])[:3] or sb in r_mlp.get("sb_top4_prediccion", [])[:3]:
+            raz_sb.append(f"MLP SB (Bal {p_sb_b}% / Rev {p_sb_r}%)")
 
         cands_sb.append({
             "numero": sb,
@@ -368,7 +379,12 @@ def ejecutar_motor_estandar(reporte_ml: dict | None = None) -> dict:
     cands_sb.sort(key=lambda x: x["score_posicional"], reverse=True)
     sb_titular = cands_sb[0]
 
+    from datetime import datetime as _dt
     resultado = {
+        "fecha_ejecucion": _dt.now().strftime("%Y-%m-%d %H:%M:%S"),
+        "ultimo_sorteo_base": diag_mlp.get("ultimo_sorteo_base"),
+        "ultima_fecha_base": diag_mlp.get("ultima_fecha_base"),
+        "pesos_modalidad": {"Baloto": PESO_BALOTO, "Revancha": PESO_REVANCHA},
         "esquema_estandar": esquema,
         "jugada_maestra": {
             "numeros": mejor_tupla,

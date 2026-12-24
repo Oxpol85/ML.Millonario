@@ -624,7 +624,7 @@ def graficar_superbalota_completa(aud: dict, estandar: dict) -> go.Figure:
     for num_m, lbl, col_m in [(fij, "FIJADA", C_AMBER), (op2, "Op.2", C_NAVY_SOFT), (op3, "Op.3", C_MUTED)]:
         ym = max(y_b[num_m - 1], y_r[num_m - 1])
         fig.add_annotation(
-            x=f"{num_m:02d}", y=ym + y_max * 0.04,
+            x=num_m - 1, y=ym + y_max * 0.04,
             text=f"<b>{lbl}</b>", showarrow=False,
             font=dict(size=7.4, color=col_m),
             bgcolor=C_AMBER_BG if lbl == "FIJADA" else C_CARD,
@@ -753,6 +753,7 @@ def construir_figura_3d_web(estandar: dict) -> go.Figure:
         height=460,
         margin=dict(l=10, r=10, t=82, b=10),
     )
+    fig.update_xaxes(type="category")
     return fig
 
 
@@ -803,7 +804,7 @@ def generar_ficha_html(reporte: dict) -> str:
             f"<div style='font-size:0.81rem;color:{C_BODY};line-height:1.45;'>"
             f"• <strong>Reservas:</strong> Op.2 <strong>#{exp['opcion_2']:02d}</strong> | Op.3 <strong>#{exp['opcion_3']:02d}</strong><br/>"
             f"• <strong>Prob. en puesto #{exp['posicion_num']}:</strong> {exp['prob_ocupar_posicion_pct']}% | Mediana: #{exp['mediana_historica']:02d}<br/>"
-            f"• <strong>MLP Cruda:</strong> Bal {exp['prob_mlp_bal']}% / Rev {exp['prob_mlp_rev']}% | Gap: {exp['gap_prom']}s | Racha 30s: {exp['racha_30']}"
+            f"• <strong>MLP Calibrada:</strong> Bal {exp['prob_mlp_bal']}% / Rev {exp['prob_mlp_rev']}% | Gap: {exp['gap_prom']}s | Racha 30s: {exp['racha_30']}"
             f"{linea_aud}<br/>"
             f"• <strong>Criterio:</strong> {html_esc(exp['justificacion'])}"
             f"</div></div>"
@@ -816,7 +817,7 @@ def generar_ficha_html(reporte: dict) -> str:
         f"<div style='margin:4px 0;font-size:1.05rem;color:{C_NAVY};font-weight:700;'>Fijada: #{sb_e['numero_fijado']:02d} ({sb_e['score_posicional']} pts)</div>"
         f"<div style='font-size:0.81rem;color:{C_BODY};line-height:1.45;'>"
         f"• <strong>Reservas SB:</strong> Op.2 <strong>#{sb_e['opcion_2']:02d}</strong> | Op.3 <strong>#{sb_e['opcion_3']:02d}</strong><br/>"
-        f"• <strong>MLP Cruda SB:</strong> Bal {sb_e['prob_mlp_bal']}% / Rev {sb_e['prob_mlp_rev']}%<br/>"
+        f"• <strong>MLP Calibrada SB:</strong> Bal {sb_e['prob_mlp_bal']}% / Rev {sb_e['prob_mlp_rev']}%<br/>"
         f"• <strong>Criterio:</strong> {html_esc(sb_e['justificacion'])}"
         f"</div></div>"
     )
@@ -1024,7 +1025,7 @@ def _construir_tarjeta_posicion(st: dict, exp: dict, aud: dict | None, estandar:
         [Paragraph("Parámetro", st["tbl_hdr"]), Paragraph("Valor medido (Baloto / Revancha)", st["tbl_hdr"])],
         [Paragraph("Titular / Reservas", st["small_b"]), Paragraph(f"<b>#{num:02d}</b> ({exp['score_posicional']} pts)  |  Op.2: <b>#{exp['opcion_2']:02d}</b>  |  Op.3: <b>#{exp['opcion_3']:02d}</b>", st["tbl_cell"])],
         [Paragraph("Exactitud en puesto #" + str(k), st["small_b"]), Paragraph(f"<b>{exp['prob_ocupar_posicion_pct']}%</b> de las veces ocupa exactamente el puesto #{k}.", st["tbl_cell"])],
-        [Paragraph("MLP Cruda (sin calib.)", st["small_b"]), Paragraph(f"Baloto: {exp['prob_mlp_bal']}%  |  Revancha: {exp['prob_mlp_rev']}% <i>(ver alerta alpha* pág. 3)</i>", st["tbl_cell"])],
+        [Paragraph("MLP Calibrada", st["small_b"]), Paragraph(f"Baloto: {exp['prob_mlp_bal']}%  |  Revancha: {exp['prob_mlp_rev']}% <i>(contraída con alpha* hacia 11.63%; ver Secc. 2)</i>", st["tbl_cell"])],
         [Paragraph("Dinámica reciente", st["small_b"]), Paragraph(f"Rezago promedio: <b>{exp['gap_prom']} s.</b>  |  Racha últimos 30s (ambos): <b>{exp['racha_30']}</b>", st["tbl_cell"])],
     ]
 
@@ -1298,6 +1299,7 @@ def generar_informe_ejecutivo_pdf(
         ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
         ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
     ]))
+    t_toc.setStyle(TableStyle([("TOPPADDING", (0, 0), (-1, -1), 1.5), ("BOTTOMPADDING", (0, 0), (-1, -1), 1.5)]))
     story.append(t_toc)
     story.append(PageBreak())
 
@@ -1329,7 +1331,7 @@ def generar_informe_ejecutivo_pdf(
         ("1ra Derivada (Velocidad)", "Frecuencia últimos 15 sorteos menos últimos 30 sorteos (en puntos porcentuales).", "Positivo = ritmo reciente aceleró frente al mes previo.", "Puede revertirse rápido si la muestra es pequeña."),
         ("2da Derivada (Aceleración)", "Cambio de la velocidad actual respecto al bloque de hace 15 sorteos.", "Positivo con velocidad + = impulso sostenido; negativo = freno.", "Mide curvatura del ritmo reciente."),
         ("Pendiente OLS y R2", "Recta de regresión lineal sobre ventanas deslizantes de los últimos 150 sorteos.", "R2 cercano a 0 indica que la recta explica muy poco (ruido).", "Solo tendencias con R2 alto tienen persistencia."),
-        ("Integral de Exceso 100s", "Área acumulada neta (salidas reales minus esperadas) en los últimos 100 sorteos.", "Positiva = ha salido sobre su cuota teórica en el trimestre.", "Sirve como termómetro acumulado, no predicción."),
+        ("Integral de Exceso 100s", "Promedio de la suma acumulada (salidas reales menos esperadas) en los últimos 100 sorteos.", "Positiva = promedio acumulado sobre su cuota teórica en el trimestre.", "Sirve como termómetro acumulado, no predicción."),
         ("Brier Score y LogLoss", "Error cuadrático y logarítmico de las probabilidades predichas (menor = mejor).", "En 01-43 azar = 0.10276; en SB 01-16 azar = 0.05859.", "Si un modelo supera al azar, está sobreajustando."),
         ("Factor alpha* (Shrinkage)", "Peso óptimo en [0, 1] que contrae la probabilidad del modelo hacia el azar base.", "alpha*=0.000: el modelo se apaga al prior uniforme por falta de señal.", "Evita picos irreales como 38% en Superbalota."),
     ]
@@ -1399,7 +1401,7 @@ def generar_informe_ejecutivo_pdf(
                     Paragraph(f"{d['alpha_shrinkage_optimo']:.3f}", st["tbl_cell_c"]),
                     Paragraph(interp, st["tbl_cell"]),
                 ])
-        t_chi = Table(chi_rows, colWidths=[1.38 * inch, 0.58 * inch, 0.58 * inch, 0.38 * inch, 0.62 * inch, 0.72 * inch, 0.80 * inch, 2.34 * inch])
+        t_chi = Table(chi_rows, colWidths=[1.62 * inch, 0.58 * inch, 0.58 * inch, 0.38 * inch, 0.62 * inch, 0.72 * inch, 0.80 * inch, 2.10 * inch])
         t_chi.setStyle(TableStyle([
             ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor(C_NAVY)),
             ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.HexColor(C_WHITE), colors.HexColor(C_ZEBRA)]),
@@ -1410,12 +1412,13 @@ def generar_informe_ejecutivo_pdf(
             ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
             ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
         ]))
+        t_chi.setStyle(TableStyle([("TOPPADDING", (0, 0), (-1, -1), 1.5), ("BOTTOMPADDING", (0, 0), (-1, -1), 1.5)]))
         story.append(t_chi)
         story.append(Spacer(1, 6))
 
     if comp and ruta_brier:
         story.append(Paragraph("2.2 Gráfica comparativa de Brier Score fuera de muestra (4 bloques)", st["h2"]))
-        story.append(Image(str(ruta_brier), width=7.36 * inch, height=3.38 * inch))
+        story.append(Image(str(ruta_brier), width=5.15 * inch, height=2.37 * inch))
         story.append(Spacer(1, 4))
 
         story.append(Paragraph("2.3 Tabla de resultados fuera de muestra (Random Forest vs. MLP vs. LogReg vs. Azar)", st["h2"]))
@@ -1443,13 +1446,13 @@ def generar_informe_ejecutivo_pdf(
                         hit_txt = f"T5:{m['top5_wf']:.2f} | T10:{m['top10_wf']:.2f}"
                     else:
                         hit_txt = f"T1:{m['top1_pct']:.1f}% | T3:{m['top3_pct']:.1f}%"
-                    pred_txt = str(m["top_ranking_raw"][:5 if grp == "balotas" else 3]) if "top_ranking_raw" in m else "-"
+                    pred_txt = str(m["top_ranking_raw"][:5 if grp == "balotas" else 3]) if "top_ranking_raw" in m else ("(mix 50/50)" if nom == "Ensamble_RF_MLP" else "-")
                     if m.get("empate_con_azar"):
                         pred_txt += "*"
                     delta = m["delta_brier_cal_vs_azar"]
                     d_col = C_TEAL if delta < 0 else (C_RED if delta > 0.00005 else C_BODY)
                     b_rows.append([
-                        Paragraph(f"<b>{j[:3]} {tag}</b> · {nom.replace('_', '+')}", st["tbl_cell"]),
+                        Paragraph(f"<b>{j[:3]} {tag}</b> · {nom.replace('Ensamble_RF_MLP', 'Ens. RF+MLP')}", st["tbl_cell"]),
                         Paragraph(f"{m['brier_raw']:.5f}", st["tbl_cell_c"]),
                         Paragraph(f"{m['brier_calibrado']:.5f}", st["tbl_cell_c"]),
                         Paragraph(f"<font color='{d_col}'><b>{delta:+.5f}</b></font>", st["tbl_cell_c"]),
@@ -1457,7 +1460,7 @@ def generar_informe_ejecutivo_pdf(
                         Paragraph(hit_txt, st["tbl_cell_c"]),
                         Paragraph(pred_txt, st["tbl_cell_c"]),
                     ])
-        t_bench = Table(b_rows, colWidths=[1.62 * inch, 0.72 * inch, 0.72 * inch, 0.78 * inch, 0.56 * inch, 1.38 * inch, 1.62 * inch])
+        t_bench = Table(b_rows, colWidths=[1.72 * inch, 0.65 * inch, 0.65 * inch, 0.72 * inch, 0.50 * inch, 1.48 * inch, 1.68 * inch])
         t_bench.setStyle(TableStyle([
             ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor(C_NAVY)),
             ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.HexColor(C_WHITE), colors.HexColor(C_ZEBRA)]),
@@ -1468,6 +1471,7 @@ def generar_informe_ejecutivo_pdf(
             ("BOTTOMPADDING", (0, 0), (-1, -1), 2.7),
             ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
         ]))
+        t_bench.setStyle(TableStyle([("TOPPADDING", (0, 0), (-1, -1), 1.0), ("BOTTOMPADDING", (0, 0), (-1, -1), 1.0), ("LEFTPADDING", (0, 0), (-1, -1), 2.5), ("RIGHTPADDING", (0, 0), (-1, -1), 2.5)]))
         story.append(t_bench)
         story.append(Spacer(1, 5))
         story.append(_caja_explicacion(
@@ -1664,7 +1668,7 @@ def generar_informe_ejecutivo_pdf(
 
     sb_e = estandar["expediente_superbalota"]
     if aud and ruta_sb:
-        story.append(Image(str(ruta_sb), width=7.36 * inch, height=2.58 * inch))
+        story.append(Image(str(ruta_sb), width=5.40 * inch, height=1.90 * inch))
         story.append(Spacer(1, 4))
 
     sb_rows = [[
@@ -1673,7 +1677,7 @@ def generar_informe_ejecutivo_pdf(
         Paragraph("Frec. / Wilson 95% (Bal | Rev)", st["tbl_hdr"]),
         Paragraph("Gap (B|R)", st["tbl_hdr_c"]),
         Paragraph("LogReg Cal.", st["tbl_hdr_c"]),
-        Paragraph("MLP Cruda (B|R)", st["tbl_hdr_c"]),
+        Paragraph("MLP Calibrada (B|R)", st["tbl_hdr_c"]),
         Paragraph("Justificación / Alerta", st["tbl_hdr"]),
     ]]
     solo_mlp = "ensamble" not in str(sb_e["justificacion"]).lower()
@@ -1697,9 +1701,9 @@ def generar_informe_ejecutivo_pdf(
             Paragraph(g_txt, st["tbl_cell_c"]),
             Paragraph(lr_txt, st["tbl_cell_c"]),
             Paragraph(f"<font color='{mlp_color}'><b>{c_sb['prob_mlp_bal']}% | {c_sb['prob_mlp_rev']}%</b></font>", st["tbl_cell_c"]),
-            Paragraph(_esc(c_sb["justificacion"][:46]), st["tbl_cell"]),
+            Paragraph(_esc(str(c_sb["justificacion"]).split(" | MLP SB (")[0] + " | MLP SB" if " | MLP SB (" in str(c_sb["justificacion"]) else ( "MLP SB" if str(c_sb["justificacion"]).startswith("MLP SB (") else str(c_sb["justificacion"]) )), st["tbl_cell"]),
         ])
-    t_sb = Table(sb_rows, colWidths=[0.82 * inch, 0.50 * inch, 1.98 * inch, 0.62 * inch, 0.84 * inch, 0.94 * inch, 1.70 * inch])
+    t_sb = Table(sb_rows, colWidths=[0.80 * inch, 0.44 * inch, 1.94 * inch, 0.56 * inch, 0.82 * inch, 1.12 * inch, 1.72 * inch])
     t_sb.setStyle(TableStyle([
         ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor(C_NAVY)),
         ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.HexColor(C_WHITE), colors.HexColor(C_ZEBRA)]),
@@ -1710,30 +1714,55 @@ def generar_informe_ejecutivo_pdf(
         ("BOTTOMPADDING", (0, 0), (-1, -1), 3.8),
         ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
     ]))
+    t_sb.setStyle(TableStyle([("TOPPADDING", (0, 0), (-1, -1), 1.2), ("BOTTOMPADDING", (0, 0), (-1, -1), 1.2), ("LEFTPADDING", (0, 0), (-1, -1), 2.5), ("RIGHTPADDING", (0, 0), (-1, -1), 2.5)]))
     story.append(t_sb)
     story.append(Spacer(1, 5))
 
     nota_sb_extra = (
         "<b>Diagnóstico de origen SB:</b> El puntaje titular provino exclusivamente de la MLP (el ensamble no aportó puntos en esta corrida); "
-        "los valores en rojo (&gt;=15%, más del doble de 6.25%) reflejan sobreajuste en probabilidad cruda de la red neuronal y deben leerse junto a la columna <i>LogReg Cal.</i>."
+        "la columna muestra <i>MLP Calibrada</i> (contraída con alpha* hacia 6.25%). Solo valores en rojo (&gt;=15%) alertarían sobreajuste residual extremo frente a <i>LogReg Cal.</i>"
         if solo_mlp else
-        "<b>Diagnóstico de origen SB:</b> Convergencia combinada entre Ensamble Estadístico y MLP. Valores en rojo (&gt;=15%) señalan posible sobreajuste crudo frente al prior 6.25%."
+        "<b>Diagnóstico de origen SB:</b> Convergencia combinada entre Ensamble Estadístico y MLP. Esta tabla muestra probabilidades ya <b>calibradas</b> "
+        "(contraídas con alpha* hacia el prior 6.25%); solo valores en rojo (&gt;=15%) alertarían sobreajuste residual extremo."
     )
     story.append(_caja_explicacion(st, "VERIFICACIÓN CRÍTICA DE LA SUPERBALOTA", nota_sb_extra, color_borde=C_RED, color_bg=C_RED_BG))
-    story.append(Spacer(1, 10))
+    story.append(Spacer(1, 5))
 
     # Bitácora de aprendizaje (feedback real)
-    story.append(Paragraph("6.1 Bucle de aprendizaje con predicciones ejecutadas (bitacora_predicciones.json)", st["h2"]))
-    if aud and aud.get("bitacora_feedback"):
-        bf = aud["bitacora_feedback"]
-        if bf.get("evaluadas", 0) > 0:
+    _bf = aud.get("bitacora_feedback") if aud else None
+    _det_fb = _bf.get("detalle", []) if _bf else []
+    _n_eval = int(_bf.get("evaluadas", len(_det_fb))) if _bf else 0
+    _n_most = min(8, len(_det_fb))
+    _tit_61 = (
+        f"6.1 Bucle de aprendizaje — últimas {_n_most} de {_n_eval} jugadas evaluadas (MySQL / CSV)"
+        if _n_eval > _n_most else
+        "6.1 Bucle de aprendizaje con predicciones ejecutadas (MySQL / bitacora_seguimiento.csv)"
+    )
+    story.append(Paragraph(_tit_61, st["h2"]))
+    if _bf:
+        _resumen_fb = ""
+        if _n_eval > 0 and _det_fb:
+            _prom_ac = sum(int(d.get("aciertos_balotas", 0)) for d in _det_fb) / len(_det_fb)
+            _mejor_ac = max(int(d.get("aciertos_balotas", 0)) for d in _det_fb)
+            _sb_ok = sum(1 for d in _det_fb if d.get("sb_acertada"))
+            _s_uniq = len({d.get("sorteo") for d in _det_fb if d.get("sorteo") is not None})
+            _resumen_fb = (
+                f"  |  <b>Resumen acumulado:</b> {_s_uniq} sorteos, prom. {_prom_ac:.2f} balotas/jugada "
+                f"(azar 0.58), mejor {_mejor_ac}/5, SB acertadas {_sb_ok}/{len(_det_fb)}."
+            )
             fb_rows = [[Paragraph("Sorteo", st["tbl_hdr_c"]), Paragraph("Juego", st["tbl_hdr_c"]), Paragraph("Aciertos", st["tbl_hdr_c"]), Paragraph("Números acertados", st["tbl_hdr"]), Paragraph("SB Acertada", st["tbl_hdr_c"])]]
-            for d in bf["detalle"][-8:]:
+            for d in _det_fb[-8:]:
+                _raw_n = d.get("numeros_acertados")
+                if isinstance(_raw_n, (list, tuple)):
+                    _nums_txt = ", ".join(f"{int(x):02d}" for x in _raw_n) if _raw_n else "—"
+                else:
+                    _s_raw = str(_raw_n).strip()
+                    _nums_txt = "—" if _s_raw in ("", "[]", "None") else _s_raw
                 fb_rows.append([
                     Paragraph(f"#{d['sorteo']}", st["tbl_cell_c"]),
                     Paragraph(_esc(d["juego"]), st["tbl_cell_c"]),
                     Paragraph(str(d["aciertos_balotas"]), st["tbl_cell_c"]),
-                    Paragraph(_esc(d["numeros_acertados"]), st["tbl_cell"]),
+                    Paragraph(_esc(_nums_txt), st["tbl_cell"]),
                     Paragraph("SI" if d["sb_acertada"] else "NO", st["tbl_cell_c"]),
                 ])
             t_fb = Table(fb_rows, colWidths=[0.85 * inch, 1.15 * inch, 0.85 * inch, 3.35 * inch, 1.20 * inch])
@@ -1741,20 +1770,21 @@ def generar_informe_ejecutivo_pdf(
                 ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor(C_TEAL)),
                 ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.HexColor(C_WHITE), colors.HexColor(C_ZEBRA)]),
                 ("GRID", (0, 0), (-1, -1), 0.35, colors.HexColor(C_BORDER)),
-                ("PADDING", (0, 0), (-1, -1), 4),
+                ("PADDING", (0, 0), (-1, -1), 3),
             ]))
+            t_fb.setStyle(TableStyle([("TOPPADDING", (0, 0), (-1, -1), 1.1), ("BOTTOMPADDING", (0, 0), (-1, -1), 1.1)]))
             story.append(t_fb)
-            story.append(Spacer(1, 3))
+            story.append(Spacer(1, 2))
         story.append(Paragraph(
-            f"<b>Estado actual:</b> Registradas: {bf.get('total_registradas', 0)}  |  Evaluadas contra sorteo oficial: {bf.get('evaluadas', 0)}. "
-            f"{_esc(bf.get('peso_adaptativo_nota', ''))} Para incluir tus 3 predicciones ejecutadas, regístralas en "
-            "<b>data/bitacora_predicciones.json</b> antes de cada corrida.",
+            f"<b>Estado actual:</b> Registradas: {_bf.get('total_registradas', 0)}  |  Evaluadas: {_n_eval}"
+            f"{_resumen_fb} {_esc(_bf.get('peso_adaptativo_nota', ''))} "
+            "Registro manual/automático en <b>MySQL (seguimiento_sorteos)</b> / <b>reports/bitacora_seguimiento.csv</b>.",
             st["small"],
         ))
-    story.append(Spacer(1, 10))
+    story.append(Spacer(1, 5))
 
     # Estándar comercial multi-lotería
-    story.append(Paragraph("6.2 Esquema comercial auto-detectado (compatible con cualquier CSV de lotería)", st["h2"]))
+    _h62 = Paragraph("6.2 Esquema comercial auto-detectado (compatible con cualquier CSV de lotería)", st["h2"])
     t_esq = Table(
         [
             [Paragraph("Parámetro del Estándar", st["tbl_hdr"]), Paragraph("Valor auto-detectado", st["tbl_hdr_c"]), Paragraph("Aplicación multi-lotería", st["tbl_hdr"])],
@@ -1771,7 +1801,8 @@ def generar_informe_ejecutivo_pdf(
         ("GRID", (0, 0), (-1, -1), 0.35, colors.HexColor(C_BORDER)),
         ("PADDING", (0, 0), (-1, -1), 4.5),
     ]))
-    story.append(t_esq)
+    t_esq.setStyle(TableStyle([("TOPPADDING", (0, 0), (-1, -1), 2.0), ("BOTTOMPADDING", (0, 0), (-1, -1), 2.0)]))
+    story.append(KeepTogether([_h62, t_esq]))
     story.append(PageBreak())
 
     # ------------------------------------------------------------------
@@ -1787,7 +1818,7 @@ def generar_informe_ejecutivo_pdf(
         ("1. Protocolo cronológico de validación (cero fuga de datos)",
          "A diferencia de ejemplos básicos que mezclan sorteos al azar (train_test_split) o usan estadísticas del mismo sorteo que intentan predecir, "
          "ML.Millonario ordena el histórico cronológicamente y divide el tiempo en tres bloques estrictos: <b>Entrenamiento</b> -> <b>Calibración alpha*</b> "
-         "(80 sorteos) -> <b>Prueba intocable Walk-Forward</b> (40 sorteos). Todas las variables de frecuencia, rezago, derivadas y estadísticas de contexto "
+         "(80 sorteos en benchmark Secc. 2) -> <b>Prueba intocable Walk-Forward</b> (40 sorteos; la MLP productiva evalúa bloques expansivos de 75 sorteos). Todas las variables de frecuencia, rezago, derivadas y estadísticas de contexto "
          "(suma, media, std, mínimo, máximo, rango y mediana) se calculan exclusivamente con información anterior al sorteo objetivo (&lt; t)."),
         ("2. Calibración analítica de Brier (contracción hacia el azar uniforme)",
          "Para evitar falsas certezas cuando un modelo sobreajusta, se resuelve la derivada del error Brier respecto a alpha: "
@@ -1798,9 +1829,9 @@ def generar_informe_ejecutivo_pdf(
          "• <b>2da derivada (aceleración):</b> variación de la velocidad respecto al bloque desplazado 15 sorteos atrás.<br/>"
          "• <b>Regresión OLS:</b> pendiente y R2 sobre bloques móviles de los últimos 150 sorteos.<br/>"
          "• <b>Integral empírica (CDF posicional):</b> probabilidad acumulada F_k(x) = suma P(X_(k) &lt;= x) para cada posición ordenada.<br/>"
-         "• <b>Integral de exceso (100s):</b> área neta acumulada entre apariciones reales y la cuota esperada uniforme."),
+         "• <b>Integral de exceso (100s):</b> promedio de la suma acumulada (salidas reales menos cuota esperada uniforme) en los últimos 100 sorteos."),
         ("4. Arquitectura evolutiva de aprendizaje (Bitácora -> Hedge)",
-         "A medida que el usuario registra predicciones ejecutadas en <b>data/bitacora_predicciones.json</b> y los sorteos oficiales ingresan al CSV, "
+         "A medida que el usuario registra predicciones ejecutadas en <b>MySQL (seguimiento_sorteos)</b> / <b>reports/bitacora_seguimiento.csv</b> y los sorteos oficiales ingresan al CSV, "
          "el sistema audita cada predicción real y mide el error acumulado. Mientras el tamaño muestral ejecutado sea menor a N=20, se mantiene "
          "amortiguación fuerte hacia el prior uniforme para no premiar rachas de suerte aisladas; superado ese umbral, es viable activar pesos adaptativos Hedge."),
         ("5. Aviso de transparencia y uso responsable",

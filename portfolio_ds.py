@@ -29,7 +29,7 @@ REPORTS_DIR = BASE_DIR / "reports"
 INDEX_HTML_PATH = DOCS_DIR / "index.html"
 EXPORT_CSV_PATH = REPORTS_DIR / "bitacora_seguimiento.csv"
 
-COSTO_JUEGO_COP = {"Baloto": 5700, "Revancha": 2100}
+from pagos_baloto import COSTO_JUEGO_COP, clasificar_premio as _clasificar_premio_2026
 
 TABLA_PREMIOS = [
     (
@@ -143,24 +143,8 @@ def inicializar_mysql(engine: Engine):
         conn.execute(text(ddl))
 
 
-def clasificar_premio(aciertos_bolas: int, acerto_sb: bool) -> tuple[str, int, int]:
-    if aciertos_bolas == 5 and acerto_sb:
-        return "5 + SB (Gran Acumulado)", 8, 4000000000
-    if aciertos_bolas == 5:
-        return "5 Balotas (2do Premio)", 7, 35000000
-    if aciertos_bolas == 4 and acerto_sb:
-        return "4 + SB (3er Premio)", 6, 1800000
-    if aciertos_bolas == 4:
-        return "4 Balotas (4to Premio)", 5, 120000
-    if aciertos_bolas == 3 and acerto_sb:
-        return "3 + SB (5to Premio)", 4, 45000
-    if aciertos_bolas == 3:
-        return "3 Balotas (6to Premio)", 3, 12000
-    if aciertos_bolas == 2 and acerto_sb:
-        return "2 + SB (7mo Premio)", 2, 10000
-    if aciertos_bolas == 0 and acerto_sb:
-        return "0 + SB (Reintegro)", 1, 5700
-    return f"Sin premio ({aciertos_bolas}B{' + SB' if acerto_sb else ''})", 0, 0
+def clasificar_premio(aciertos_bolas: int, acerto_sb: bool, juego: str = "Baloto") -> tuple[str, int, int]:
+    return _clasificar_premio_2026(aciertos_bolas, acerto_sb, juego)
 
 
 def construir_conclusion_narrativa(
@@ -226,11 +210,25 @@ def registrar_pronostico_actual(engine: Engine, reporte: dict):
         """)
 
     with engine.begin() as conn:
+        existentes = {
+            (str(r[0]), str(r[1]))
+            for r in conn.execute(
+                text(
+                    "SELECT juego, estrategia "
+                    "FROM seguimiento_sorteos "
+                    "WHERE sorteo_objetivo = :sorteo_obj AND origen = 'ML_AUTO'"
+                ),
+                {"sorteo_obj": sorteo_objetivo},
+            ).fetchall()
+        }
         for juego, data_juego in reporte["juegos"].items():
             conclusion = construir_conclusion_narrativa(
                 juego, data_juego, dia_obj, sorteo_objetivo
             )
             for sug in data_juego["jugadas_sugeridas"]:
+                llave = (str(juego), str(sug["estrategia"]))
+                if llave in existentes:
+                    continue
                 nums_str = "-".join(f"{int(n):02d}" for n in sug["numeros"])
                 conn.execute(
                     sql,
@@ -248,6 +246,7 @@ def registrar_pronostico_actual(engine: Engine, reporte: dict):
                         "conclusion": conclusion,
                     },
                 )
+                existentes.add(llave)
 
 
 def auditar_sorteos_pendientes(engine: Engine, df_hist: pd.DataFrame) -> int:
@@ -299,10 +298,8 @@ def auditar_sorteos_pendientes(engine: Engine, df_hist: pd.DataFrame) -> int:
             aciertos_b = len(reales & jugadas)
             acerto_sb = int(sb_jug == sb_real)
             cat_premio, nivel, premio_base = clasificar_premio(
-                aciertos_b, bool(acerto_sb)
+                aciertos_b, bool(acerto_sb), juego
             )
-            if aciertos_b == 0 and acerto_sb and juego == "Revancha":
-                premio_base = 2100
             premio_cop = premio_base if origen == "APUESTA_USUARIO" else 0
 
             suma_real = sum(reales)

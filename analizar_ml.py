@@ -12,7 +12,17 @@ REPORT_PATH = BASE_DIR / "reports" / "diagnostico_ml.json"
 
 
 def obtener_proximo_dia_sorteo():
-    # Lunes=0, Miércoles=2, Sábado=5
+    # Próximo sorteo desde el último registro del CSV (Lun=1 -> Mie=2 -> Sab=3 -> Lun=1)
+    if CSV_PATH.exists():
+        df_tmp = pd.read_csv(CSV_PATH, sep=None, engine="python", encoding="utf-8-sig")
+        cols_s = [c for c in df_tmp.columns if "sorteo" in c.lower() and pd.api.types.is_numeric_dtype(df_tmp[c])]
+        if cols_s:
+            df_tmp = df_tmp.dropna(subset=[cols_s[0]]).sort_values(cols_s[0], ascending=True)
+        if "Posicion_Semana" in df_tmp.columns and len(df_tmp.dropna(subset=["Posicion_Semana"])) > 0:
+            ult_pos = int(df_tmp["Posicion_Semana"].dropna().iloc[-1])
+            siguiente = {1: (2, "Miércoles"), 2: (3, "Sábado"), 3: (1, "Lunes")}
+            if ult_pos in siguiente:
+                return siguiente[ult_pos]
     wd = datetime.now().weekday()
     if wd in (6, 0):
         return 1, "Lunes"

@@ -1,17 +1,17 @@
 ==========================================================================
- INFORME TECNICO EJECUTIVO — SORTEO #2751 (LUNES)
- Base auditada: Sorteo #2750 (2026-12-19)
+ INFORME TECNICO EJECUTIVO — SORTEO #2752 (MIÉRCOLES)
+ Base auditada: Sorteo #2751 (2026-12-21)
 ==========================================================================
-JUGADA MAESTRA FIJADA: 03 - 12 - 15 - 35 - 42 | SB 16 (Suma 107, 2P/3I)
-  - Posición #1 (Ordenada) [03 – 10] -> Fijada #03 (51.7 pts, Prob Pos: 9.36%) | Op.2: #15 | Op.3: #12
-  - Posición #2 (Ordenada) [09 – 20] -> Fijada #12 (62.9 pts, Prob Pos: 5.48%) | Op.2: #15 | Op.3: #31
-  - Posición #3 (Ordenada) [16 – 28] -> Fijada #15 (89.2 pts, Prob Pos: 5.33%) | Op.2: #31 | Op.3: #21
-  - Posición #4 (Ordenada) [24 – 35] -> Fijada #35 (59.5 pts, Prob Pos: 4.31%) | Op.2: #31 | Op.3: #15
-  - Posición #5 (Ordenada) [33 – 41] -> Fijada #42 (59.3 pts, Prob Pos: 11.86%) | Op.2: #31 | Op.3: #35
-  - Posición #6 — Superbalota (Control Máximo 01–16) -> Fijada #16 (85.2 pts) | Op.2: #07 | Op.3: #10
+JUGADA MAESTRA FIJADA: 06 - 12 - 25 - 37 - 39 | SB 13 (Suma 119, 2P/3I)
+  - Posición #1 (Ordenada) [03 – 10] -> Fijada #06 (67.6 pts, Prob Pos: 7.53%) | Op.2: #03 | Op.3: #11
+  - Posición #2 (Ordenada) [09 – 20] -> Fijada #12 (44.1 pts, Prob Pos: 5.67%) | Op.2: #06 | Op.3: #23
+  - Posición #3 (Ordenada) [16 – 28] -> Fijada #25 (64.6 pts, Prob Pos: 4.76%) | Op.2: #15 | Op.3: #23
+  - Posición #4 (Ordenada) [24 – 35] -> Fijada #37 (58.7 pts, Prob Pos: 4.14%) | Op.2: #23 | Op.3: #25
+  - Posición #5 (Ordenada) [33 – 41] -> Fijada #39 (50.3 pts, Prob Pos: 8.08%) | Op.2: #37 | Op.3: #42
+  - Posición #6 — Superbalota (Control Máximo 01–16) -> Fijada #13 (65.5 pts) | Op.2: #11 | Op.3: #03
 --------------------------------------------------------------------------
 BENCHMARK ESTRICTO (LAGS < t) — GANADOR BRIER FUERA DE MUESTRA:
   - Baloto balotas: Ganador=RandomForest | Brier Azar=0.10276
   - Baloto superbalota: Ganador=RandomForest | Brier Azar=0.05859
-  - Revancha balotas: Ganador=MLP | Brier Azar=0.10276
+  - Revancha balotas: Ganador=Azar_Uniforme | Brier Azar=0.10276
   - Revancha superbalota: Ganador=Azar_Uniforme | Brier Azar=0.05859
