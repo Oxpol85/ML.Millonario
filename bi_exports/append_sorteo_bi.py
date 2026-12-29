@@ -8,6 +8,7 @@ Mantiene bi_exports/ml_millonario_incremental.xlsx SIN borrar ni pisar históric
 
 from __future__ import annotations
 
+import csv
 import json
 from datetime import datetime
 from pathlib import Path
@@ -20,6 +21,7 @@ CSV_HIST = BASE_DIR / "data" / "historico_baloto.csv"
 EST_JSON = BASE_DIR / "docs" / "diagnostico_estandar.json"
 ML_JSON = BASE_DIR / "reports" / "diagnostico_ml.json"
 OUT_XLSX = BASE_DIR / "bi_exports" / "ml_millonario_incremental.xlsx"
+BI_DOCS_DIR = BASE_DIR / "docs" / "bi"
 
 HOJA_HIST = "fact_sorteos_historico"
 HOJA_PRED = "fact_predicciones_100"
@@ -118,6 +120,22 @@ def _construir_df_predicciones() -> pd.DataFrame:
     return pd.DataFrame(filas)
 
 
+def _exportar_hoja_csv(wb, sheet_name: str, out_csv: Path) -> int:
+    if sheet_name not in wb.sheetnames:
+        return 0
+    ws = wb[sheet_name]
+    filas = 0
+    with out_csv.open("w", encoding="utf-8", newline="") as f:
+        writer = csv.writer(f)
+        for i, row in enumerate(ws.iter_rows(values_only=True)):
+            if not row or all(v is None for v in row):
+                continue
+            writer.writerow(["" if v is None else v for v in row])
+            if i > 0:
+                filas += 1
+    return filas
+
+
 def main() -> None:
     OUT_XLSX.parent.mkdir(parents=True, exist_ok=True)
     wb = _asegurar_libro(OUT_XLSX)
@@ -141,6 +159,14 @@ def main() -> None:
     )
 
     wb.save(OUT_XLSX)
+    BI_DOCS_DIR.mkdir(parents=True, exist_ok=True)
+    n_csv_hist = _exportar_hoja_csv(wb, HOJA_HIST, BI_DOCS_DIR / f"{HOJA_HIST}.csv")
+    n_csv_pred = _exportar_hoja_csv(wb, HOJA_PRED, BI_DOCS_DIR / f"{HOJA_PRED}.csv")
+    print(
+        f"OK [CSV BI]: docs/bi/ | "
+        f"{HOJA_HIST}.csv={n_csv_hist} filas | "
+        f"{HOJA_PRED}.csv={n_csv_pred} filas"
+    )
     print(
         f"OK [INCREMENTAL]: {OUT_XLSX.name} | "
         f"+{n_hist_add} sorteos en {HOJA_HIST} | "
