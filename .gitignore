@@ -5,3 +5,5 @@ __pycache__/
 .DS_Store
 .ruff_cache/
 .env
+# Artefactos Excel pesados de Power BI / OneDrive
+bi_exports/*.xlsx

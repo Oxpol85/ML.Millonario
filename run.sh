@@ -22,6 +22,7 @@ fi
 uv run python portfolio_ds.py
 uv run python archivar_historico.py --modo live --zip
 uv run python generar_resultados_html.py
+uv run python bi_exports/append_sorteo_bi.py
 echo "\n[5/5] 🌐 Publicando actualización en GitHub Pages..."
 git add descarga_historial_baloto.py pagos_baloto.py analizar_ml.py red_neuronal_mlp.py comparar_rf_vs_mlp.py auditoria_profunda.py motor_estandar_loteria.py portfolio_ds.py reporte_ejecutivo.py archivar_historico.py generar_resultados_html.py run.sh pyproject.toml uv.lock docs/
 if git diff --cached --quiet; then
@@ -33,4 +34,4 @@ else
   echo "✅ Despliegue completado en https://oxpol85.github.io/ML.Millonario/"
 fi
 echo "\n📊 Abriendo Dashboard Web e Informe Ejecutivo Excel (100%/100%)..."
-open docs/index.html docs/informe_ejecutivo_ml.xlsx
+open docs/index.html
