@@ -13,7 +13,7 @@ OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 uv run python 
 uv run python comparar_rf_vs_mlp.py
 uv run python auditoria_profunda.py
 uv run python motor_estandar_loteria.py
-echo "\n[4/5] 📄 Generando Dashboard Web, Reporte TXT y Boletín Editorial PDF..."
+echo "\n[4/5] 📄 Generando Dashboard Web, Reporte TXT e Informe Ejecutivo Excel (100%/100%)..."
 if ! nc -z 127.0.0.1 3306 >/dev/null 2>&1; then
   echo "🔌 Iniciando servidor local MySQL..."
   brew services start mysql >/dev/null 2>&1 || brew services start mysql@8.4 >/dev/null 2>&1 || sudo /usr/local/mysql/support-files/mysql.server start >/dev/null 2>&1
@@ -32,5 +32,5 @@ else
   git push origin main
   echo "✅ Despliegue completado en https://oxpol85.github.io/ML.Millonario/"
 fi
-echo "\n📄 Abriendo Boletín Ejecutivo PDF actualizado..."
-open docs/informe_ejecutivo_ml.pdf
+echo "\n📊 Abriendo Dashboard Web e Informe Ejecutivo Excel (100%/100%)..."
+open docs/index.html docs/informe_ejecutivo_ml.xlsx

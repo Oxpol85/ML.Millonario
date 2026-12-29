@@ -119,11 +119,15 @@ def evaluar_walk_forward(
     prefijo: str,
     X: np.ndarray,
     Y: np.ndarray,
-    n_eval: int = 30,
-    paso_reentreno: int = 6,
+    n_eval: int | None = None,
+    paso_reentreno: int = 30,
 ):
     total_muestras = len(X)
-    inicio_eval = max(50, total_muestras - n_eval)
+    if n_eval is None:
+        min_train = max(200, int(total_muestras * 0.25))
+        inicio_eval = min(min_train, max(50, total_muestras - 30))
+    else:
+        inicio_eval = max(50, total_muestras - n_eval)
     aciertos_top5 = []
     aciertos_top10 = []
     brier_scores = []
@@ -165,24 +169,61 @@ def evaluar_walk_forward(
     sb_col = f"{prefijo}_SB"
     sbs = df[sb_col].dropna().astype(int).values
     aciertos_sb_top3 = 0
-    eval_sb = min(n_eval, len(sbs) - 30)
+    eval_sb = (
+        min(len(aciertos_top5), max(1, len(sbs) - 100))
+        if n_eval is None
+        else min(n_eval, max(1, len(sbs) - 30))
+    )
     for k in range(len(sbs) - eval_sb, len(sbs)):
         conteo = np.bincount(sbs[:k], minlength=17)[1:]
         top3_sb = np.argsort(conteo)[::-1][:3] + 1
         if sbs[k] in top3_sb:
             aciertos_sb_top3 += 1
 
+    n_ok = max(1, len(aciertos_top5))
+    prom_t5 = float(np.mean(aciertos_top5))
+    prom_t10 = float(np.mean(aciertos_top10))
+    brier_med = float(np.mean(brier_scores))
+    mu_t5 = 25.0 / 43.0
+    sd_t5 = float(np.sqrt(5.0 * (5.0 / 43.0) * (38.0 / 43.0) * (38.0 / 42.0)))
+    mu_t10 = 50.0 / 43.0
+    sd_t10 = float(np.sqrt(10.0 * (5.0 / 43.0) * (38.0 / 43.0) * (33.0 / 42.0)))
+    p_sb0 = 3.0 / 16.0
+    tasa_sb = aciertos_sb_top3 / max(1, eval_sb)
+    se_sb = float(np.sqrt(p_sb0 * (1.0 - p_sb0) / max(1, eval_sb)))
+    brier_azar = (5.0 / 43.0) * (38.0 / 43.0)
+    z_t5 = (prom_t5 - mu_t5) / (sd_t5 / float(np.sqrt(n_ok)))
+    z_t10 = (prom_t10 - mu_t10) / (sd_t10 / float(np.sqrt(n_ok)))
+    z_sb = (tasa_sb - p_sb0) / se_sb
+    max_abs_z = max(abs(z_t5), abs(z_t10), abs(z_sb))
+    if max_abs_z < 1.96:
+        veredicto = "Compatible con azar uniforme (|z| < 1.96 al 95%)"
+    elif max(z_t5, z_t10, z_sb) >= 1.96:
+        veredicto = "Desvío positivo marginal (validar con calibración Brier OOS)"
+    else:
+        veredicto = "Por debajo del azar teórico (|z| >= 1.96)"
+
     dist = {str(h): aciertos_top5.count(h) for h in range(6)}
     return {
+        "modo_evaluacion": "walk_forward_historico_completo" if n_eval is None else f"ultimos_{n_eval}",
+        "sorteos_train_inicial": int(inicio_eval),
+        "paso_reentreno": int(paso_reentreno),
         "sorteos_evaluados": len(aciertos_top5),
-        "promedio_aciertos_top5": round(float(np.mean(aciertos_top5)), 3),
-        "baseline_azar_top5": round(5.0 * 5.0 / 43.0, 3),
-        "promedio_aciertos_top10": round(float(np.mean(aciertos_top10)), 3),
-        "baseline_azar_top10": round(10.0 * 5.0 / 43.0, 3),
-        "brier_score": round(float(np.mean(brier_scores)), 4),
+        "evaluacion_sb_sorteos": int(eval_sb),
+        "promedio_aciertos_top5": round(prom_t5, 3),
+        "baseline_azar_top5": round(mu_t5, 3),
+        "z_top5": round(z_t5, 2),
+        "promedio_aciertos_top10": round(prom_t10, 3),
+        "baseline_azar_top10": round(mu_t10, 3),
+        "z_top10": round(z_t10, 2),
+        "brier_score": round(brier_med, 5),
+        "brier_azar_teorico": round(brier_azar, 5),
+        "delta_brier_vs_azar": round(brier_med - brier_azar, 5),
         "distribucion_aciertos_top5": dist,
-        "tasa_sb_top3_pct": round(100.0 * aciertos_sb_top3 / max(1, eval_sb), 1),
-        "baseline_sb_top3_pct": round(100.0 * 3.0 / 16.0, 1),
+        "tasa_sb_top3_pct": round(100.0 * tasa_sb, 1),
+        "baseline_sb_top3_pct": round(100.0 * p_sb0, 1),
+        "z_sb_top3": round(z_sb, 2),
+        "veredicto_estadistico": veredicto,
     }
 
 
@@ -323,7 +364,7 @@ def ejecutar_diagnostico_completo():
         ).reshape(1, -1)
 
         probs_ml = entrenar_y_predecir_probs(X, Y, x_proximo)
-        metricas_eval = evaluar_walk_forward(df, prefijo, X, Y, n_eval=30, paso_reentreno=6)
+        metricas_eval = evaluar_walk_forward(df, prefijo, X, Y, n_eval=None, paso_reentreno=30)
         sugerencias, radar = generar_portafolio_sugerencias(
             df,
             prefijo,
@@ -343,7 +384,7 @@ def ejecutar_diagnostico_completo():
         }
 
         n_eval_res = metricas_eval["sorteos_evaluados"]
-        print(f"\n>>> [{prefijo.upper()}] EVALUACIÓN WALK-FORWARD (ÚLTIMOS {n_eval_res} SORTEOS)")
+        print(f"\n>>> [{prefijo.upper()}] EVALUACIÓN WALK-FORWARD OOS AMPLIADA ({n_eval_res} SORTEOS)")
         print(
             f"  Aciertos Top-5 : {metricas_eval['promedio_aciertos_top5']} balotas/sorteo "
             f"(Azar teórico: {metricas_eval['baseline_azar_top5']})"

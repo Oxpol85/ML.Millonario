@@ -4,5 +4,6 @@
   "python.analysis.extraPaths": ["${workspaceFolder}"],
   "ruff.enable": false,
   "black-formatter.importStrategy": "fromEnvironment",
-  "isort.importStrategy": "fromEnvironment"
+  "isort.importStrategy": "fromEnvironment",
+  "python-envs.defaultEnvManager": "ms-python.python:system"
 }

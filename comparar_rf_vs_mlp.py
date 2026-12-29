@@ -229,8 +229,8 @@ def _evaluar_grupo(
     universo: int,
     k_por_sorteo: int,
     seed: int,
-    test_window: int = 40,
-    cal_window: int = 80,
+    test_window: int | None = None,
+    cal_window: int | None = None,
 ) -> dict:
     p0 = k_por_sorteo / float(universo)
     inicio = 60
@@ -242,8 +242,8 @@ def _evaluar_grupo(
 
     t_max = int(t_arr.max())
     total_disp = t_max - inicio + 1
-    test_w = min(test_window, max(20, total_disp // 6))
-    cal_w = min(cal_window, max(40, total_disp // 4))
+    test_w = max(120, int(total_disp * 0.28)) if test_window is None else min(test_window, max(20, total_disp // 2))
+    cal_w = max(100, int(total_disp * 0.20)) if cal_window is None else min(cal_window, max(40, total_disp // 3))
 
     corte_test = t_max - test_w + 1
     corte_cal = corte_test - cal_w

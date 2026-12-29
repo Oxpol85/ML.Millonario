@@ -1,17 +1,21 @@
-==========================================================================
- INFORME TECNICO EJECUTIVO — SORTEO #2753 (SÁBADO)
- Base auditada: Sorteo #2752 (2026-12-23)
-==========================================================================
-JUGADA MAESTRA FIJADA: 01 - 12 - 16 - 37 - 43 | SB 10 (Suma 109, 2P/3I)
-  - Posición #1 (Ordenada) [03 – 10] -> Fijada #01 (39.8 pts, Prob Pos: 10.04%) | Op.2: #12 | Op.3: #04
-  - Posición #2 (Ordenada) [09 – 20] -> Fijada #12 (65.7 pts, Prob Pos: 5.67%) | Op.2: #16 | Op.3: #14
-  - Posición #3 (Ordenada) [16 – 28] -> Fijada #16 (68.0 pts, Prob Pos: 4.12%) | Op.2: #25 | Op.3: #14
-  - Posición #4 (Ordenada) [24 – 35] -> Fijada #37 (49.2 pts, Prob Pos: 4.13%) | Op.2: #29 | Op.3: #25
-  - Posición #5 (Ordenada) [33 – 41] -> Fijada #43 (50.1 pts, Prob Pos: 10.12%) | Op.2: #37 | Op.3: #42
-  - Posición #6 — Superbalota (Control Máximo 01–16) -> Fijada #10 (65.0 pts) | Op.2: #11 | Op.3: #04
---------------------------------------------------------------------------
-BENCHMARK ESTRICTO (LAGS < t) — GANADOR BRIER FUERA DE MUESTRA:
-  - Baloto balotas: Ganador=RandomForest | Brier Azar=0.10276
-  - Baloto superbalota: Ganador=Ensamble_RF_MLP | Brier Azar=0.05859
-  - Revancha balotas: Ganador=MLP | Brier Azar=0.10276
-  - Revancha superbalota: Ganador=Azar_Uniforme | Brier Azar=0.05859
+==================================================================================
+ INFORME EJECUTIVO 100%/100% INDEPENDIENTE — SORTEO #2754 (LUNES)
+ Base auditada: Sorteo #2753 (2026-12-26) | Sin mezcla 70/30 ni 55/45
+==================================================================================
+[BALOTO 100% — OBJETIVO PRINCIPAL] (n=1083 sorteos)
+  Jugada Oficial : 03 - 08 - 20 - 37 - 42 | SB 10 (Alt: 07, 15)
+  Estructura     : Suma 110 [82–137] | Paridad 3P/2I | >31: 2
+  Estado OOS     : COMPATIBLE CON AZAR UNIFORME (Eval: 783 sorteos)
+  Walk-Forward   : Top-5=0.584 (0.581) | Top-10=1.194 (1.163) | Brier=0.10317 (azar 0.10276)
+  SB Top-3       : 19.7% vs azar 18.8%
+  Lectura clara  : Diferencia Top-10 vs azar (+0.031, z=+0.98) dentro de fluctuación aleatoria normal; Brier (0.10317) vs prior uniforme (0.10276). Sin ventaja predictiva demostrable: las probabilidades siguen siendo 1/15.401.568 y los filtros solo evitan combinaciones atípicas o compartidas.
+----------------------------------------------------------------------------------
+[REVANCHA 100% — ANÁLISIS APARTE] (n=1028 sorteos)
+  Jugada Oficial : 01 - 16 - 27 - 37 - 42 | SB 03 (Alt: 09, 04)
+  Estructura     : Suma 123 [82–137] | Paridad 2P/3I | >31: 2
+  Estado OOS     : COMPATIBLE CON AZAR (VARIACIÓN NEGATIVA) (Eval: 741 sorteos)
+  Walk-Forward   : Top-5=0.580 (0.581) | Top-10=1.094 (1.163) | Brier=0.10327 (azar 0.10276)
+  SB Top-3       : 18.4% vs azar 18.8%
+  Lectura clara  : En evaluación OOS ampliada el Top-10 quedó por debajo del azar (-0.069, z=-2.07) y Brier (0.10327) no mejora al prior uniforme (0.10276). Sin poder predictivo verificable; se aplican únicamente filtros estructurales [82–137] y anti-fechas (>31).
+----------------------------------------------------------------------------------
+CRUCE INFORMATIVO (NO ES 3RA JUGADA): balotas=[37, 42] (2/5 vs azar 0.581) | SB coincide=False | Top-10 común=[16, 25, 28, 37]

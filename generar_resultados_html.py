@@ -427,7 +427,7 @@ HTML_TPL = r"""<!doctype html>
       <div class="nav-links">
         <a href="index.html">← Dashboard principal</a>
         <a href="biblioteca.html">Biblioteca histórica</a>
-        <a href="informe_ejecutivo_ml.pdf" target="_blank">Informe vigente (PDF)</a>
+        <a href="informe_ejecutivo_ml.xlsx" target="_blank" download>Informe vigente (Excel 100%/100%)</a>
         <a href="archivo/resultados_auditoria.json" download>Descargar JSON auditado</a>
       </div>
     </div>

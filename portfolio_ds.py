@@ -1,7 +1,7 @@
 from reporte_ejecutivo import (
     generar_ficha_html,
     generar_ficha_texto,
-    generar_informe_ejecutivo_pdf,
+    generar_informe_excel_formal,
 )
 import argparse
 from datetime import datetime
@@ -13,6 +13,20 @@ from urllib.parse import quote_plus
 from dotenv import load_dotenv
 import numpy as np
 import pandas as pd
+
+
+def _obtener_campana_suma() -> tuple[int, int]:
+    """Lee la campana dinámica desde docs/diagnostico_estandar.json (fallback 82-137)."""
+    ruta_est = Path(__file__).resolve().parent / "docs" / "diagnostico_estandar.json"
+    if ruta_est.exists():
+        try:
+            est = json.loads(ruta_est.read_text(encoding="utf-8"))
+            c = est.get("esquema_estandar", {}).get("campana_suma")
+            if isinstance(c, list) and len(c) == 2:
+                return int(c[0]), int(c[1])
+        except Exception:
+            pass
+    return 82, 137
 import plotly.express as px
 import plotly.io as pio
 from sqlalchemy import create_engine, text
@@ -89,8 +103,8 @@ GLOSARIO_CONCEPTOS = [
         "Alimenta la Estrategia C para cubrir números vencidos.",
     ),
     (
-        "Filtro Suma (95–135) y >31",
-        "Exige suma central (95 a 135) y mínimo 2 balotas mayores a 31.",
+        f"Filtro Suma ({_obtener_campana_suma()[0]}–{_obtener_campana_suma()[1]}) y >31",
+        f"Exige suma central ({_obtener_campana_suma()[0]} a {_obtener_campana_suma()[1]}) y mínimo 2 balotas mayores a 31.",
         "Más del 70% de ganadores cae en esta campana estructural.",
         "Evita compartir el acumulado con jugadores que solo usan fechas (1–31).",
     ),
@@ -170,25 +184,57 @@ def construir_conclusion_narrativa(
         else "ninguna directa"
     )
 
-    ventaja_t10 = ev["promedio_aciertos_top10"] - ev["baseline_azar_top10"]
-    estado_modelo = (
-        f"supera al azar en Top-10 (+{ventaja_t10:.3f} balotas/sorteo)"
-        if ventaja_t10 > 0
-        else "se mantiene calibrado frente a la varianza aleatoria del balotero"
-    )
+    n_eval = ev.get("sorteos_evaluados", 0)
+    brier = float(ev.get("brier_score", 0.10276))
+    brier_az = float(ev.get("brier_azar_teorico", 0.10276))
+    ventaja_t10 = float(ev["promedio_aciertos_top10"]) - float(ev["baseline_azar_top10"])
+    z_t10 = ev.get("z_top10")
+    z_txt = f", z={float(z_t10):+.2f}" if z_t10 is not None else ""
 
-    jug_a = sugs[0]
-    nums_a = " - ".join(f"{n:02d}" for n in jug_a["numeros"])
+    if z_t10 is not None and float(z_t10) >= 1.96 and brier < brier_az - 0.0001:
+        estado_modelo = (
+            f"muestra desvío positivo marginal en Top-10 ({ventaja_t10:+.3f}{z_txt}; validar persistencia)"
+        )
+    elif z_t10 is not None and float(z_t10) <= -1.96:
+        estado_modelo = (
+            f"quedó por debajo del azar en Top-10 ({ventaja_t10:+.3f}{z_txt}), sin ventaja predictiva demostrable"
+        )
+    else:
+        estado_modelo = (
+            f"es compatible con azar uniforme en Top-10 ({ventaja_t10:+.3f}{z_txt}), sin ventaja predictiva demostrable"
+        )
 
+    c_min, c_max = _obtener_campana_suma()
+    nums_ref = sugs[0]["numeros"]
+    sb_ref = sugs[0]["superbalota"]
+    suma_ref = sugs[0]["suma"]
+    par_ref = sugs[0]["pares_impares"]
+    alt_ref = sugs[0]["mayores_31"]
+    etiqueta_jug = "Referencia Ensamble A"
+
+    ruta_est = Path(__file__).resolve().parent / "docs" / "diagnostico_estandar.json"
+    if ruta_est.exists():
+        try:
+            est_j = json.loads(ruta_est.read_text(encoding="utf-8")).get("juegos", {}).get(juego, {})
+            jm = est_j.get("jugada_maestra", {})
+            if jm.get("numeros") and "sb" in jm:
+                nums_ref = [int(x) for x in jm["numeros"]]
+                sb_ref = int(jm["sb"])
+                suma_ref = int(jm.get("suma", sum(nums_ref)))
+                par_ref = str(jm.get("paridad", par_ref))
+                alt_ref = int(jm.get("altos", alt_ref))
+                etiqueta_jug = f"Jugada Oficial {juego} 100%"
+        except Exception:
+            pass
+
+    nums_txt = " - ".join(f"{n:02d}" for n in nums_ref)
     return (
-        f"Para el sorteo #{sorteo_obj} ({dia_obj}) en {juego}, el ensamble evaluó ventanas "
-        f"de 15 y 40 sorteos junto al retraso (gap) de cada balota. En validación Walk-Forward, "
-        f"el modelo {estado_modelo} (Brier Score: {ev['brier_score']}). "
-        f"Las balotas de mayor convergencia estadística son [{coinc_txt}], respaldadas por "
-        f"la racha reciente {calientes[:3]} y la presión por retraso {rezagadas[:3]}. "
-        f"Se sugiere como línea base la Estrategia A ({nums_a} | SB {jug_a['superbalota']:02d}) "
-        f"por su suma central ({jug_a['suma']}), paridad ({jug_a['pares_impares']}) y "
-        f"{jug_a['mayores_31']} balotas >31 con Superbalota #{sbs[0]:02d}."
+        f"Para el sorteo #{sorteo_obj} ({dia_obj}) en {juego} (100% historial propio), "
+        f"en Walk-Forward OOS de {n_eval} sorteos el ensamble {estado_modelo} "
+        f"(Brier: {brier:.5f} vs azar {brier_az:.5f}). "
+        f"Convergencia descriptiva en [{coinc_txt}] | racha {calientes[:3]} | rezago {rezagadas[:3]} | SB ref #{sbs[0]:02d}. "
+        f"{etiqueta_jug}: {nums_txt} | SB {sb_ref:02d} "
+        f"(Suma {suma_ref} en campana [{c_min}–{c_max}], {par_ref}, {alt_ref} balotas >31)."
     )
 
 
@@ -312,7 +358,7 @@ def auditar_sorteos_pendientes(engine: Engine, df_hist: pd.DataFrame) -> int:
 
             suma_real = sum(reales)
             altos_real = sum(1 for x in reales if x > 31)
-            en_rango = "en rango" if 95 <= suma_real <= 135 else "fuera de rango"
+            en_rango = "en rango" if _obtener_campana_suma()[0] <= suma_real <= _obtener_campana_suma()[1] else "fuera de rango"
             ajustes = [
                 f"Suma real: {suma_real} ({en_rango})",
                 f"Altos >31: {altos_real}",
@@ -620,16 +666,16 @@ def construir_visuales_plotly_express(
             "Suma_Balotas": "Suma de las 5 Balotas Ganadoras",
             "count": "Frecuencia",
         },
-        title="Distribución de Sumas y Campana Óptima [95 – 135]",
+        title=f"Distribución de Sumas y Campana Óptima [{_obtener_campana_suma()[0]} – {_obtener_campana_suma()[1]}]",
     )
     fig_dist.add_vrect(
-        x0=95,
-        x1=135,
+        x0=_obtener_campana_suma()[0],
+        x1=_obtener_campana_suma()[1],
         fillcolor="rgba(0, 230, 118, 0.14)",
         line_width=1.8,
         line_dash="dash",
         line_color="#00f59b",
-        annotation_text="Zona Óptima [95–135]",
+        annotation_text=f"Zona Óptima [{_obtener_campana_suma()[0]}–{_obtener_campana_suma()[1]}]",
         annotation_font_color="#ffffff",
         annotation_position="top left",
     )
@@ -1145,7 +1191,7 @@ def generar_portal_html(engine: Engine, reporte: dict, df_hist: pd.DataFrame):
     <div class="btn-group">
       <button onclick="descargarCSV()">⬇️ Exportar MySQL (.CSV)</button>
       <button onclick="descargarJSON()">⬇️ Exportar Diagnóstico (.JSON)</button>
-      <a href="informe_ejecutivo_ml.pdf" target="_blank" download style="text-decoration:none;"><button type="button" style="border-bottom-color:#ffd700;color:#ffd700;">📄 Informe Ejecutivo PDF (Con Gráficas)</button></a>
+      <a href="informe_ejecutivo_ml.xlsx" target="_blank" download style="text-decoration:none;"><button type="button" style="border-bottom-color:#ffd700;color:#ffd700;">📊 Informe Ejecutivo Excel (100%/100%)</button></a>
     </div>
   </header>
 
@@ -1549,7 +1595,7 @@ def generar_portal_html(engine: Engine, reporte: dict, df_hist: pd.DataFrame):
     INDEX_HTML_PATH.write_text(html, encoding="utf-8")
     rep_txt = generar_ficha_texto(reporte)
     (DOCS_DIR / "reporte_trabajo.txt").write_text(rep_txt, encoding="utf-8")
-    generar_informe_ejecutivo_pdf(reporte, df_seg, DOCS_DIR / "informe_ejecutivo_ml.pdf")
+    generar_informe_excel_formal(reporte, df_seg, DOCS_DIR / "informe_ejecutivo_ml.xlsx")
     print("\n" + rep_txt)
 
 

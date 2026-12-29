@@ -64,7 +64,7 @@ ARCHIVOS_RESTAURABLES = [
     DOCS_DIR / "comparativa_rf_mlp.json",
     DOCS_DIR / "auditoria_profunda.json",
     DOCS_DIR / "diagnostico_estandar.json",
-    DOCS_DIR / "informe_ejecutivo_ml.pdf",
+    DOCS_DIR / "informe_ejecutivo_ml.xlsx",
     DOCS_DIR / "reporte_trabajo.txt",
     DOCS_DIR / "index.html",
 ]
@@ -215,7 +215,7 @@ BIBLIOTECA_HTML_TPL = r"""<!doctype html>
       <div class="nav-links">
         <a href="index.html">← Dashboard principal</a>
         <a href="resultados.html">Resultados y aciertos</a>
-        <a href="informe_ejecutivo_ml.pdf" target="_blank">Informe vigente (PDF)</a>
+        <a href="informe_ejecutivo_ml.xlsx" target="_blank" download>Informe vigente (Excel 100%/100%)</a>
         <a href="archivo/catalogo_predicciones.csv" download>Catálogo maestro (CSV)</a>
         <a href="archivo/catalogo_predicciones.json" download>Catálogo maestro (JSON)</a>
       </div>
@@ -473,17 +473,19 @@ def _upsert_registro(engine, reg: dict) -> None:
         conn.execute(sql, reg)
 
 
-def _extraer_metricas_estandar(est: dict) -> dict:
+def _extraer_metricas_estandar(est: dict, juego: str = "Baloto") -> dict:
+    juegos_dict = est.get("juegos")
+    src = juegos_dict.get(juego, est) if isinstance(juegos_dict, dict) else est
     nums = [
         int(e["numero_fijado"])
-        for e in est.get("expedientes_6_posiciones", [])
+        for e in src.get("expedientes_6_posiciones", [])
         if "numero_fijado" in e
     ]
     sb = None
-    if "expediente_superbalota" in est and "numero_fijado" in est["expediente_superbalota"]:
-        sb = int(est["expediente_superbalota"]["numero_fijado"])
-    elif "jugada_maestra" in est and "sb" in est["jugada_maestra"]:
-        sb = int(est["jugada_maestra"]["sb"])
+    if "expediente_superbalota" in src and "numero_fijado" in src["expediente_superbalota"]:
+        sb = int(src["expediente_superbalota"]["numero_fijado"])
+    elif "jugada_maestra" in src and "sb" in src["jugada_maestra"]:
+        sb = int(src["jugada_maestra"]["sb"])
 
     if nums:
         jugada = "-".join(f"{n:02d}" for n in nums)
@@ -545,10 +547,18 @@ def _archivar_corrida_actual(engine, modo: str, fecha_override: str | None = Non
     dest_dir, sem = _carpeta_destino(sorteo_obj, fecha_obj, modo)
     dest_dir.mkdir(parents=True, exist_ok=True)
 
+    est_src = DOCS_DIR / "diagnostico_estandar.json"
+    xlsx_src = DOCS_DIR / "informe_ejecutivo_ml.xlsx"
+    if xlsx_src.exists():
+        shutil.copy2(xlsx_src, dest_dir / f"informe_S{sorteo_obj}_{fecha_obj}.xlsx")
+
     pdf_src = DOCS_DIR / "informe_ejecutivo_ml.pdf"
     pdf_dst = dest_dir / f"informe_S{sorteo_obj}_{fecha_obj}.pdf"
     pdf_ok = 0
-    if pdf_src.exists():
+    pdf_vigente = pdf_src.exists() and (
+        not est_src.exists() or pdf_src.stat().st_mtime >= est_src.stat().st_mtime
+    )
+    if pdf_vigente:
         shutil.copy2(pdf_src, pdf_dst)
         pdf_ok = 1
 

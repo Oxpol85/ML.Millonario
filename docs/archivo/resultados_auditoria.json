@@ -1,9 +1,9 @@
 {
-  "generado_en": "2026-12-26 11:33:00",
+  "generado_en": "2026-12-28 20:40:45",
   "meta_csv": {
-    "total_sorteos_csv": 1082,
-    "ultimo_sorteo_csv": 2752,
-    "ultima_fecha_csv": "2026-12-23",
+    "total_sorteos_csv": 1083,
+    "ultimo_sorteo_csv": 2753,
+    "ultima_fecha_csv": "2026-12-26",
     "columnas_detectadas": {
       "Baloto": {
         "balotas": [
@@ -34,34 +34,34 @@
   },
   "resumen_global": {
     "maestra": {
-      "n": 20,
-      "sorteos_unicos": 10,
+      "n": 22,
+      "sorteos_unicos": 11,
       "aciertos_totales": 7,
-      "prom": 0.35,
+      "prom": 0.3182,
       "mejor": 1,
       "sb_ok": 1,
       "premios": 1,
-      "z": -1.52,
-      "p_cero_sb_pct": 27.5
+      "z": -1.81,
+      "p_cero_sb_pct": 24.2
     },
     "estrategias": {
-      "n": 30,
-      "sorteos_unicos": 5,
+      "n": 36,
+      "sorteos_unicos": 6,
       "aciertos_totales": 14,
-      "prom": 0.4667,
+      "prom": 0.3889,
       "mejor": 2,
       "sb_ok": 0,
       "premios": 0,
-      "z": -0.92,
-      "p_cero_sb_pct": 14.4
+      "z": -1.69,
+      "p_cero_sb_pct": 9.8
     }
   },
   "maestra": [
     {
-      "sorteo": 2753,
-      "fecha": "2026-12-26",
+      "sorteo": 2754,
+      "fecha": "2026-12-28",
       "dia": "",
-      "semana_iso": "2026-W52",
+      "semana_iso": "2026-W53",
       "modo": "LIVE",
       "juego": "Ambos",
       "origen": "CATALOGO",
@@ -70,17 +70,83 @@
       "oficial_nums": [],
       "oficial_sb": null,
       "pred_nums": [
-        1,
-        12,
+        8,
         16,
+        25,
         37,
-        43
+        42
       ],
       "pred_sb": 10,
       "aciertos_nums": [],
       "aciertos": null,
       "sb_ok": null,
       "categoria": "Pendiente sorteo",
+      "es_premio": false,
+      "ruta_pdf": "archivo/2026/2026-W53/S2754_2026-12-28_W53_LIVE/informe_S2754_2026-12-28.pdf"
+    },
+    {
+      "sorteo": 2753,
+      "fecha": "2026-12-26",
+      "dia": "Sábado",
+      "semana_iso": "2026-W52",
+      "modo": "LIVE",
+      "juego": "Baloto",
+      "origen": "CATALOGO",
+      "estrategia": "Jugada Maestra",
+      "estado": "EVALUADO",
+      "oficial_nums": [
+        3,
+        8,
+        36,
+        37,
+        38
+      ],
+      "oficial_sb": 6,
+      "pred_nums": [
+        6,
+        16,
+        29,
+        41,
+        43
+      ],
+      "pred_sb": 10,
+      "aciertos_nums": [],
+      "aciertos": 0,
+      "sb_ok": false,
+      "categoria": "Sin premio",
+      "es_premio": false,
+      "ruta_pdf": "archivo/2026/2026-W52/S2753_2026-12-26_W52_LIVE/informe_S2753_2026-12-26.pdf"
+    },
+    {
+      "sorteo": 2753,
+      "fecha": "2026-12-26",
+      "dia": "Sábado",
+      "semana_iso": "2026-W52",
+      "modo": "LIVE",
+      "juego": "Revancha",
+      "origen": "CATALOGO",
+      "estrategia": "Jugada Maestra",
+      "estado": "EVALUADO",
+      "oficial_nums": [
+        17,
+        25,
+        28,
+        39,
+        42
+      ],
+      "oficial_sb": 3,
+      "pred_nums": [
+        6,
+        16,
+        29,
+        41,
+        43
+      ],
+      "pred_sb": 10,
+      "aciertos_nums": [],
+      "aciertos": 0,
+      "sb_ok": false,
+      "categoria": "Sin premio",
       "es_premio": false,
       "ruta_pdf": "archivo/2026/2026-W52/S2753_2026-12-26_W52_LIVE/informe_S2753_2026-12-26.pdf"
     },
@@ -761,10 +827,10 @@
   ],
   "estrategias": [
     {
-      "sorteo": 2753,
-      "fecha": "2026-12-26",
+      "sorteo": 2754,
+      "fecha": "2026-12-28",
       "dia": "",
-      "semana_iso": "2026-W52",
+      "semana_iso": "2026-W53",
       "modo": "LIVE",
       "juego": "Baloto",
       "origen": "ML_AUTO",
@@ -773,11 +839,11 @@
       "oficial_nums": [],
       "oficial_sb": null,
       "pred_nums": [
-        6,
+        8,
         16,
-        29,
-        41,
-        43
+        25,
+        35,
+        37
       ],
       "pred_sb": 10,
       "aciertos_nums": [],
@@ -785,13 +851,13 @@
       "sb_ok": null,
       "categoria": "Pendiente sorteo",
       "es_premio": false,
-      "ruta_pdf": "archivo/2026/2026-W52/S2753_2026-12-26_W52_LIVE/informe_S2753_2026-12-26.pdf"
+      "ruta_pdf": "archivo/2026/2026-W53/S2754_2026-12-28_W53_LIVE/informe_S2754_2026-12-28.pdf"
     },
     {
-      "sorteo": 2753,
-      "fecha": "2026-12-26",
+      "sorteo": 2754,
+      "fecha": "2026-12-28",
       "dia": "",
-      "semana_iso": "2026-W52",
+      "semana_iso": "2026-W53",
       "modo": "LIVE",
       "juego": "Baloto",
       "origen": "ML_AUTO",
@@ -800,25 +866,25 @@
       "oficial_nums": [],
       "oficial_sb": null,
       "pred_nums": [
+        3,
         6,
         12,
-        29,
-        33,
-        42
+        36,
+        39
       ],
-      "pred_sb": 11,
+      "pred_sb": 7,
       "aciertos_nums": [],
       "aciertos": null,
       "sb_ok": null,
       "categoria": "Pendiente sorteo",
       "es_premio": false,
-      "ruta_pdf": "archivo/2026/2026-W52/S2753_2026-12-26_W52_LIVE/informe_S2753_2026-12-26.pdf"
+      "ruta_pdf": "archivo/2026/2026-W53/S2754_2026-12-28_W53_LIVE/informe_S2754_2026-12-28.pdf"
     },
     {
-      "sorteo": 2753,
-      "fecha": "2026-12-26",
+      "sorteo": 2754,
+      "fecha": "2026-12-28",
       "dia": "",
-      "semana_iso": "2026-W52",
+      "semana_iso": "2026-W53",
       "modo": "LIVE",
       "juego": "Baloto",
       "origen": "ML_AUTO",
@@ -827,25 +893,25 @@
       "oficial_nums": [],
       "oficial_sb": null,
       "pred_nums": [
+        11,
         14,
-        17,
-        31,
+        25,
         32,
-        41
+        43
       ],
-      "pred_sb": 9,
+      "pred_sb": 15,
       "aciertos_nums": [],
       "aciertos": null,
       "sb_ok": null,
       "categoria": "Pendiente sorteo",
       "es_premio": false,
-      "ruta_pdf": "archivo/2026/2026-W52/S2753_2026-12-26_W52_LIVE/informe_S2753_2026-12-26.pdf"
+      "ruta_pdf": "archivo/2026/2026-W53/S2754_2026-12-28_W53_LIVE/informe_S2754_2026-12-28.pdf"
     },
     {
-      "sorteo": 2753,
-      "fecha": "2026-12-26",
+      "sorteo": 2754,
+      "fecha": "2026-12-28",
       "dia": "",
-      "semana_iso": "2026-W52",
+      "semana_iso": "2026-W53",
       "modo": "LIVE",
       "juego": "Revancha",
       "origen": "ML_AUTO",
@@ -854,25 +920,25 @@
       "oficial_nums": [],
       "oficial_sb": null,
       "pred_nums": [
-        14,
+        15,
         16,
-        26,
-        33,
-        37
+        28,
+        37,
+        39
       ],
-      "pred_sb": 4,
+      "pred_sb": 3,
       "aciertos_nums": [],
       "aciertos": null,
       "sb_ok": null,
       "categoria": "Pendiente sorteo",
       "es_premio": false,
-      "ruta_pdf": "archivo/2026/2026-W52/S2753_2026-12-26_W52_LIVE/informe_S2753_2026-12-26.pdf"
+      "ruta_pdf": "archivo/2026/2026-W53/S2754_2026-12-28_W53_LIVE/informe_S2754_2026-12-28.pdf"
     },
     {
-      "sorteo": 2753,
-      "fecha": "2026-12-26",
+      "sorteo": 2754,
+      "fecha": "2026-12-28",
       "dia": "",
-      "semana_iso": "2026-W52",
+      "semana_iso": "2026-W53",
       "modo": "LIVE",
       "juego": "Revancha",
       "origen": "ML_AUTO",
@@ -881,25 +947,25 @@
       "oficial_nums": [],
       "oficial_sb": null,
       "pred_nums": [
-        14,
+        15,
         16,
-        23,
+        26,
         33,
         37
       ],
-      "pred_sb": 8,
+      "pred_sb": 9,
       "aciertos_nums": [],
       "aciertos": null,
       "sb_ok": null,
       "categoria": "Pendiente sorteo",
       "es_premio": false,
-      "ruta_pdf": "archivo/2026/2026-W52/S2753_2026-12-26_W52_LIVE/informe_S2753_2026-12-26.pdf"
+      "ruta_pdf": "archivo/2026/2026-W53/S2754_2026-12-28_W53_LIVE/informe_S2754_2026-12-28.pdf"
     },
     {
-      "sorteo": 2753,
-      "fecha": "2026-12-26",
+      "sorteo": 2754,
+      "fecha": "2026-12-28",
       "dia": "",
-      "semana_iso": "2026-W52",
+      "semana_iso": "2026-W53",
       "modo": "LIVE",
       "juego": "Revancha",
       "origen": "ML_AUTO",
@@ -914,11 +980,209 @@
         36,
         41
       ],
-      "pred_sb": 12,
+      "pred_sb": 4,
       "aciertos_nums": [],
       "aciertos": null,
       "sb_ok": null,
       "categoria": "Pendiente sorteo",
+      "es_premio": false,
+      "ruta_pdf": "archivo/2026/2026-W53/S2754_2026-12-28_W53_LIVE/informe_S2754_2026-12-28.pdf"
+    },
+    {
+      "sorteo": 2753,
+      "fecha": "2026-12-26",
+      "dia": "Sábado",
+      "semana_iso": "2026-W52",
+      "modo": "LIVE",
+      "juego": "Baloto",
+      "origen": "ML_AUTO",
+      "estrategia": "A - Consenso ML Equilibrada",
+      "estado": "EVALUADO",
+      "oficial_nums": [
+        3,
+        8,
+        36,
+        37,
+        38
+      ],
+      "oficial_sb": 6,
+      "pred_nums": [
+        6,
+        16,
+        29,
+        41,
+        43
+      ],
+      "pred_sb": 10,
+      "aciertos_nums": [],
+      "aciertos": 0,
+      "sb_ok": false,
+      "categoria": "Sin premio",
+      "es_premio": false,
+      "ruta_pdf": "archivo/2026/2026-W52/S2753_2026-12-26_W52_LIVE/informe_S2753_2026-12-26.pdf"
+    },
+    {
+      "sorteo": 2753,
+      "fecha": "2026-12-26",
+      "dia": "Sábado",
+      "semana_iso": "2026-W52",
+      "modo": "LIVE",
+      "juego": "Baloto",
+      "origen": "ML_AUTO",
+      "estrategia": "B - Momentum & Día Objetivo",
+      "estado": "EVALUADO",
+      "oficial_nums": [
+        3,
+        8,
+        36,
+        37,
+        38
+      ],
+      "oficial_sb": 6,
+      "pred_nums": [
+        6,
+        12,
+        29,
+        33,
+        42
+      ],
+      "pred_sb": 11,
+      "aciertos_nums": [],
+      "aciertos": 0,
+      "sb_ok": false,
+      "categoria": "Sin premio",
+      "es_premio": false,
+      "ruta_pdf": "archivo/2026/2026-W52/S2753_2026-12-26_W52_LIVE/informe_S2753_2026-12-26.pdf"
+    },
+    {
+      "sorteo": 2753,
+      "fecha": "2026-12-26",
+      "dia": "Sábado",
+      "semana_iso": "2026-W52",
+      "modo": "LIVE",
+      "juego": "Baloto",
+      "origen": "ML_AUTO",
+      "estrategia": "C - Rezagadas & Altos (>31)",
+      "estado": "EVALUADO",
+      "oficial_nums": [
+        3,
+        8,
+        36,
+        37,
+        38
+      ],
+      "oficial_sb": 6,
+      "pred_nums": [
+        14,
+        17,
+        31,
+        32,
+        41
+      ],
+      "pred_sb": 9,
+      "aciertos_nums": [],
+      "aciertos": 0,
+      "sb_ok": false,
+      "categoria": "Sin premio",
+      "es_premio": false,
+      "ruta_pdf": "archivo/2026/2026-W52/S2753_2026-12-26_W52_LIVE/informe_S2753_2026-12-26.pdf"
+    },
+    {
+      "sorteo": 2753,
+      "fecha": "2026-12-26",
+      "dia": "Sábado",
+      "semana_iso": "2026-W52",
+      "modo": "LIVE",
+      "juego": "Revancha",
+      "origen": "ML_AUTO",
+      "estrategia": "A - Consenso ML Equilibrada",
+      "estado": "EVALUADO",
+      "oficial_nums": [
+        17,
+        25,
+        28,
+        39,
+        42
+      ],
+      "oficial_sb": 3,
+      "pred_nums": [
+        14,
+        16,
+        26,
+        33,
+        37
+      ],
+      "pred_sb": 4,
+      "aciertos_nums": [],
+      "aciertos": 0,
+      "sb_ok": false,
+      "categoria": "Sin premio",
+      "es_premio": false,
+      "ruta_pdf": "archivo/2026/2026-W52/S2753_2026-12-26_W52_LIVE/informe_S2753_2026-12-26.pdf"
+    },
+    {
+      "sorteo": 2753,
+      "fecha": "2026-12-26",
+      "dia": "Sábado",
+      "semana_iso": "2026-W52",
+      "modo": "LIVE",
+      "juego": "Revancha",
+      "origen": "ML_AUTO",
+      "estrategia": "B - Momentum & Día Objetivo",
+      "estado": "EVALUADO",
+      "oficial_nums": [
+        17,
+        25,
+        28,
+        39,
+        42
+      ],
+      "oficial_sb": 3,
+      "pred_nums": [
+        14,
+        16,
+        23,
+        33,
+        37
+      ],
+      "pred_sb": 8,
+      "aciertos_nums": [],
+      "aciertos": 0,
+      "sb_ok": false,
+      "categoria": "Sin premio",
+      "es_premio": false,
+      "ruta_pdf": "archivo/2026/2026-W52/S2753_2026-12-26_W52_LIVE/informe_S2753_2026-12-26.pdf"
+    },
+    {
+      "sorteo": 2753,
+      "fecha": "2026-12-26",
+      "dia": "Sábado",
+      "semana_iso": "2026-W52",
+      "modo": "LIVE",
+      "juego": "Revancha",
+      "origen": "ML_AUTO",
+      "estrategia": "C - Rezagadas & Altos (>31)",
+      "estado": "EVALUADO",
+      "oficial_nums": [
+        17,
+        25,
+        28,
+        39,
+        42
+      ],
+      "oficial_sb": 3,
+      "pred_nums": [
+        7,
+        21,
+        22,
+        36,
+        41
+      ],
+      "pred_sb": 12,
+      "aciertos_nums": [],
+      "aciertos": 0,
+      "sb_ok": false,
+      "categoria": "Sin premio",
       "es_premio": false,
       "ruta_pdf": "archivo/2026/2026-W52/S2753_2026-12-26_W52_LIVE/informe_S2753_2026-12-26.pdf"
     },
