@@ -7,3 +7,6 @@ __pycache__/
 .env
 # Artefactos Excel pesados de Power BI / OneDrive
 bi_exports/*.xlsx
+
+# Respaldos locales
+.bak_refactor/
