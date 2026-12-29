@@ -10,3 +10,6 @@ bi_exports/*.xlsx
 
 # Respaldos locales
 .bak_refactor/
+
+# Entorno, secretos y artefactos locales
+*.py[cod]
