@@ -4,16 +4,16 @@
   "fecha_sorteo": "2026-12-28",
   "semana_iso": "2026-W53",
   "sorteo_base": 2753,
-  "jugada_maestra": "08-16-25-37-42",
+  "jugada_maestra": "03-08-20-37-42",
   "superbalota": 10,
-  "suma": 128,
+  "suma": 110,
   "paridad": "3P/2I",
   "altos_gt31": 2,
   "ruta_carpeta": "archivo/2026/2026-W53/S2754_2026-12-28_W53_LIVE",
-  "ruta_pdf": "archivo/2026/2026-W53/S2754_2026-12-28_W53_LIVE/informe_S2754_2026-12-28.pdf",
+  "ruta_pdf": null,
   "ruta_json": "archivo/2026/2026-W53/S2754_2026-12-28_W53_LIVE/diagnostico_S2754.json",
   "ruta_csv_jugadas": "archivo/2026/2026-W53/S2754_2026-12-28_W53_LIVE/jugadas_S2754.csv",
-  "pdf_disponible": 1,
+  "pdf_disponible": 0,
   "sha256_csv": "634fe7160dbda8eb431eb808c9e73d05d225f7de0d935f8967eba34f2fda82db",
-  "generado_en": "2026-12-28 20:40:42"
+  "generado_en": "2026-12-28 23:28:00"
 }
