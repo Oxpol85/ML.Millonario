@@ -21,3 +21,6 @@ data/*.db-shm
 
 # Respaldos locales SQLite
 backups/
+
+# Logs locales de cron
+logs/
