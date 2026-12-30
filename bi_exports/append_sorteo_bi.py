@@ -47,12 +47,13 @@ def _append_df_idempotente(
 
     if sheet_name not in wb.sheetnames:
         ws = wb.create_sheet(title=sheet_name)
-        ws.append(list(df_new.columns))
+        target_cols = list(df_new.columns)
+        ws.append(target_cols)
         existentes: set[tuple] = set()
     else:
         ws = wb[sheet_name]
-        headers = [cell.value for cell in ws[1]]
-        idx_keys = [headers.index(k) for k in key_cols]
+        target_cols = [cell.value for cell in ws[1]]
+        idx_keys = [target_cols.index(k) for k in key_cols]
         existentes = set()
         for row in ws.iter_rows(min_row=2, values_only=True):
             if row and any(v is not None for v in row):
@@ -63,10 +64,24 @@ def _append_df_idempotente(
         clave = tuple(str(rec[k]) for k in key_cols)
         if clave in existentes:
             continue
-        ws.append([rec.get(c) for c in df_new.columns])
+        ws.append([rec.get(c) for c in target_cols])
         existentes.add(clave)
         agregadas += 1
     return agregadas
+
+
+def _sembrar_desde_csv_si_existe(
+    wb,
+    sheet_name: str,
+    csv_path: Path,
+    key_cols: list[str],
+) -> int:
+    if not csv_path.exists() or not key_cols:
+        return 0
+    df_csv = pd.read_csv(csv_path, dtype=str, keep_default_na=False)
+    if df_csv.empty or not all(k in df_csv.columns for k in key_cols):
+        return 0
+    return _append_df_idempotente(wb, sheet_name, df_csv, key_cols=key_cols)
 
 
 def _construir_df_predicciones() -> pd.DataFrame:
@@ -151,8 +166,10 @@ def main() -> None:
     elif not hist_keys and len(df_hist.columns) > 0:
         hist_keys = [df_hist.columns[0]]
     print(f"Clave detectada para {HOJA_HIST}: {hist_keys}")
+    _sembrar_desde_csv_si_existe(wb, HOJA_HIST, BI_DOCS_DIR / f"{HOJA_HIST}.csv", hist_keys)
     n_hist_add = _append_df_idempotente(wb, HOJA_HIST, df_hist, key_cols=hist_keys)
 
+    _sembrar_desde_csv_si_existe(wb, HOJA_PRED, BI_DOCS_DIR / f"{HOJA_PRED}.csv", ["sorteo_objetivo", "juego"])
     df_pred = _construir_df_predicciones()
     n_pred_add = _append_df_idempotente(
         wb, HOJA_PRED, df_pred, key_cols=["sorteo_objetivo", "juego"]

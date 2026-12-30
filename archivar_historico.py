@@ -413,62 +413,121 @@ def _carpeta_destino(sorteo: int, fecha_iso: str, modo: str) -> tuple[Path, str]
 
 
 def _asegurar_tabla_archivo(engine) -> None:
-    ddl = """
-    CREATE TABLE IF NOT EXISTS archivo_informes (
-        sorteo_objetivo INT NOT NULL,
-        modo ENUM('LIVE', 'BACKTEST') NOT NULL,
-        fecha_sorteo DATE NULL,
-        semana_iso VARCHAR(10) NOT NULL,
-        sorteo_base INT NULL,
-        jugada_maestra VARCHAR(32) NULL,
-        superbalota INT NULL,
-        suma INT NULL,
-        paridad VARCHAR(16) NULL,
-        altos_gt31 INT NULL,
-        ruta_carpeta VARCHAR(255) NOT NULL,
-        ruta_pdf VARCHAR(255) NULL,
-        ruta_json VARCHAR(255) NULL,
-        ruta_csv_jugadas VARCHAR(255) NULL,
-        pdf_disponible TINYINT(1) NOT NULL DEFAULT 0,
-        sha256_csv VARCHAR(64) NULL,
-        generado_en DATETIME NOT NULL,
-        PRIMARY KEY (sorteo_objetivo, modo)
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-    """
+    if engine.dialect.name == "sqlite":
+        ddl = """
+        CREATE TABLE IF NOT EXISTS archivo_informes (
+            sorteo_objetivo INTEGER NOT NULL,
+            modo TEXT NOT NULL CHECK (modo IN ('LIVE', 'BACKTEST')),
+            fecha_sorteo TEXT NULL,
+            semana_iso TEXT NOT NULL,
+            sorteo_base INTEGER NULL,
+            jugada_maestra TEXT NULL,
+            superbalota INTEGER NULL,
+            suma INTEGER NULL,
+            paridad TEXT NULL,
+            altos_gt31 INTEGER NULL,
+            ruta_carpeta TEXT NOT NULL,
+            ruta_pdf TEXT NULL,
+            ruta_json TEXT NULL,
+            ruta_csv_jugadas TEXT NULL,
+            pdf_disponible INTEGER NOT NULL DEFAULT 0,
+            sha256_csv TEXT NULL,
+            generado_en TEXT NOT NULL,
+            PRIMARY KEY (sorteo_objetivo, modo)
+        );
+        """
+    else:
+        ddl = """
+        CREATE TABLE IF NOT EXISTS archivo_informes (
+            sorteo_objetivo INT NOT NULL,
+            modo ENUM('LIVE', 'BACKTEST') NOT NULL,
+            fecha_sorteo DATE NULL,
+            semana_iso VARCHAR(10) NOT NULL,
+            sorteo_base INT NULL,
+            jugada_maestra VARCHAR(32) NULL,
+            superbalota INT NULL,
+            suma INT NULL,
+            paridad VARCHAR(16) NULL,
+            altos_gt31 INT NULL,
+            ruta_carpeta VARCHAR(255) NOT NULL,
+            ruta_pdf VARCHAR(255) NULL,
+            ruta_json VARCHAR(255) NULL,
+            ruta_csv_jugadas VARCHAR(255) NULL,
+            pdf_disponible TINYINT(1) NOT NULL DEFAULT 0,
+            sha256_csv VARCHAR(64) NULL,
+            generado_en DATETIME NOT NULL,
+            PRIMARY KEY (sorteo_objetivo, modo)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+        """
     with engine.begin() as conn:
         conn.execute(text(ddl))
 
 
 def _upsert_registro(engine, reg: dict) -> None:
-    sql = text("""
-        INSERT INTO archivo_informes (
-            sorteo_objetivo, modo, fecha_sorteo, semana_iso, sorteo_base,
-            jugada_maestra, superbalota, suma, paridad, altos_gt31,
-            ruta_carpeta, ruta_pdf, ruta_json, ruta_csv_jugadas,
-            pdf_disponible, sha256_csv, generado_en
-        ) VALUES (
-            :sorteo_objetivo, :modo, :fecha_sorteo, :semana_iso, :sorteo_base,
-            :jugada_maestra, :superbalota, :suma, :paridad, :altos_gt31,
-            :ruta_carpeta, :ruta_pdf, :ruta_json, :ruta_csv_jugadas,
-            :pdf_disponible, :sha256_csv, :generado_en
-        )
-        ON DUPLICATE KEY UPDATE
-            fecha_sorteo = VALUES(fecha_sorteo),
-            semana_iso = VALUES(semana_iso),
-            sorteo_base = VALUES(sorteo_base),
-            jugada_maestra = VALUES(jugada_maestra),
-            superbalota = VALUES(superbalota),
-            suma = VALUES(suma),
-            paridad = VALUES(paridad),
-            altos_gt31 = VALUES(altos_gt31),
-            ruta_carpeta = VALUES(ruta_carpeta),
-            ruta_pdf = IF(VALUES(pdf_disponible) = 1 OR pdf_disponible = 0, VALUES(ruta_pdf), ruta_pdf),
-            ruta_json = COALESCE(VALUES(ruta_json), ruta_json),
-            ruta_csv_jugadas = COALESCE(VALUES(ruta_csv_jugadas), ruta_csv_jugadas),
-            pdf_disponible = GREATEST(pdf_disponible, VALUES(pdf_disponible)),
-            sha256_csv = COALESCE(VALUES(sha256_csv), sha256_csv),
-            generado_en = VALUES(generado_en);
-    """)
+    if engine.dialect.name == "sqlite":
+        sql = text("""
+            INSERT INTO archivo_informes (
+                sorteo_objetivo, modo, fecha_sorteo, semana_iso, sorteo_base,
+                jugada_maestra, superbalota, suma, paridad, altos_gt31,
+                ruta_carpeta, ruta_pdf, ruta_json, ruta_csv_jugadas,
+                pdf_disponible, sha256_csv, generado_en
+            ) VALUES (
+                :sorteo_objetivo, :modo, :fecha_sorteo, :semana_iso, :sorteo_base,
+                :jugada_maestra, :superbalota, :suma, :paridad, :altos_gt31,
+                :ruta_carpeta, :ruta_pdf, :ruta_json, :ruta_csv_jugadas,
+                :pdf_disponible, :sha256_csv, :generado_en
+            )
+            ON CONFLICT (sorteo_objetivo, modo) DO UPDATE SET
+                fecha_sorteo = excluded.fecha_sorteo,
+                semana_iso = excluded.semana_iso,
+                sorteo_base = excluded.sorteo_base,
+                jugada_maestra = excluded.jugada_maestra,
+                superbalota = excluded.superbalota,
+                suma = excluded.suma,
+                paridad = excluded.paridad,
+                altos_gt31 = excluded.altos_gt31,
+                ruta_carpeta = excluded.ruta_carpeta,
+                ruta_pdf = CASE
+                    WHEN excluded.pdf_disponible = 1 OR COALESCE(archivo_informes.pdf_disponible, 0) = 0
+                    THEN excluded.ruta_pdf
+                    ELSE archivo_informes.ruta_pdf
+                END,
+                ruta_json = COALESCE(excluded.ruta_json, archivo_informes.ruta_json),
+                ruta_csv_jugadas = COALESCE(excluded.ruta_csv_jugadas, archivo_informes.ruta_csv_jugadas),
+                pdf_disponible = MAX(COALESCE(archivo_informes.pdf_disponible, 0), COALESCE(excluded.pdf_disponible, 0)),
+                sha256_csv = COALESCE(excluded.sha256_csv, archivo_informes.sha256_csv),
+                generado_en = excluded.generado_en;
+        """)
+    else:
+        sql = text("""
+            INSERT INTO archivo_informes (
+                sorteo_objetivo, modo, fecha_sorteo, semana_iso, sorteo_base,
+                jugada_maestra, superbalota, suma, paridad, altos_gt31,
+                ruta_carpeta, ruta_pdf, ruta_json, ruta_csv_jugadas,
+                pdf_disponible, sha256_csv, generado_en
+            ) VALUES (
+                :sorteo_objetivo, :modo, :fecha_sorteo, :semana_iso, :sorteo_base,
+                :jugada_maestra, :superbalota, :suma, :paridad, :altos_gt31,
+                :ruta_carpeta, :ruta_pdf, :ruta_json, :ruta_csv_jugadas,
+                :pdf_disponible, :sha256_csv, :generado_en
+            )
+            ON DUPLICATE KEY UPDATE
+                fecha_sorteo = VALUES(fecha_sorteo),
+                semana_iso = VALUES(semana_iso),
+                sorteo_base = VALUES(sorteo_base),
+                jugada_maestra = VALUES(jugada_maestra),
+                superbalota = VALUES(superbalota),
+                suma = VALUES(suma),
+                paridad = VALUES(paridad),
+                altos_gt31 = VALUES(altos_gt31),
+                ruta_carpeta = VALUES(ruta_carpeta),
+                ruta_pdf = IF(VALUES(pdf_disponible) = 1 OR pdf_disponible = 0, VALUES(ruta_pdf), ruta_pdf),
+                ruta_json = COALESCE(VALUES(ruta_json), ruta_json),
+                ruta_csv_jugadas = COALESCE(VALUES(ruta_csv_jugadas), ruta_csv_jugadas),
+                pdf_disponible = GREATEST(pdf_disponible, VALUES(pdf_disponible)),
+                sha256_csv = COALESCE(VALUES(sha256_csv), sha256_csv),
+                generado_en = VALUES(generado_en);
+        """)
     with engine.begin() as conn:
         conn.execute(sql, reg)
 
@@ -750,7 +809,7 @@ def _reconstruir_catalogo_y_html(engine, con_zip: bool = False) -> None:
                 "ruta_carpeta, ruta_pdf, ruta_json, ruta_csv_jugadas, pdf_disponible, "
                 "sha256_csv, generado_en "
                 "FROM archivo_informes "
-                "ORDER BY sorteo_objetivo DESC, FIELD(modo, 'LIVE', 'BACKTEST')"
+                "ORDER BY sorteo_objetivo DESC, CASE modo WHEN 'LIVE' THEN 1 WHEN 'BACKTEST' THEN 2 ELSE 3 END"
             ),
             conn,
         )

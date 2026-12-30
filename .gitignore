@@ -13,3 +13,8 @@ bi_exports/*.xlsx
 
 # Entorno, secretos y artefactos locales
 *.py[cod]
+
+# Base local SQLite en servidor
+data/*.db
+data/*.db-wal
+data/*.db-shm

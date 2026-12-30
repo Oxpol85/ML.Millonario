@@ -112,6 +112,31 @@ GLOSARIO_CONCEPTOS = [
 
 
 def obtener_engine_mysql() -> Engine:
+    backend = os.getenv("DB_BACKEND", "mysql").strip().lower()
+    if backend == "sqlite":
+        from pathlib import Path
+        from sqlalchemy import event
+
+        ruta_db = Path(
+            os.getenv("SQLITE_PATH", str(BASE_DIR / "data" / "ml_millonario.db"))
+        ).expanduser()
+        ruta_db.parent.mkdir(parents=True, exist_ok=True)
+        engine = create_engine(
+            f"sqlite:///{ruta_db}",
+            connect_args={"timeout": 30},
+            pool_pre_ping=True,
+        )
+
+        @event.listens_for(engine, "connect")
+        def _set_sqlite_pragmas(dbapi_conn, _conn_record):
+            cur = dbapi_conn.cursor()
+            cur.execute("PRAGMA journal_mode=WAL;")
+            cur.execute("PRAGMA busy_timeout=5000;")
+            cur.execute("PRAGMA foreign_keys=ON;")
+            cur.close()
+
+        return engine
+
     host = os.getenv("MYSQL_HOST", "127.0.0.1")
     port = int(os.getenv("MYSQL_PORT", "3306"))
     user = os.getenv("MYSQL_USER", "root")
@@ -124,35 +149,66 @@ def obtener_engine_mysql() -> Engine:
 
 
 def inicializar_mysql(engine: Engine):
-    ddl = """
-    CREATE TABLE IF NOT EXISTS seguimiento_sorteos (
-        id INT AUTO_INCREMENT PRIMARY KEY,
-        fecha_registro VARCHAR(25) NOT NULL,
-        sorteo_objetivo INT NOT NULL,
-        dia_objetivo VARCHAR(20) NOT NULL,
-        juego VARCHAR(20) NOT NULL,
-        origen VARCHAR(30) NOT NULL,
-        estrategia VARCHAR(60) NOT NULL,
-        numeros VARCHAR(25) NOT NULL,
-        superbalota INT NOT NULL,
-        suma INT NOT NULL,
-        paridad VARCHAR(15) NOT NULL,
-        mayores_31 INT NOT NULL,
-        costo_cop INT NOT NULL DEFAULT 0,
-        premio_cop BIGINT NOT NULL DEFAULT 0,
-        conclusion_modelo TEXT NOT NULL,
-        estado VARCHAR(20) NOT NULL DEFAULT 'PENDIENTE',
-        fecha_sorteo_real VARCHAR(20) NULL,
-        resultado_real VARCHAR(25) NULL,
-        sb_real INT NULL,
-        aciertos_balotas INT NULL,
-        acerto_sb TINYINT NULL,
-        categoria_premio VARCHAR(60) NULL,
-        nivel_premio INT NOT NULL DEFAULT 0,
-        diagnostico_post TEXT NULL,
-        UNIQUE KEY uq_jugada (sorteo_objetivo, juego, estrategia, numeros, superbalota)
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-    """
+    if engine.dialect.name == "sqlite":
+        ddl = """
+        CREATE TABLE IF NOT EXISTS seguimiento_sorteos (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            fecha_registro TEXT NOT NULL,
+            sorteo_objetivo INTEGER NOT NULL,
+            dia_objetivo TEXT NOT NULL,
+            juego TEXT NOT NULL,
+            origen TEXT NOT NULL,
+            estrategia TEXT NOT NULL,
+            numeros TEXT NOT NULL,
+            superbalota INTEGER NOT NULL,
+            suma INTEGER NOT NULL,
+            paridad TEXT NOT NULL,
+            mayores_31 INTEGER NOT NULL,
+            costo_cop INTEGER NOT NULL DEFAULT 0,
+            premio_cop INTEGER NOT NULL DEFAULT 0,
+            conclusion_modelo TEXT NOT NULL,
+            estado TEXT NOT NULL DEFAULT 'PENDIENTE',
+            fecha_sorteo_real TEXT NULL,
+            resultado_real TEXT NULL,
+            sb_real INTEGER NULL,
+            aciertos_balotas INTEGER NULL,
+            acerto_sb INTEGER NULL,
+            categoria_premio TEXT NULL,
+            nivel_premio INTEGER NOT NULL DEFAULT 0,
+            diagnostico_post TEXT NULL,
+            UNIQUE (sorteo_objetivo, juego, estrategia, numeros, superbalota)
+        );
+        """
+    else:
+        ddl = """
+        CREATE TABLE IF NOT EXISTS seguimiento_sorteos (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            fecha_registro VARCHAR(25) NOT NULL,
+            sorteo_objetivo INT NOT NULL,
+            dia_objetivo VARCHAR(20) NOT NULL,
+            juego VARCHAR(20) NOT NULL,
+            origen VARCHAR(30) NOT NULL,
+            estrategia VARCHAR(60) NOT NULL,
+            numeros VARCHAR(25) NOT NULL,
+            superbalota INT NOT NULL,
+            suma INT NOT NULL,
+            paridad VARCHAR(15) NOT NULL,
+            mayores_31 INT NOT NULL,
+            costo_cop INT NOT NULL DEFAULT 0,
+            premio_cop BIGINT NOT NULL DEFAULT 0,
+            conclusion_modelo TEXT NOT NULL,
+            estado VARCHAR(20) NOT NULL DEFAULT 'PENDIENTE',
+            fecha_sorteo_real VARCHAR(20) NULL,
+            resultado_real VARCHAR(25) NULL,
+            sb_real INT NULL,
+            aciertos_balotas INT NULL,
+            acerto_sb TINYINT NULL,
+            categoria_premio VARCHAR(60) NULL,
+            nivel_premio INT NOT NULL DEFAULT 0,
+            diagnostico_post TEXT NULL,
+            UNIQUE KEY uq_jugada (sorteo_objetivo, juego, estrategia, numeros, superbalota)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+        """
     with engine.begin() as conn:
         conn.execute(text(ddl))
 
@@ -247,8 +303,9 @@ def registrar_pronostico_actual(engine: Engine, reporte: dict):
     dia_obj = reporte["proximo_dia_objetivo"]
     fecha_reg = reporte["fecha_ejecucion"]
 
-    sql = text("""
-        INSERT IGNORE INTO seguimiento_sorteos (
+    insert_kw = "INSERT OR IGNORE" if engine.dialect.name == "sqlite" else "INSERT IGNORE"
+    sql = text(f"""
+        {insert_kw} INTO seguimiento_sorteos (
             fecha_registro, sorteo_objetivo, dia_objetivo, juego, origen,
             estrategia, numeros, superbalota, suma, paridad, mayores_31,
             costo_cop, premio_cop, conclusion_modelo, estado
@@ -417,7 +474,18 @@ def registrar_apuesta_manual(
     nums_fmt = "-".join(f"{n:02d}" for n in nums)
     costo = COSTO_JUEGO_COP[juego]
 
-    sql = text("""
+    if engine.dialect.name == "sqlite":
+        upsert_clause = """ON CONFLICT (sorteo_objetivo, juego, estrategia, numeros, superbalota) DO UPDATE SET
+            origen = 'APUESTA_USUARIO',
+            costo_cop = excluded.costo_cop,
+            fecha_registro = excluded.fecha_registro"""
+    else:
+        upsert_clause = """ON DUPLICATE KEY UPDATE
+            origen = 'APUESTA_USUARIO',
+            costo_cop = VALUES(costo_cop),
+            fecha_registro = VALUES(fecha_registro)"""
+
+    sql = text(f"""
         INSERT INTO seguimiento_sorteos (
             fecha_registro, sorteo_objetivo, dia_objetivo, juego, origen,
             estrategia, numeros, superbalota, suma, paridad, mayores_31,
@@ -427,10 +495,7 @@ def registrar_apuesta_manual(
             'Jugada Apostada Usuario', :nums, :sb, :suma, :par, :altos,
             :costo, 0, 'Apuesta real registrada por el usuario en MySQL.', 'PENDIENTE'
         )
-        ON DUPLICATE KEY UPDATE
-            origen = 'APUESTA_USUARIO',
-            costo_cop = VALUES(costo_cop),
-            fecha_registro = VALUES(fecha_registro)
+        {upsert_clause}
         """)
 
     with engine.begin() as conn:
