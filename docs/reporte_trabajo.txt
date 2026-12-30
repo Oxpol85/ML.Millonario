@@ -1,21 +1,21 @@
 ==================================================================================
- INFORME EJECUTIVO 100%/100% INDEPENDIENTE — SORTEO #2754 (LUNES)
- Base auditada: Sorteo #2753 (2026-12-26) | Sin mezcla 70/30 ni 55/45
+ INFORME EJECUTIVO 100%/100% INDEPENDIENTE — SORTEO #2755 (MIÉRCOLES)
+ Base auditada: Sorteo #2754 (2026-12-28) | Sin mezcla 70/30 ni 55/45
 ==================================================================================
-[BALOTO 100% — OBJETIVO PRINCIPAL] (n=1083 sorteos)
-  Jugada Oficial : 03 - 08 - 20 - 37 - 42 | SB 10 (Alt: 07, 15)
-  Estructura     : Suma 110 [82–137] | Paridad 3P/2I | >31: 2
+[BALOTO 100% — OBJETIVO PRINCIPAL] (n=1084 sorteos)
+  Jugada Oficial : 03 - 12 - 20 - 36 - 43 | SB 13 (Alt: 11, 07)
+  Estructura     : Suma 114 [82–137] | Paridad 3P/2I | >31: 2
   Estado OOS     : COMPATIBLE CON AZAR UNIFORME (Eval: 783 sorteos)
-  Walk-Forward   : Top-5=0.584 (0.581) | Top-10=1.194 (1.163) | Brier=0.10317 (azar 0.10276)
+  Walk-Forward   : Top-5=0.573 (0.581) | Top-10=1.180 (1.163) | Brier=0.10317 (azar 0.10276)
   SB Top-3       : 19.7% vs azar 18.8%
-  Lectura clara  : Diferencia Top-10 vs azar (+0.031, z=+0.98) dentro de fluctuación aleatoria normal; Brier (0.10317) vs prior uniforme (0.10276). Sin ventaja predictiva demostrable: las probabilidades siguen siendo 1/15.401.568 y los filtros solo evitan combinaciones atípicas o compartidas.
+  Lectura clara  : Diferencia Top-10 vs azar (+0.017, z=+0.54) dentro de fluctuación aleatoria normal; Brier (0.10317) vs prior uniforme (0.10276). Sin ventaja predictiva demostrable: las probabilidades siguen siendo 1/15.401.568 y los filtros solo evitan combinaciones atípicas o compartidas.
 ----------------------------------------------------------------------------------
-[REVANCHA 100% — ANÁLISIS APARTE] (n=1028 sorteos)
-  Jugada Oficial : 01 - 16 - 27 - 37 - 42 | SB 03 (Alt: 09, 04)
-  Estructura     : Suma 123 [82–137] | Paridad 2P/3I | >31: 2
-  Estado OOS     : COMPATIBLE CON AZAR (VARIACIÓN NEGATIVA) (Eval: 741 sorteos)
-  Walk-Forward   : Top-5=0.580 (0.581) | Top-10=1.094 (1.163) | Brier=0.10327 (azar 0.10276)
-  SB Top-3       : 18.4% vs azar 18.8%
-  Lectura clara  : En evaluación OOS ampliada el Top-10 quedó por debajo del azar (-0.069, z=-2.07) y Brier (0.10327) no mejora al prior uniforme (0.10276). Sin poder predictivo verificable; se aplican únicamente filtros estructurales [82–137] y anti-fechas (>31).
+[REVANCHA 100% — ANÁLISIS APARTE] (n=1029 sorteos)
+  Jugada Oficial : 03 - 23 - 26 - 34 - 40 | SB 03 (Alt: 09, 10)
+  Estructura     : Suma 126 [82–137] | Paridad 3P/2I | >31: 2
+  Estado OOS     : COMPATIBLE CON AZAR (VARIACIÓN NEGATIVA) (Eval: 742 sorteos)
+  Walk-Forward   : Top-5=0.581 (0.581) | Top-10=1.094 (1.163) | Brier=0.10327 (azar 0.10276)
+  SB Top-3       : 18.3% vs azar 18.8%
+  Lectura clara  : En evaluación OOS ampliada el Top-10 quedó por debajo del azar (-0.069, z=-2.08) y Brier (0.10327) no mejora al prior uniforme (0.10276). Sin poder predictivo verificable; se aplican únicamente filtros estructurales [82–137] y anti-fechas (>31).
 ----------------------------------------------------------------------------------
-CRUCE INFORMATIVO (NO ES 3RA JUGADA): balotas=[37, 42] (2/5 vs azar 0.581) | SB coincide=False | Top-10 común=[16, 25, 28, 37]
+CRUCE INFORMATIVO (NO ES 3RA JUGADA): balotas=[3] (1/5 vs azar 0.581) | SB coincide=False | Top-10 común=[37]

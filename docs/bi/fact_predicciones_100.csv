@@ -1,3 +1,5 @@
 sorteo_objetivo,juego,sorteo_base,fecha_base,dia_objetivo,n_sorteos_hist,jugada_oficial,superbalota,sb_alt1,sb_alt2,suma,campana_min,campana_max,paridad,altos_gt31,oos_eval,oos_top5,oos_top10,oos_brier,oos_sb_top3_pct,registrado_en
 2754,Baloto,2753,2026-12-26,Lunes,1083,03-08-20-37-42,10,7,15,110,82,137,3P/2I,2,783,0.584,1.194,0.10317,19.7,2026-12-28 23:33:14
 2754,Revancha,2753,2026-12-26,Lunes,1028,01-16-27-37-42,3,9,4,123,82,137,2P/3I,2,741,0.58,1.094,0.10327,18.4,2026-12-28 23:33:14
+2755,Baloto,2754,2026-12-28,Miércoles,1084,03-12-20-36-43,13,11,7,114,82,137,3P/2I,2,783,0.573,1.18,0.10317,19.7,2026-12-30 01:33:05
+2755,Revancha,2754,2026-12-28,Miércoles,1029,03-23-26-34-40,3,9,10,126,82,137,3P/2I,2,742,0.581,1.094,0.10327,18.3,2026-12-30 01:33:05
