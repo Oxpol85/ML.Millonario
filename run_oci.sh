@@ -49,7 +49,7 @@ uv run --no-sync python bi_exports/append_sorteo_bi.py
 
 echo "[4/4] Publicación Git..."
 if [ "$DO_PUSH" -eq 1 ]; then
-  git add docs/ data/historico_baloto.csv
+  git add docs/ data/historico_baloto.csv reports/bitacora_seguimiento.csv reports/diagnostico_ml.json
   if git diff --cached --quiet; then
     echo "Sin cambios nuevos en docs/ o historico_baloto.csv."
   else
