@@ -1,16 +1,16 @@
 {
-  "fecha_ejecucion": "2026-12-30 01:30:22",
-  "ultimo_sorteo_base": 2754,
-  "ultima_fecha_base": "2026-12-28",
+  "fecha_ejecucion": "2026-12-31 11:13:02",
+  "ultimo_sorteo_base": 2755,
+  "ultima_fecha_base": "2026-12-30",
   "juegos": {
     "Baloto": {
       "balotas": {
-        "muestra_sorteos_total": 1084,
+        "muestra_sorteos_total": 1085,
         "split_temporal": {
-          "sorteos_train_cal": 534,
-          "sorteos_calibracion": 204,
-          "sorteos_test_oos": 286,
-          "fecha_objetivo": "2026-12-30"
+          "sorteos_train_cal": 533,
+          "sorteos_calibracion": 205,
+          "sorteos_test_oos": 287,
+          "fecha_objetivo": "2027-01-02"
         },
         "brier_baseline_azar": 0.10276,
         "ganador_brier_oos": "Azar_Uniforme",
@@ -19,207 +19,207 @@
             "brier_azar": 0.10276,
             "brier_raw": 0.10276,
             "brier_calibrado": 0.10276,
-            "delta_brier_cal_vs_azar": -0.0,
+            "delta_brier_cal_vs_azar": 0.0,
             "logloss_raw": 0.35946,
-            "logloss_calibrado": 0.35944,
-            "top5_wf": 0.535,
+            "logloss_calibrado": 0.35945,
+            "top5_wf": 0.5366,
             "top5_azar": 0.5814,
-            "top10_wf": 1.1958,
+            "top10_wf": 1.2021,
             "top10_azar": 1.1628,
-            "alpha_shrinkage": 0.0865,
+            "alpha_shrinkage": 0.0,
             "top_ranking_raw": [
-              41,
-              34,
-              31,
-              17,
-              25,
-              14,
               42,
-              7,
-              43,
-              12
+              34,
+              41,
+              31,
+              38,
+              12,
+              6,
+              11,
+              24,
+              17
             ],
-            "empate_con_azar": false,
+            "empate_con_azar": true,
             "prob_calibrada_top_pct": {
-              "41": 11.68,
-              "34": 11.66,
-              "31": 11.66,
-              "17": 11.65,
-              "25": 11.65,
-              "14": 11.65,
-              "42": 11.65,
-              "7": 11.64,
-              "43": 11.64,
-              "12": 11.64
+              "42": 11.63,
+              "34": 11.63,
+              "41": 11.63,
+              "31": 11.63,
+              "38": 11.63,
+              "12": 11.63,
+              "6": 11.63,
+              "11": 11.63,
+              "24": 11.63,
+              "17": 11.63
             },
             "prob_raw_top_pct": {
-              "41": 12.24,
-              "34": 12.05,
-              "31": 12.02,
-              "17": 11.93,
-              "25": 11.92,
-              "14": 11.88,
-              "42": 11.86,
-              "7": 11.8,
-              "43": 11.8,
-              "12": 11.79
+              "42": 12.29,
+              "34": 12.16,
+              "41": 12.07,
+              "31": 11.93,
+              "38": 11.91,
+              "12": 11.8,
+              "6": 11.77,
+              "11": 11.75,
+              "24": 11.74,
+              "17": 11.74
             }
           },
           "MLP": {
             "brier_azar": 0.10276,
             "brier_raw": 0.10387,
             "brier_calibrado": 0.10276,
-            "delta_brier_cal_vs_azar": -0.0,
-            "logloss_raw": 0.36524,
+            "delta_brier_cal_vs_azar": 0.0,
+            "logloss_raw": 0.36522,
             "logloss_calibrado": 0.35945,
-            "top5_wf": 0.5699,
+            "top5_wf": 0.5679,
             "top5_azar": 0.5814,
-            "top10_wf": 1.1608,
+            "top10_wf": 1.1603,
             "top10_azar": 1.1628,
             "alpha_shrinkage": 0.0,
             "top_ranking_raw": [
               33,
               23,
-              35,
               42,
+              35,
               37,
-              5,
-              8,
-              27,
+              19,
+              24,
               22,
-              19
+              26,
+              6
             ],
             "empate_con_azar": true,
             "prob_calibrada_top_pct": {
               "33": 11.63,
               "23": 11.63,
-              "35": 11.63,
               "42": 11.63,
+              "35": 11.63,
               "37": 11.63,
-              "5": 11.63,
-              "8": 11.63,
-              "27": 11.63,
+              "19": 11.63,
+              "24": 11.63,
               "22": 11.63,
-              "19": 11.63
+              "26": 11.63,
+              "6": 11.63
             },
             "prob_raw_top_pct": {
-              "33": 17.58,
-              "23": 16.92,
-              "35": 16.59,
-              "42": 16.42,
-              "37": 15.83,
-              "5": 15.5,
-              "8": 15.19,
-              "27": 15.03,
-              "22": 14.75,
-              "19": 14.49
+              "33": 11.69,
+              "23": 11.58,
+              "42": 11.18,
+              "35": 11.06,
+              "37": 10.82,
+              "19": 10.73,
+              "24": 10.73,
+              "22": 10.47,
+              "26": 10.41,
+              "6": 10.26
             }
           },
           "LogReg": {
             "brier_azar": 0.10276,
             "brier_raw": 0.10279,
             "brier_calibrado": 0.10276,
-            "delta_brier_cal_vs_azar": -0.0,
-            "logloss_raw": 0.35961,
+            "delta_brier_cal_vs_azar": 0.0,
+            "logloss_raw": 0.3596,
             "logloss_calibrado": 0.35945,
-            "top5_wf": 0.549,
+            "top5_wf": 0.5505,
             "top5_azar": 0.5814,
-            "top10_wf": 1.1434,
+            "top10_wf": 1.1463,
             "top10_azar": 1.1628,
             "alpha_shrinkage": 0.0,
             "top_ranking_raw": [
               32,
-              13,
-              11,
               1,
+              13,
               31,
+              41,
               17,
-              7,
+              11,
               43,
-              14,
-              29
+              38,
+              24
             ],
             "empate_con_azar": true,
             "prob_calibrada_top_pct": {
               "32": 11.63,
-              "13": 11.63,
-              "11": 11.63,
               "1": 11.63,
+              "13": 11.63,
               "31": 11.63,
+              "41": 11.63,
               "17": 11.63,
-              "7": 11.63,
+              "11": 11.63,
               "43": 11.63,
-              "14": 11.63,
-              "29": 11.63
+              "38": 11.63,
+              "24": 11.63
             },
             "prob_raw_top_pct": {
-              "32": 12.11,
-              "13": 12.07,
-              "11": 12.07,
+              "32": 12.12,
               "1": 12.03,
-              "31": 11.97,
-              "17": 11.93,
-              "7": 11.92,
-              "43": 11.9,
-              "14": 11.89,
-              "29": 11.88
+              "13": 12.03,
+              "31": 12.02,
+              "41": 11.95,
+              "17": 11.95,
+              "11": 11.94,
+              "43": 11.92,
+              "38": 11.88,
+              "24": 11.88
             }
           },
           "Ensamble_RF_MLP": {
             "brier_azar": 0.10276,
             "brier_raw": 0.10305,
             "brier_calibrado": 0.10276,
-            "delta_brier_cal_vs_azar": -0.0,
-            "logloss_raw": 0.36085,
-            "logloss_calibrado": 0.35944,
-            "top5_wf": 0.5804,
+            "delta_brier_cal_vs_azar": 0.0,
+            "logloss_raw": 0.36084,
+            "logloss_calibrado": 0.35945,
+            "top5_wf": 0.5784,
             "top5_azar": 0.5814,
-            "top10_wf": 1.1748,
+            "top10_wf": 1.1707,
             "top10_azar": 1.1628
           }
         },
         "rf_top8_variables": [
           {
             "variable": "f_hist",
-            "importancia_pct": 14.84
-          },
-          {
-            "variable": "b_norm",
-            "importancia_pct": 8.22
+            "importancia_pct": 15.12
           },
           {
             "variable": "prev_std",
-            "importancia_pct": 7.99
+            "importancia_pct": 8.33
+          },
+          {
+            "variable": "b_norm",
+            "importancia_pct": 7.97
           },
           {
             "variable": "acel_2_deriv",
-            "importancia_pct": 7.6
+            "importancia_pct": 7.46
           },
           {
             "variable": "gap_cap60",
-            "importancia_pct": 7.43
+            "importancia_pct": 7.1
           },
           {
             "variable": "prev_suma",
-            "importancia_pct": 6.88
+            "importancia_pct": 6.75
           },
           {
             "variable": "prev_media",
-            "importancia_pct": 5.97
+            "importancia_pct": 5.89
           },
           {
             "variable": "prev_mediana",
-            "importancia_pct": 4.79
+            "importancia_pct": 4.84
           }
         ]
       },
       "superbalota": {
-        "muestra_sorteos_total": 1084,
+        "muestra_sorteos_total": 1085,
         "split_temporal": {
-          "sorteos_train_cal": 534,
-          "sorteos_calibracion": 204,
-          "sorteos_test_oos": 286,
-          "fecha_objetivo": "2026-12-30"
+          "sorteos_train_cal": 533,
+          "sorteos_calibracion": 205,
+          "sorteos_test_oos": 287,
+          "fecha_objetivo": "2027-01-02"
         },
         "brier_baseline_azar": 0.05859,
         "ganador_brier_oos": "Azar_Uniforme",
@@ -227,147 +227,147 @@
           "RandomForest": {
             "brier_azar": 0.05859,
             "brier_raw": 0.05872,
-            "brier_calibrado": 0.05863,
-            "delta_brier_cal_vs_azar": 4e-05,
+            "brier_calibrado": 0.05861,
+            "delta_brier_cal_vs_azar": 2e-05,
             "logloss_raw": 0.23488,
-            "logloss_calibrado": 0.2341,
-            "top1_pct": 3.85,
+            "logloss_calibrado": 0.23394,
+            "top1_pct": 3.83,
             "top1_azar_pct": 6.25,
-            "top3_pct": 15.03,
+            "top3_pct": 14.98,
             "top3_azar_pct": 18.75,
-            "alpha_shrinkage": 0.3289,
+            "alpha_shrinkage": 0.1703,
             "top_ranking_raw": [
-              14,
               13,
-              10
+              9,
+              7
             ],
             "empate_con_azar": false,
             "prob_calibrada_top_pct": {
-              "14": 6.64,
-              "13": 6.5,
-              "10": 6.44
+              "13": 6.42,
+              "9": 6.36,
+              "7": 6.36
             },
             "prob_raw_top_pct": {
-              "14": 7.43,
-              "13": 7.01,
-              "10": 6.81
+              "13": 7.26,
+              "9": 6.92,
+              "7": 6.91
             }
           },
           "MLP": {
             "brier_azar": 0.05859,
-            "brier_raw": 0.07415,
+            "brier_raw": 0.07419,
             "brier_calibrado": 0.05859,
             "delta_brier_cal_vs_azar": 0.0,
-            "logloss_raw": 0.29564,
+            "logloss_raw": 0.29577,
             "logloss_calibrado": 0.23379,
-            "top1_pct": 5.94,
+            "top1_pct": 5.92,
             "top1_azar_pct": 6.25,
-            "top3_pct": 24.83,
+            "top3_pct": 24.74,
             "top3_azar_pct": 18.75,
             "alpha_shrinkage": 0.0,
             "top_ranking_raw": [
-              6,
-              4,
-              14
+              16,
+              14,
+              12
             ],
             "empate_con_azar": true,
             "prob_calibrada_top_pct": {
-              "6": 6.25,
-              "4": 6.25,
-              "14": 6.25
+              "16": 6.25,
+              "14": 6.25,
+              "12": 6.25
             },
             "prob_raw_top_pct": {
-              "6": 23.94,
-              "4": 22.17,
-              "14": 21.33
+              "16": 17.9,
+              "14": 15.04,
+              "12": 11.88
             }
           },
           "LogReg": {
             "brier_azar": 0.05859,
             "brier_raw": 0.05875,
-            "brier_calibrado": 0.05875,
+            "brier_calibrado": 0.05874,
             "delta_brier_cal_vs_azar": 0.00015,
-            "logloss_raw": 0.23508,
-            "logloss_calibrado": 0.23508,
-            "top1_pct": 4.55,
+            "logloss_raw": 0.23511,
+            "logloss_calibrado": 0.23504,
+            "top1_pct": 4.53,
             "top1_azar_pct": 6.25,
-            "top3_pct": 17.48,
+            "top3_pct": 17.42,
             "top3_azar_pct": 18.75,
-            "alpha_shrinkage": 1.0,
+            "alpha_shrinkage": 0.9644,
             "top_ranking_raw": [
-              9,
               15,
-              11
+              9,
+              10
             ],
             "empate_con_azar": false,
             "prob_calibrada_top_pct": {
-              "9": 7.4,
-              "15": 7.29,
-              "11": 6.83
+              "15": 7.5,
+              "9": 7.31,
+              "10": 6.8
             },
             "prob_raw_top_pct": {
-              "9": 7.4,
-              "15": 7.29,
-              "11": 6.83
+              "15": 7.55,
+              "9": 7.35,
+              "10": 6.82
             }
           },
           "Ensamble_RF_MLP": {
             "brier_azar": 0.05859,
-            "brier_raw": 0.06235,
-            "brier_calibrado": 0.05861,
-            "delta_brier_cal_vs_azar": 2e-05,
-            "logloss_raw": 0.2535,
-            "logloss_calibrado": 0.23394,
-            "top1_pct": 7.34,
+            "brier_raw": 0.06237,
+            "brier_calibrado": 0.0586,
+            "delta_brier_cal_vs_azar": 1e-05,
+            "logloss_raw": 0.25356,
+            "logloss_calibrado": 0.23387,
+            "top1_pct": 7.32,
             "top1_azar_pct": 6.25,
-            "top3_pct": 23.08,
+            "top3_pct": 23.0,
             "top3_azar_pct": 18.75
           }
         },
         "rf_top8_variables": [
           {
             "variable": "f_hist",
-            "importancia_pct": 21.24
+            "importancia_pct": 21.59
           },
           {
             "variable": "gap_cap60",
-            "importancia_pct": 11.58
-          },
-          {
-            "variable": "prev_sb",
-            "importancia_pct": 8.87
+            "importancia_pct": 10.84
           },
           {
             "variable": "acel_2_deriv",
-            "importancia_pct": 8.17
-          },
-          {
-            "variable": "mes",
-            "importancia_pct": 7.93
+            "importancia_pct": 8.89
           },
           {
             "variable": "b_norm",
-            "importancia_pct": 7.85
+            "importancia_pct": 8.7
           },
           {
-            "variable": "f60",
-            "importancia_pct": 6.66
+            "variable": "prev_sb",
+            "importancia_pct": 8.36
+          },
+          {
+            "variable": "mes",
+            "importancia_pct": 8.16
           },
           {
             "variable": "anio",
-            "importancia_pct": 6.54
+            "importancia_pct": 6.74
+          },
+          {
+            "variable": "f60",
+            "importancia_pct": 6.17
           }
         ]
       }
     },
     "Revancha": {
       "balotas": {
-        "muestra_sorteos_total": 1029,
+        "muestra_sorteos_total": 1030,
         "split_temporal": {
           "sorteos_train_cal": 505,
-          "sorteos_calibracion": 193,
+          "sorteos_calibracion": 194,
           "sorteos_test_oos": 271,
-          "fecha_objetivo": "2026-12-30"
+          "fecha_objetivo": "2027-01-02"
         },
         "brier_baseline_azar": 0.10276,
         "ganador_brier_oos": "MLP",
@@ -377,99 +377,99 @@
             "brier_raw": 0.10277,
             "brier_calibrado": 0.10276,
             "delta_brier_cal_vs_azar": 0.0,
-            "logloss_raw": 0.3595,
+            "logloss_raw": 0.35949,
             "logloss_calibrado": 0.35945,
-            "top5_wf": 0.6052,
+            "top5_wf": 0.6125,
             "top5_azar": 0.5814,
-            "top10_wf": 1.155,
+            "top10_wf": 1.203,
             "top10_azar": 1.1628,
             "alpha_shrinkage": 0.0,
             "top_ranking_raw": [
-              26,
-              37,
               23,
-              33,
-              29,
-              28,
-              34,
+              37,
+              1,
               11,
-              20,
-              15
+              3,
+              10,
+              5,
+              2,
+              8,
+              20
             ],
             "empate_con_azar": true,
             "prob_calibrada_top_pct": {
-              "26": 11.63,
-              "37": 11.63,
               "23": 11.63,
-              "33": 11.63,
-              "29": 11.63,
-              "28": 11.63,
-              "34": 11.63,
+              "37": 11.63,
+              "1": 11.63,
               "11": 11.63,
-              "20": 11.63,
-              "15": 11.63
+              "3": 11.63,
+              "10": 11.63,
+              "5": 11.63,
+              "2": 11.63,
+              "8": 11.63,
+              "20": 11.63
             },
             "prob_raw_top_pct": {
-              "26": 13.21,
-              "37": 12.35,
-              "23": 12.28,
-              "33": 12.1,
-              "29": 11.91,
-              "28": 11.84,
-              "34": 11.82,
-              "11": 11.8,
-              "20": 11.79,
-              "15": 11.79
+              "23": 12.18,
+              "37": 12.13,
+              "1": 12.01,
+              "11": 11.99,
+              "3": 11.87,
+              "10": 11.86,
+              "5": 11.83,
+              "2": 11.82,
+              "8": 11.79,
+              "20": 11.78
             }
           },
           "MLP": {
             "brier_azar": 0.10276,
-            "brier_raw": 0.10406,
+            "brier_raw": 0.10419,
             "brier_calibrado": 0.10275,
             "delta_brier_cal_vs_azar": -0.0,
-            "logloss_raw": 0.36676,
+            "logloss_raw": 0.36795,
             "logloss_calibrado": 0.35942,
-            "top5_wf": 0.5756,
+            "top5_wf": 0.5793,
             "top5_azar": 0.5814,
-            "top10_wf": 1.2399,
+            "top10_wf": 1.2288,
             "top10_azar": 1.1628,
-            "alpha_shrinkage": 0.0433,
+            "alpha_shrinkage": 0.0422,
             "top_ranking_raw": [
+              13,
+              1,
+              8,
               34,
-              38,
-              24,
-              39,
-              30,
-              40,
-              9,
               35,
-              36,
+              11,
+              18,
+              3,
+              30,
               10
             ],
             "empate_con_azar": false,
             "prob_calibrada_top_pct": {
-              "34": 11.99,
-              "38": 11.97,
-              "24": 11.95,
-              "39": 11.82,
-              "30": 11.81,
-              "40": 11.81,
-              "9": 11.79,
-              "35": 11.78,
-              "36": 11.78,
-              "10": 11.77
+              "13": 11.85,
+              "1": 11.81,
+              "8": 11.77,
+              "34": 11.76,
+              "35": 11.75,
+              "11": 11.75,
+              "18": 11.74,
+              "3": 11.74,
+              "30": 11.73,
+              "10": 11.73
             },
             "prob_raw_top_pct": {
-              "34": 20.07,
-              "38": 19.48,
-              "24": 19.06,
-              "39": 16.03,
-              "30": 15.93,
-              "40": 15.74,
-              "9": 15.35,
-              "35": 15.11,
-              "36": 15.03,
-              "10": 14.93
+              "13": 16.91,
+              "1": 15.99,
+              "8": 14.88,
+              "34": 14.77,
+              "35": 14.55,
+              "11": 14.4,
+              "18": 14.39,
+              "3": 14.32,
+              "30": 14.03,
+              "10": 13.94
             }
           },
           "LogReg": {
@@ -477,106 +477,106 @@
             "brier_raw": 0.10278,
             "brier_calibrado": 0.10276,
             "delta_brier_cal_vs_azar": -0.0,
-            "logloss_raw": 0.35956,
+            "logloss_raw": 0.35955,
             "logloss_calibrado": 0.35945,
-            "top5_wf": 0.5941,
+            "top5_wf": 0.6089,
             "top5_azar": 0.5814,
-            "top10_wf": 1.1993,
+            "top10_wf": 1.1808,
             "top10_azar": 1.1628,
             "alpha_shrinkage": 0.0,
             "top_ranking_raw": [
               38,
               6,
-              20,
               2,
-              14,
+              20,
               8,
               16,
+              9,
               34,
-              1,
-              11
+              14,
+              37
             ],
             "empate_con_azar": true,
             "prob_calibrada_top_pct": {
               "38": 11.63,
               "6": 11.63,
-              "20": 11.63,
               "2": 11.63,
-              "14": 11.63,
+              "20": 11.63,
               "8": 11.63,
               "16": 11.63,
+              "9": 11.63,
               "34": 11.63,
-              "1": 11.63,
-              "11": 11.63
+              "14": 11.63,
+              "37": 11.63
             },
             "prob_raw_top_pct": {
-              "38": 12.28,
-              "6": 12.17,
-              "20": 12.16,
-              "2": 12.15,
-              "14": 12.03,
+              "38": 12.27,
+              "6": 12.22,
+              "2": 12.16,
+              "20": 12.15,
               "8": 12.0,
-              "16": 11.93,
-              "34": 11.88,
-              "1": 11.87,
-              "11": 11.84
+              "16": 11.96,
+              "9": 11.93,
+              "34": 11.92,
+              "14": 11.86,
+              "37": 11.84
             }
           },
           "Ensamble_RF_MLP": {
             "brier_azar": 0.10276,
-            "brier_raw": 0.10304,
+            "brier_raw": 0.10307,
             "brier_calibrado": 0.10276,
             "delta_brier_cal_vs_azar": -0.0,
-            "logloss_raw": 0.36085,
+            "logloss_raw": 0.36106,
             "logloss_calibrado": 0.35943,
-            "top5_wf": 0.5683,
+            "top5_wf": 0.6052,
             "top5_azar": 0.5814,
-            "top10_wf": 1.2362,
+            "top10_wf": 1.2399,
             "top10_azar": 1.1628
           }
         },
         "rf_top8_variables": [
           {
             "variable": "f_hist",
-            "importancia_pct": 15.64
+            "importancia_pct": 15.8
           },
           {
             "variable": "acel_2_deriv",
-            "importancia_pct": 8.28
+            "importancia_pct": 8.09
           },
           {
             "variable": "b_norm",
-            "importancia_pct": 7.74
+            "importancia_pct": 7.72
           },
           {
             "variable": "prev_std",
-            "importancia_pct": 7.63
+            "importancia_pct": 7.66
           },
           {
             "variable": "gap_cap60",
-            "importancia_pct": 7.04
+            "importancia_pct": 6.91
           },
           {
             "variable": "f60",
-            "importancia_pct": 6.36
+            "importancia_pct": 6.27
           },
           {
             "variable": "prev_suma",
-            "importancia_pct": 5.8
+            "importancia_pct": 5.88
           },
           {
             "variable": "prev_media",
-            "importancia_pct": 5.49
+            "importancia_pct": 5.64
           }
         ]
       },
       "superbalota": {
-        "muestra_sorteos_total": 1029,
+        "muestra_sorteos_total": 1030,
         "split_temporal": {
           "sorteos_train_cal": 505,
-          "sorteos_calibracion": 193,
+          "sorteos_calibracion": 194,
           "sorteos_test_oos": 271,
-          "fecha_objetivo": "2026-12-30"
+          "fecha_objetivo": "2027-01-02"
         },
         "brier_baseline_azar": 0.05859,
         "ganador_brier_oos": "Azar_Uniforme",
@@ -586,36 +586,65 @@
             "brier_raw": 0.05864,
             "brier_calibrado": 0.05859,
             "delta_brier_cal_vs_azar": 0.0,
-            "logloss_raw": 0.23424,
+            "logloss_raw": 0.23422,
             "logloss_calibrado": 0.23379,
-            "top1_pct": 5.54,
+            "top1_pct": 7.38,
             "top1_azar_pct": 6.25,
-            "top3_pct": 17.71,
+            "top3_pct": 19.93,
             "top3_azar_pct": 18.75,
             "alpha_shrinkage": 0.0,
             "top_ranking_raw": [
               10,
-              16,
-              7
+              7,
+              8
             ],
             "empate_con_azar": true,
             "prob_calibrada_top_pct": {
               "10": 6.25,
-              "16": 6.25,
-              "7": 6.25
+              "7": 6.25,
+              "8": 6.25
             },
             "prob_raw_top_pct": {
-              "10": 7.89,
-              "16": 6.85,
-              "7": 6.48
+              "10": 7.8,
+              "7": 6.88,
+              "8": 6.79
             }
           },
           "MLP": {
             "brier_azar": 0.05859,
-            "brier_raw": 0.07169,
+            "brier_raw": 0.07248,
             "brier_calibrado": 0.05859,
             "delta_brier_cal_vs_azar": 0.0,
-            "logloss_raw": 0.28874,
+            "logloss_raw": 0.29125,
+            "logloss_calibrado": 0.23379,
+            "top1_pct": 6.27,
+            "top1_azar_pct": 6.25,
+            "top3_pct": 18.08,
+            "top3_azar_pct": 18.75,
+            "alpha_shrinkage": 0.0,
+            "top_ranking_raw": [
+              3,
+              4,
+              1
+            ],
+            "empate_con_azar": true,
+            "prob_calibrada_top_pct": {
+              "3": 6.25,
+              "4": 6.25,
+              "1": 6.25
+            },
+            "prob_raw_top_pct": {
+              "3": 10.92,
+              "4": 10.34,
+              "1": 9.29
+            }
+          },
+          "LogReg": {
+            "brier_azar": 0.05859,
+            "brier_raw": 0.05866,
+            "brier_calibrado": 0.05859,
+            "delta_brier_cal_vs_azar": 0.0,
+            "logloss_raw": 0.23442,
             "logloss_calibrado": 0.23379,
             "top1_pct": 6.64,
             "top1_azar_pct": 6.25,
@@ -623,96 +652,67 @@
             "top3_azar_pct": 18.75,
             "alpha_shrinkage": 0.0,
             "top_ranking_raw": [
-              12,
-              8,
-              4
-            ],
-            "empate_con_azar": true,
-            "prob_calibrada_top_pct": {
-              "12": 6.25,
-              "8": 6.25,
-              "4": 6.25
-            },
-            "prob_raw_top_pct": {
-              "12": 18.52,
-              "8": 15.68,
-              "4": 15.21
-            }
-          },
-          "LogReg": {
-            "brier_azar": 0.05859,
-            "brier_raw": 0.05868,
-            "brier_calibrado": 0.05859,
-            "delta_brier_cal_vs_azar": 0.0,
-            "logloss_raw": 0.23453,
-            "logloss_calibrado": 0.23379,
-            "top1_pct": 7.01,
-            "top1_azar_pct": 6.25,
-            "top3_pct": 16.97,
-            "top3_azar_pct": 18.75,
-            "alpha_shrinkage": 0.0,
-            "top_ranking_raw": [
               10,
-              14,
+              15,
               9
             ],
             "empate_con_azar": true,
             "prob_calibrada_top_pct": {
               "10": 6.25,
-              "14": 6.25,
+              "15": 6.25,
               "9": 6.25
             },
             "prob_raw_top_pct": {
-              "10": 7.56,
-              "14": 7.28,
-              "9": 7.15
+              "10": 7.59,
+              "15": 7.31,
+              "9": 6.88
             }
           },
           "Ensamble_RF_MLP": {
             "brier_azar": 0.05859,
-            "brier_raw": 0.06211,
+            "brier_raw": 0.06231,
             "brier_calibrado": 0.05859,
             "delta_brier_cal_vs_azar": 0.0,
-            "logloss_raw": 0.25102,
+            "logloss_raw": 0.25184,
             "logloss_calibrado": 0.23379,
-            "top1_pct": 6.64,
+            "top1_pct": 7.01,
             "top1_azar_pct": 6.25,
-            "top3_pct": 18.82,
+            "top3_pct": 18.45,
             "top3_azar_pct": 18.75
           }
         },
         "rf_top8_variables": [
           {
             "variable": "f_hist",
-            "importancia_pct": 19.44
+            "importancia_pct": 19.27
           },
           {
             "variable": "gap_cap60",
-            "importancia_pct": 12.59
+            "importancia_pct": 12.72
           },
           {
             "variable": "acel_2_deriv",
-            "importancia_pct": 8.54
+            "importancia_pct": 8.58
           },
           {
             "variable": "prev_sb",
-            "importancia_pct": 7.93
+            "importancia_pct": 7.85
+          },
+          {
+            "variable": "mes",
+            "importancia_pct": 7.69
           },
           {
             "variable": "b_norm",
-            "importancia_pct": 7.52
+            "importancia_pct": 7.65
           },
           {
             "variable": "vel_1_deriv",
             "importancia_pct": 7.44
           },
           {
-            "variable": "mes",
-            "importancia_pct": 7.44
-          },
-          {
             "variable": "f60",
-            "importancia_pct": 6.73
+            "importancia_pct": 6.65
           }
         ]
       }

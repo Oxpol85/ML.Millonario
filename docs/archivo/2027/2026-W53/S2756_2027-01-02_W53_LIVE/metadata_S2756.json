@@ -1,0 +1,19 @@
+{
+  "sorteo_objetivo": 2756,
+  "modo": "LIVE",
+  "fecha_sorteo": "2027-01-02",
+  "semana_iso": "2026-W53",
+  "sorteo_base": 2755,
+  "jugada_maestra": "01-12-25-36-43",
+  "superbalota": 10,
+  "suma": 117,
+  "paridad": "2P/3I",
+  "altos_gt31": 2,
+  "ruta_carpeta": "archivo/2027/2026-W53/S2756_2027-01-02_W53_LIVE",
+  "ruta_pdf": null,
+  "ruta_json": "archivo/2027/2026-W53/S2756_2027-01-02_W53_LIVE/diagnostico_S2756.json",
+  "ruta_csv_jugadas": "archivo/2027/2026-W53/S2756_2027-01-02_W53_LIVE/jugadas_S2756.csv",
+  "pdf_disponible": 0,
+  "sha256_csv": "b6f539a684da1ecd415f18a41aef9d013cc64258e1099859a81d437b9d1f6c9f",
+  "generado_en": "2026-12-31 11:16:20"
+}

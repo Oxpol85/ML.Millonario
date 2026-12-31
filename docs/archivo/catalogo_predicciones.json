@@ -1,6 +1,12 @@
 {
-  "generado_en": "2026-12-30 01:33:01",
+  "generado_en": "2026-12-31 11:16:21",
   "paquetes": [
+    {
+      "mes": "2027-01",
+      "ruta": "archivo/paquetes/ML_Millonario_2027-01.zip",
+      "tamano_mb": 0.03,
+      "sorteos": 1
+    },
     {
       "mes": "2026-12",
       "ruta": "archivo/paquetes/ML_Millonario_2026-12.zip",
@@ -10,14 +16,33 @@
   ],
   "registros": [
     {
+      "sorteo_objetivo": 2756,
+      "modo": "LIVE",
+      "fecha_sorteo": "2027-01-02",
+      "semana_iso": "2026-W53",
+      "sorteo_base": 2755,
+      "jugada_maestra": "01-12-25-36-43",
+      "superbalota": 10,
+      "suma": 117,
+      "paridad": "2P/3I",
+      "altos_gt31": 2,
+      "ruta_carpeta": "archivo/2027/2026-W53/S2756_2027-01-02_W53_LIVE",
+      "ruta_pdf": NaN,
+      "ruta_json": "archivo/2027/2026-W53/S2756_2027-01-02_W53_LIVE/diagnostico_S2756.json",
+      "ruta_csv_jugadas": "archivo/2027/2026-W53/S2756_2027-01-02_W53_LIVE/jugadas_S2756.csv",
+      "pdf_disponible": 0,
+      "sha256_csv": "b6f539a684da1ecd415f18a41aef9d013cc64258e1099859a81d437b9d1f6c9f",
+      "generado_en": "2026-12-31 11:16:20"
+    },
+    {
       "sorteo_objetivo": 2755,
       "modo": "LIVE",
       "fecha_sorteo": "2026-12-30",
       "semana_iso": "2026-W53",
       "sorteo_base": 2754,
-      "jugada_maestra": "03-12-20-36-43",
+      "jugada_maestra": "16-20-25-35-36",
       "superbalota": 13,
-      "suma": 114,
+      "suma": 132,
       "paridad": "3P/2I",
       "altos_gt31": 2,
       "ruta_carpeta": "archivo/2026/2026-W53/S2755_2026-12-30_W53_LIVE",
@@ -26,7 +51,7 @@
       "ruta_csv_jugadas": "archivo/2026/2026-W53/S2755_2026-12-30_W53_LIVE/jugadas_S2755.csv",
       "pdf_disponible": 0,
       "sha256_csv": "17875daeb7a05a8fe3d7e2506b34af9acaf08af28b3b8e080baa34d0809c61ab",
-      "generado_en": "2026-12-30 01:33:00"
+      "generado_en": "2026-12-31 11:16:20"
     },
     {
       "sorteo_objetivo": 2754,
@@ -45,7 +70,7 @@
       "ruta_csv_jugadas": "archivo/2026/2026-W53/S2754_2026-12-28_W53_LIVE/jugadas_S2754.csv",
       "pdf_disponible": 1,
       "sha256_csv": "634fe7160dbda8eb431eb808c9e73d05d225f7de0d935f8967eba34f2fda82db",
-      "generado_en": "2026-12-30 01:33:00"
+      "generado_en": "2026-12-31 11:16:20"
     },
     {
       "sorteo_objetivo": 2753,
@@ -64,7 +89,7 @@
       "ruta_csv_jugadas": "archivo/2026/2026-W52/S2753_2026-12-26_W52_LIVE/jugadas_S2753.csv",
       "pdf_disponible": 1,
       "sha256_csv": "a605822238f73324828d938d88f5fa28cb857dfba3e31224ba399931e2c3a9ef",
-      "generado_en": "2026-12-30 01:33:00"
+      "generado_en": "2026-12-31 11:16:20"
     },
     {
       "sorteo_objetivo": 2752,
@@ -83,7 +108,7 @@
       "ruta_csv_jugadas": "archivo/2026/2026-W52/S2752_2026-12-23_W52_LIVE/jugadas_S2752.csv",
       "pdf_disponible": 1,
       "sha256_csv": "fba54f86dad4efe46345a3e4b7af4f08d42bfc351717f539b2e1a32ce38671d8",
-      "generado_en": "2026-12-30 01:33:00"
+      "generado_en": "2026-12-31 11:16:20"
     },
     {
       "sorteo_objetivo": 2751,
@@ -102,7 +127,7 @@
       "ruta_csv_jugadas": "archivo/2026/2026-W52/S2751_2026-12-21_W52_LIVE/jugadas_S2751.csv",
       "pdf_disponible": 0,
       "sha256_csv": NaN,
-      "generado_en": "2026-12-30 01:33:00"
+      "generado_en": "2026-12-31 11:16:20"
     },
     {
       "sorteo_objetivo": 2750,
@@ -121,7 +146,7 @@
       "ruta_csv_jugadas": "archivo/2026/2026-W51/S2750_2026-12-19_W51_LIVE/jugadas_S2750.csv",
       "pdf_disponible": 0,
       "sha256_csv": NaN,
-      "generado_en": "2026-12-30 01:33:00"
+      "generado_en": "2026-12-31 11:16:20"
     },
     {
       "sorteo_objetivo": 2749,
@@ -140,7 +165,7 @@
       "ruta_csv_jugadas": "archivo/2026/2026-W51/S2749_2026-12-16_W51_LIVE/jugadas_S2749.csv",
       "pdf_disponible": 0,
       "sha256_csv": NaN,
-      "generado_en": "2026-12-30 01:33:00"
+      "generado_en": "2026-12-31 11:16:20"
     },
     {
       "sorteo_objetivo": 2748,
@@ -159,7 +184,7 @@
       "ruta_csv_jugadas": "archivo/2026/2026-W51/S2748_2026-12-14_W51_LIVE/jugadas_S2748.csv",
       "pdf_disponible": 0,
       "sha256_csv": NaN,
-      "generado_en": "2026-12-30 01:33:00"
+      "generado_en": "2026-12-31 11:16:20"
     },
     {
       "sorteo_objetivo": 2747,
